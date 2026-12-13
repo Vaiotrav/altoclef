@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "altoclef-26.3"
+rootProject.name = "altoclef-26.4"

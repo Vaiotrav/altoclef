@@ -23,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -104,7 +103,7 @@ public abstract class ChatInputSuggestorMixin {
                int severity = result.getRight().get().getRight();
                this.commandUsage.add(text.getVisualOrderText());
                if (severity == 1) {
-                  this.commandUsagePosition = Mth.clamp(this.input.getScreenX(original.length()), 0, this.input.getScreenX(0) + this.input.getInnerWidth());
+                  this.commandUsagePosition = Math.clamp(this.input.getScreenX(original.length()), 0, this.input.getScreenX(0) + this.input.getInnerWidth());
                   this.commandUsageWidth = this.font.width(text.getString());
                } else if (severity == 2) {
                   this.commandUsageWidth = this.screen.width;

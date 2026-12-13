@@ -847,7 +847,7 @@ public class ItemHelper {
          Block wallBanner
       ) {
          this.put(
-            color.getMapColor(),
+            MapColor.DYE_TO_DEFAULT_COLOR.pick(color),
             new ItemHelper.ColorfulItems(
                color,
                colorName,
@@ -1232,7 +1232,7 @@ public class ItemHelper {
    }
 
    public static ItemHelper.ColorfulItems getColorfulItems(DyeColor color) {
-      return getColorfulItems(color.getMapColor());
+      return getColorfulItems(MapColor.DYE_TO_DEFAULT_COLOR.pick(color));
    }
 
    public static Collection<ItemHelper.ColorfulItems> getColorfulItems() {

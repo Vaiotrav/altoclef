@@ -1,46 +1,41 @@
 > **This documentation is AI-generated.** Review the code and dependencies before use.
 
-# Altoclef for Minecraft 26.3
+# Altoclef for Minecraft 26.4
 
-An automated port of MiranCZ/Altoclef from Minecraft 1.21.1 Yarn to Minecraft 26.3 Mojmap/Fabric.
+An automated port of MiranCZ/Altoclef from Minecraft 1.21.1 Yarn to Minecraft 26.3 Mojmap/Fabric, retargeted to 26.4.
 
 ## Requirements
 
 - Java 25 toolchain, Java 21 bytecode
 - Gradle 9.8 via the included wrapper
-- Fabric Loom 1.19.6
-- Minecraft 26.3
+- Fabric Loom 1.19.7 (`net.fabricmc.fabric-loom`, no mappings: 26.x is unobfuscated)
+- Minecraft 26.4
 - Fabric Loader 0.20.1
-- Fabric API 0.167.0+26.3
-- Full Baritone 26.3 jar: `baritone-unoptimized-fabric-1.20.0.jar`
+- Fabric API 0.169.3+26.4
+- Meteor-fork Baritone 26.4 (mod id `baritone-meteor`), unoptimized jar, committed at
+  `libs/baritone-unoptimized-fabric-26.4-SNAPSHOT.jar` (from Vaiotrav/claudirone branch `26.4`)
 
 Do not use the API-only Baritone jar.
 
 ## Build
 
-Pass the full Baritone jar path:
-
 ```bash
-./gradlew clean build -PbaritoneJar=/path/to/baritone-unoptimized-fabric-1.20.0.jar
+./gradlew clean build --no-daemon
 ```
 
-Windows:
-
-```powershell
-.\gradlew.bat clean build "-PbaritoneJar=C:\path\to\baritone-unoptimized-fabric-1.20.0.jar"
-```
+To compile against a different Baritone jar, add `-PbaritoneJar=/path/to/baritone-unoptimized-fabric-26.4-SNAPSHOT.jar`.
 
 Output:
 
 ```text
-build/libs/altoclef-0.19-26.3.jar
+build/libs/altoclef-0.19-26.4.jar
 ```
 
 Jackson and MixinExtras are bundled. Baritone remains an external dependency.
 
 ## Run
 
-Install Fabric Loader, Fabric API, Baritone, and the built Altoclef jar.
+Install Fabric Loader, Fabric API, the Meteor-fork Baritone 26.4 (unoptimized jar; the same one Meteor Client uses), and the built Altoclef jar. A prebuilt jar is at `dist/altoclef-26.4.jar`.
 
 Start normally through the title screen and then enter a world. Quick-play world launch is not supported because it bypasses Altoclef initialization.
 

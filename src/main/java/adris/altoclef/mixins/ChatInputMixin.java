@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ClientPacketListener.class)
+// priority < 1000 so this HEAD hook runs before Meteor Client's (default priority) sendChat hook:
+// otherwise Meteor's BetterChat (coords-protection, fancy text, prefix/suffix) can cancel or rewrite
+// "@" commands before AltoClef sees them. Only "@"-prefixed lines are cancelled; others pass through.
+@Mixin(value = ClientPacketListener.class, priority = 900)
 public final class ChatInputMixin {
    @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)
    private void sendChatMessage(String content, CallbackInfo ci) {

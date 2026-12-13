@@ -1,8 +1,10 @@
 plugins {
-    id 'fabric-loom' version '1.19.6'
+    // Minecraft 26.x ships unobfuscated. Like Meteor Client's 26.4 build, use
+    // Loom's non-remapping plugin: no `mappings` line and no mod* configurations.
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
-version = "0.19-26.3"
+version = "0.19-26.4"
 group = "adris.altoclef"
 
 base {
@@ -22,28 +24,25 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:26.3"
-    // Minecraft 26.3 ships unobfuscated: no client_mappings jar exists, so
-    // use an empty identity mapping (official == named) with fallback.
-    mappings loom.layered {
-        mappings(file("identity-263.tiny")) {
-            fallbackNamespaces("official", "named")
-        }
-    }
+    minecraft "com.mojang:minecraft:26.4"
 
-    modImplementation "net.fabricmc:fabric-loader:0.20.1"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:0.167.0+26.3"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.169.3+26.4"
 
     include(implementation("com.fasterxml.jackson.core:jackson-core:2.16.0"))
     include(implementation("com.fasterxml.jackson.core:jackson-annotations:2.16.0"))
     include(implementation("com.fasterxml.jackson.core:jackson-databind:2.16.0"))
 
-    implementation 'dev.babbaj:nether-pathfinder:1.5'
+    // Only needed so javac can resolve Baritone signatures; Baritone ships it at runtime.
+    compileOnly 'dev.babbaj:nether-pathfinder:1.5'
 
-    // Prebuilt Baritone for MC 26.3 (cabaletta v1.20.0 release).
-    // Override with -PbaritoneJar=/path/to/baritone-unoptimized-fabric-1.20.0.jar
-    def baritoneJar = findProperty('baritoneJar') ?: "${rootProject.projectDir}/../baritone-26.3/dist/baritone-unoptimized-fabric-1.20.0.jar"
-    modImplementation files(baritoneJar)
+    // Meteor-fork Baritone for MC 26.4 (mod id "baritone-meteor"), unoptimized build
+    // from Vaiotrav/claudirone branch 26.4. Compile-only: Baritone is installed
+    // separately and is NOT bundled into the AltoClef jar.
+    // Override with -PbaritoneJar=/path/to/baritone-unoptimized-fabric-26.4-SNAPSHOT.jar
+    def baritoneJar = findProperty('baritoneJar') ?: "${rootProject.projectDir}/libs/baritone-unoptimized-fabric-26.4-SNAPSHOT.jar"
+    compileOnly files(baritoneJar)
+    localRuntime files(baritoneJar) // dev runClient only; never bundled
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.3.5")))
 }
@@ -60,10 +59,10 @@ tasks.withType(JavaCompile).configureEach {
 
 processResources {
     inputs.property "version", project.version
-    inputs.property "mcVersion", "26.3"
+    inputs.property "mcVersion", "26.4"
 
     filesMatching("fabric.mod.json") {
         expand "version": project.version,
-                "mcVersion": "26.3"
+                "mcVersion": "26.4"
     }
 }
