@@ -11,6 +11,7 @@ import adris.altoclef.chains.UnstuckChain;
 import adris.altoclef.chains.UserTaskChain;
 import adris.altoclef.chains.WorldSurvivalChain;
 import adris.altoclef.commandsystem.CommandExecutor;
+import adris.altoclef.commandsystem.CommandQueue;
 import adris.altoclef.commandsystem.TabCompleter;
 import adris.altoclef.control.InputControls;
 import adris.altoclef.control.PlayerExtraController;
@@ -185,6 +186,7 @@ public class AltoClef implements ModInitializer {
    }
 
    public void stopTasks() {
+      CommandQueue.getInstance().clear();
       if (this.userTaskChain != null) {
          this.userTaskChain.cancel(this);
       }

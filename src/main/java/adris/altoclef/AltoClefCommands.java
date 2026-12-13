@@ -25,6 +25,9 @@ import adris.altoclef.commands.StatusCommand;
 import adris.altoclef.commands.StopCommand;
 import adris.altoclef.commands.TestCommand;
 import adris.altoclef.commands.UnPauseCommand;
+import adris.altoclef.commands.ArmorCommand;
+import adris.altoclef.commands.HuntCommand;
+import adris.altoclef.commands.QueueCommand;
 import adris.altoclef.commands.random.DummyTaskCommand;
 import adris.altoclef.commands.random.ScanCommand;
 import adris.altoclef.commandsystem.exception.CommandException;
@@ -59,7 +62,10 @@ public class AltoClefCommands {
             new DummyTaskCommand(),
             new FollowCommand(),
             new ScanCommand(),
-            new GiveCommand()
+            new GiveCommand(),
+            new HuntCommand(),
+            new QueueCommand(),
+            new ArmorCommand()
          );
    }
 }

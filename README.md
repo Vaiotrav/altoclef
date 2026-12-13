@@ -64,6 +64,43 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 @reload_settings
 ```
 
+### Quick-command additions
+
+```text
+@hunt <mob_type> [count]          @hunt zombie 5   @hunt creeper 3   @hunt cow
+@queue <cmd> ; <cmd> ...          @queue get oak_log 16 ; get crafting_table ; hunt cow 3
+@queue list | clear | skip
+@armor <leather|iron|gold|diamond|netherite>     @armor diamond
+```
+
+- `@hunt` kills N mobs of one type near the bot, closest first. Mob defense stays on. It never targets
+  players, villagers, wandering traders, iron/snow/copper golems, tamed or owned pets, or name-tagged mobs.
+  When any creeper within 7 blocks starts to fuse, the bot backs off to 8 blocks before re-engaging. Only
+  kills seen within 12 blocks count; despawns and creeper explosions do not.
+- `@queue` runs commands one after another. An entry is done when its task finishes (or fails to parse, or
+  the bot goes idle). `@stop` stops the bot and clears the queue; `@queue skip` stops only the current entry.
+- `@armor` gets any missing pieces of the set (crafting/smithing as needed) and wears all four.
+
+### Keybinds (Options > Controls > Key Binds > "AltoClef", rebindable)
+
+| Key | Action |
+| --- | --- |
+| `H` | Open the command screen |
+| `J` | Point-to-command (camera ray, works in third person / Shoulder Surfing) |
+| `Shift` + `J` | Go to the block you point at instead of getting/hunting it |
+| `Ctrl` + `K` | Stop all tasks (unchanged) |
+
+**Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+scroll wheel scrolls), quantity box, goto box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Equip, Hunt,
+Goto, Stop, Pause/Resume, and a free-form command line (Enter runs it). "Queue: ON" makes every action add to
+the queue instead of replacing the current task. The right side shows what the bot is doing, the last 10
+commands (click to re-run) and the queue (`x` removes an entry, Skip, Clear).
+
+**Point-to-command (J):** looking at a mob opens a count popup and hunts that mob type; looking at a block
+AltoClef can get opens a quantity popup for `@get` (ores map to their drops, e.g. diamond ore -> `diamond`,
+stone -> `cobblestone`), with "Queue get" and "Go here" buttons; anything else runs `@goto` to that spot.
+Each action is confirmed in chat and with a toast.
+
 ## Layout
 
 ```text

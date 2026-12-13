@@ -132,4 +132,9 @@ public abstract class Command {
    public Arg<?>[] getArgs() {
       return this.args;
    }
+
+   /** If true, the executor passes this command the rest of the line unsplit, ';' included (used by @queue). */
+   public boolean takesWholeLine() {
+      return false;
+   }
 }

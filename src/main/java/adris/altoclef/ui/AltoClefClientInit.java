@@ -1,0 +1,60 @@
+package adris.altoclef.ui;
+
+import adris.altoclef.AltoClef;
+import adris.altoclef.commandsystem.CommandHistory;
+import adris.altoclef.commandsystem.CommandQueue;
+import adris.altoclef.eventbus.EventBus;
+import adris.altoclef.eventbus.events.ClientTickEvent;
+import adris.altoclef.eventbus.events.SendChatEvent;
+import adris.altoclef.ui.screen.CommandScreen;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
+
+/**
+ * Client entrypoint for the quick-command features. Keybinds appear under Options > Controls > Key Binds > "AltoClef":
+ * <ul>
+ *   <li>Open command screen: H</li>
+ *   <li>Point-to-command: J (Shift+J = go to the spot instead of get/hunt)</li>
+ * </ul>
+ */
+public class AltoClefClientInit implements ClientModInitializer {
+   public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("altoclef", "main"));
+   private static KeyMapping openScreenKey;
+   private static KeyMapping pointKey;
+
+   @Override
+   public void onInitializeClient() {
+      openScreenKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.command_screen", InputConstants.KEY_H, CATEGORY));
+      pointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.point_command", InputConstants.KEY_J, CATEGORY));
+      CommandQueue.getInstance().init();
+      EventBus.subscribe(ClientTickEvent.class, evt -> onTick());
+      EventBus.subscribe(SendChatEvent.class, evt -> {
+         if (AltoClef.getCommandExecutor() != null && AltoClef.getCommandExecutor().isClientCommand(evt.message)) {
+            CommandHistory.record(evt.message);
+         }
+      });
+   }
+
+   private static void onTick() {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player == null || AltoClef.getInstance() == null || AltoClef.getCommandExecutor() == null) {
+         return;
+      }
+
+      while (openScreenKey.consumeClick()) {
+         if (mc.gui.screen() == null) {
+            mc.gui.setScreen(new CommandScreen());
+         }
+      }
+
+      while (pointKey.consumeClick()) {
+         if (mc.gui.screen() == null) {
+            PointCommand.trigger();
+         }
+      }
+   }
+}

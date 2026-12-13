@@ -1,0 +1,530 @@
+package adris.altoclef.ui.screen;
+
+import adris.altoclef.AltoClef;
+import adris.altoclef.TaskCatalogue;
+import adris.altoclef.commandsystem.CommandHistory;
+import adris.altoclef.commandsystem.CommandQueue;
+import adris.altoclef.tasksystem.Task;
+import adris.altoclef.ui.CommandDispatch;
+import adris.altoclef.util.helpers.HuntTargets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
+import com.mojang.blaze3d.platform.InputConstants;
+
+/**
+ * The AltoClef command screen (default key H).
+ *
+ * <p>Left: searchable grid of catalogued items and huntable mobs, a quantity box, a goto box, the action buttons and a
+ * free-form command line. Right: recent commands (click to re-run) and the command queue (x removes an entry).</p>
+ *
+ * <p>With "Queue: ON", Get/Equip/Hunt/Goto and the command line add to the queue instead of replacing the current task.</p>
+ */
+public class CommandScreen extends Screen {
+   private static final int CELL = 18;
+   private static final int MARGIN = 6;
+   private static final int ROW_H = 16;
+   private static List<Entry> allEntries;
+   // Remembered between openings.
+   private static String searchText = "";
+   private static String qtyText = "1";
+   private static String gotoText = "";
+   private static Filter filter = Filter.ALL;
+   private static boolean queueMode = false;
+   private static Entry selected;
+   private String rawText = "";
+   private List<Entry> visible = new ArrayList<>();
+   private int scrollRow = 0;
+   private int gridX;
+   private int gridY;
+   private int gridCols;
+   private int gridRows;
+   private int rightX;
+   private int rightW;
+   private EditBox searchBox;
+   private EditBox qtyBox;
+   private EditBox gotoBox;
+   private EditBox rawBox;
+   private Button getButton;
+   private Button equipButton;
+   private Button huntButton;
+   private Button pauseButton;
+   private int seenQueueVersion = -1;
+   private int seenHistoryVersion = -1;
+   private int queueListY;
+   private int recentListY;
+
+   public CommandScreen() {
+      super(Component.literal("AltoClef"));
+   }
+
+   private static List<Entry> entries() {
+      if (allEntries == null) {
+         List<Entry> list = new ArrayList<>();
+
+         for (String name : TaskCatalogue.resourceNames().stream().sorted().toList()) {
+            Item[] matches = TaskCatalogue.getItemMatches(name);
+            ItemStack icon = matches.length > 0 ? new ItemStack(matches[0]) : new ItemStack(Items.BARRIER);
+            list.add(new Entry(name, icon, null));
+         }
+
+         for (EntityType<?> type : HuntTargets.huntableTypes()) {
+            ItemStack icon = SpawnEggItem.byId(type).map(h -> new ItemStack(h)).orElseGet(() -> new ItemStack(Items.SKELETON_SKULL));
+            list.add(new Entry(HuntTargets.typeName(type), icon, type));
+         }
+
+         allEntries = list;
+      }
+
+      return allEntries;
+   }
+
+   @Override
+   protected void init() {
+      int leftW = Math.max(200, Math.min((int)(this.width * 0.62), this.width - 170));
+      this.rightX = MARGIN * 2 + leftW;
+      this.rightW = this.width - this.rightX - MARGIN;
+      int y = MARGIN;
+      // Row 1: search, filter, queue mode.
+      this.searchBox = new EditBox(this.font, MARGIN, y, leftW - 128, 18, Component.literal("Search"));
+      this.searchBox.setHint(Component.literal("Search items / mobs..."));
+      this.searchBox.setValue(searchText);
+      this.searchBox.setResponder(s -> {
+         searchText = s;
+         this.scrollRow = 0;
+         this.refilter();
+      });
+      this.addRenderableWidget(this.searchBox);
+      this.addRenderableWidget(Button.builder(Component.literal(filter.label), b -> {
+         filter = filter.next();
+         b.setMessage(Component.literal(filter.label));
+         this.scrollRow = 0;
+         this.refilter();
+      }).bounds(MARGIN + leftW - 124, y - 1, 60, 20).tooltip(Component.literal("Show all, only items, or only mobs")).build());
+      this.addRenderableWidget(Button.builder(queueLabel(), b -> {
+         queueMode = !queueMode;
+         b.setMessage(queueLabel());
+      }).bounds(MARGIN + leftW - 62, y - 1, 62, 20).tooltip(Component.literal("ON: actions are added to the queue instead of running now")).build());
+      // Grid.
+      this.gridX = MARGIN;
+      this.gridY = y + 24;
+      this.gridCols = Math.max(1, leftW / CELL);
+      int bottomControls = 98;
+      this.gridRows = Math.max(1, (this.height - this.gridY - bottomControls) / CELL);
+      int below = this.gridY + this.gridRows * CELL + 14;
+      // Quantity + goto row.
+      this.qtyBox = new EditBox(this.font, MARGIN + 26, below, 44, 18, Component.literal("Quantity"));
+      this.qtyBox.setMaxLength(6);
+      this.qtyBox.setValue(qtyText);
+      this.qtyBox.setResponder(s -> qtyText = s);
+      this.addRenderableWidget(this.qtyBox);
+      this.gotoBox = new EditBox(this.font, MARGIN + 110, below, leftW - 110, 18, Component.literal("Goto"));
+      this.gotoBox.setHint(Component.literal("x y z | x z | nether"));
+      this.gotoBox.setValue(gotoText);
+      this.gotoBox.setResponder(s -> gotoText = s);
+      this.addRenderableWidget(this.gotoBox);
+      // Action buttons.
+      int by = below + 22;
+      int bw = (leftW - 5 * 2) / 6;
+      int bx = MARGIN;
+      this.getButton = this.addRenderableWidget(Button.builder(Component.literal("Get"), b -> this.doGet()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      this.equipButton = this.addRenderableWidget(Button.builder(Component.literal("Equip"), b -> this.doEquip()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      this.huntButton = this.addRenderableWidget(Button.builder(Component.literal("Hunt"), b -> this.doHunt()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      this.addRenderableWidget(Button.builder(Component.literal("Goto"), b -> this.doGoto()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      this.addRenderableWidget(Button.builder(Component.literal("Stop"), b -> CommandDispatch.run("stop")).bounds(bx, by, bw, 20)
+         .tooltip(Component.literal("Stop everything and clear the queue")).build());
+      bx += bw + 2;
+      this.pauseButton = this.addRenderableWidget(Button.builder(pauseLabel(), b -> {
+         CommandDispatch.run(isPaused() ? "resume" : "pause");
+         b.setMessage(pauseLabel());
+      }).bounds(bx, by, leftW + MARGIN - bx, 20).build());
+      // Free-form command line.
+      this.rawBox = new EditBox(this.font, MARGIN, by + 24, leftW, 18, Component.literal("Command"));
+      this.rawBox.setMaxLength(512);
+      this.rawBox.setHint(Component.literal("Any command, Enter runs it (e.g. queue get log 8 ; hunt cow 3)"));
+      this.rawBox.setValue(this.rawText);
+      this.rawBox.setResponder(s -> this.rawText = s);
+      this.addRenderableWidget(this.rawBox);
+      this.buildRightPanel();
+      this.refilter();
+      this.updateButtons();
+      this.seenQueueVersion = CommandQueue.getInstance().getVersion();
+      this.seenHistoryVersion = CommandHistory.getVersion();
+      this.setInitialFocus(this.searchBox);
+   }
+
+   private void buildRightPanel() {
+      if (this.rightW < 60) {
+         return;
+      }
+
+      int y = MARGIN + 22;
+      this.recentListY = y;
+      List<String> recent = CommandHistory.get();
+      int maxRecent = Math.max(1, (this.height / 2 - y) / (ROW_H + 1));
+      String prefix = CommandDispatch.prefix();
+
+      for (int i = 0; i < Math.min(recent.size(), maxRecent); i++) {
+         String cmd = recent.get(i);
+         this.addRenderableWidget(Button.builder(Component.literal(this.font.plainSubstrByWidth(prefix + cmd, this.rightW - 8)), b -> CommandDispatch.runOrQueue(cmd, queueMode))
+            .bounds(this.rightX, y, this.rightW, ROW_H)
+            .tooltip(Component.literal("Re-run " + prefix + cmd + (queueMode ? " (adds to queue)" : "")))
+            .build());
+         y += ROW_H + 1;
+      }
+
+      int qy = Math.max(y + 8, this.height / 2) + 12;
+      this.addRenderableWidget(Button.builder(Component.literal("Skip"), b -> CommandQueue.getInstance().skip()).bounds(this.rightX + this.rightW - 82, qy - 14, 40, 14)
+         .tooltip(Component.literal("Stop the running queue entry and start the next")).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Clear"), b -> CommandQueue.getInstance().clear()).bounds(this.rightX + this.rightW - 40, qy - 14, 40, 14)
+         .tooltip(Component.literal("Remove all queued commands")).build());
+      qy += 12;
+      this.queueListY = qy;
+      List<String> pending = CommandQueue.getInstance().getPending();
+      int maxRows = Math.max(0, (this.height - MARGIN - qy) / (ROW_H + 1));
+
+      for (int i = 0; i < Math.min(pending.size(), maxRows); i++) {
+         int index = i;
+         this.addRenderableWidget(Button.builder(Component.literal("x"), b -> CommandQueue.getInstance().remove(index)).bounds(this.rightX + this.rightW - ROW_H, qy, ROW_H, ROW_H)
+            .tooltip(Component.literal("Remove from queue")).build());
+         qy += ROW_H + 1;
+      }
+   }
+
+   private static Component queueLabel() {
+      return Component.literal(queueMode ? "Queue: ON" : "Queue: OFF");
+   }
+
+   private static boolean isPaused() {
+      AltoClef mod = AltoClef.getInstance();
+      return mod != null && mod.isPaused();
+   }
+
+   private static Component pauseLabel() {
+      return Component.literal(isPaused() ? "Resume" : "Pause");
+   }
+
+   private void refilter() {
+      String q = searchText.strip().toLowerCase(Locale.ROOT).replace(' ', '_');
+      this.visible = entries().stream().filter(e -> filter.accepts(e)).filter(e -> q.isEmpty() || e.name.contains(q)).toList();
+      if (selected == null && !this.visible.isEmpty() && !q.isEmpty()) {
+         selected = this.visible.getFirst();
+      }
+
+      this.updateButtons();
+   }
+
+   private void updateButtons() {
+      if (this.getButton == null) {
+         return;
+      }
+
+      boolean item = selected != null && !selected.isMob();
+      this.getButton.active = item;
+      this.huntButton.active = selected != null && selected.isMob();
+      this.equipButton.active = item && isEquippable(selected);
+      this.pauseButton.setMessage(pauseLabel());
+   }
+
+   private static boolean isEquippable(Entry e) {
+      for (Item item : TaskCatalogue.getItemMatches(e.name)) {
+         if (adris.altoclef.multiversion.item.ItemHelper.equipmentOf(item).isPresent()) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   private int qty() {
+      try {
+         return Math.max(1, Integer.parseInt(qtyText.strip()));
+      } catch (NumberFormatException e) {
+         return 1;
+      }
+   }
+
+   private void doGet() {
+      if (selected != null && !selected.isMob()) {
+         CommandDispatch.runOrQueue("get " + selected.name + " " + this.qty(), queueMode);
+      }
+   }
+
+   private void doEquip() {
+      if (selected != null && !selected.isMob()) {
+         CommandDispatch.runOrQueue("equip " + selected.name, queueMode);
+      }
+   }
+
+   private void doHunt() {
+      if (selected != null && selected.isMob()) {
+         CommandDispatch.runOrQueue("hunt " + selected.name + " " + this.qty(), queueMode);
+      }
+   }
+
+   private void doGoto() {
+      String target = gotoText.strip();
+      if (target.isEmpty()) {
+         CommandDispatch.confirm("Type a goto target first: x y z, x z, y, or a dimension");
+         return;
+      }
+
+      CommandDispatch.runOrQueue("goto " + target, queueMode);
+   }
+
+   private void doDefaultAction() {
+      if (selected == null) {
+         return;
+      }
+
+      if (selected.isMob()) {
+         this.doHunt();
+      } else {
+         this.doGet();
+      }
+   }
+
+   @Override
+   public void tick() {
+      super.tick();
+      int qv = CommandQueue.getInstance().getVersion();
+      int hv = CommandHistory.getVersion();
+      if (qv != this.seenQueueVersion || hv != this.seenHistoryVersion) {
+         this.rebuildKeepingFocus();
+      }
+
+      this.updateButtons();
+   }
+
+   private void rebuildKeepingFocus() {
+      GuiEventListener focused = this.getFocused();
+      int which = focused == this.searchBox ? 0 : focused == this.qtyBox ? 1 : focused == this.gotoBox ? 2 : focused == this.rawBox ? 3 : -1;
+      this.rebuildWidgets();
+      EditBox target = switch (which) {
+         case 0 -> this.searchBox;
+         case 1 -> this.qtyBox;
+         case 2 -> this.gotoBox;
+         case 3 -> this.rawBox;
+         default -> null;
+      };
+      if (target != null) {
+         this.setFocused(target);
+      }
+   }
+
+   @Override
+   public boolean keyPressed(KeyEvent event) {
+      int key = event.key();
+      if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
+         GuiEventListener focused = this.getFocused();
+         if (focused == this.rawBox) {
+            if (!this.rawText.isBlank() && CommandDispatch.runOrQueue(this.rawText, queueMode)) {
+               this.rawText = "";
+               this.rawBox.setValue("");
+            }
+
+            return true;
+         }
+
+         if (focused == this.gotoBox) {
+            this.doGoto();
+            return true;
+         }
+
+         if (focused == this.searchBox || focused == this.qtyBox) {
+            this.doDefaultAction();
+            return true;
+         }
+      }
+
+      return super.keyPressed(event);
+   }
+
+   private int gridIndexAt(double mx, double my) {
+      if (mx < this.gridX || my < this.gridY || mx >= this.gridX + this.gridCols * CELL || my >= this.gridY + this.gridRows * CELL) {
+         return -1;
+      }
+
+      int col = (int)((mx - this.gridX) / CELL);
+      int row = (int)((my - this.gridY) / CELL);
+      int index = (this.scrollRow + row) * this.gridCols + col;
+      return index < this.visible.size() ? index : -1;
+   }
+
+   @Override
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      int index = this.gridIndexAt(event.x(), event.y());
+      if (index >= 0) {
+         selected = this.visible.get(index);
+         this.updateButtons();
+         if (doubleClick || event.isRightMouse()) {
+            this.doDefaultAction();
+         }
+
+         return true;
+      }
+
+      return super.mouseClicked(event, doubleClick);
+   }
+
+   @Override
+   public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+      if (mx >= this.gridX && mx < this.gridX + this.gridCols * CELL && my >= this.gridY && my < this.gridY + this.gridRows * CELL) {
+         int totalRows = (this.visible.size() + this.gridCols - 1) / this.gridCols;
+         int maxScroll = Math.max(0, totalRows - this.gridRows);
+         this.scrollRow = Math.clamp(this.scrollRow - (int)Math.signum(sy), 0, maxScroll);
+         return true;
+      }
+
+      return super.mouseScrolled(mx, my, sx, sy);
+   }
+
+   @Override
+   public void extractRenderState(GuiGraphicsExtractor g) {
+      int mx = g.mouseX();
+      int my = g.mouseY();
+      // Grid background.
+      g.fill(this.gridX - 1, this.gridY - 1, this.gridX + this.gridCols * CELL + 1, this.gridY + this.gridRows * CELL + 1, 0x90000000);
+      int first = this.scrollRow * this.gridCols;
+      int last = Math.min(this.visible.size(), first + this.gridCols * this.gridRows);
+      Entry hovered = null;
+
+      for (int i = first; i < last; i++) {
+         Entry e = this.visible.get(i);
+         int rel = i - first;
+         int x = this.gridX + rel % this.gridCols * CELL;
+         int y = this.gridY + rel / this.gridCols * CELL;
+         if (e.isMob()) {
+            g.fill(x, y, x + CELL, y + CELL, 0x40FF4040);
+         }
+
+         if (e == selected) {
+            g.fill(x, y, x + CELL, y + CELL, 0x6040A0FF);
+            g.outline(x, y, CELL, CELL, 0xFF60C0FF);
+         }
+
+         if (mx >= x && mx < x + CELL && my >= y && my < y + CELL) {
+            g.fill(x, y, x + CELL, y + CELL, 0x40FFFFFF);
+            hovered = e;
+         }
+
+         g.item(e.icon, x + 1, y + 1);
+      }
+
+      // Scrollbar.
+      int totalRows = Math.max(1, (this.visible.size() + this.gridCols - 1) / this.gridCols);
+      if (totalRows > this.gridRows) {
+         int barH = Math.max(8, this.gridRows * CELL * this.gridRows / totalRows);
+         int barY = this.gridY + (this.gridRows * CELL - barH) * this.scrollRow / Math.max(1, totalRows - this.gridRows);
+         int barX = this.gridX + this.gridCols * CELL - 2;
+         g.fill(barX, barY, barX + 2, barY + barH, 0xC0FFFFFF);
+      }
+
+      // Labels.
+      int below = this.gridY + this.gridRows * CELL + 3;
+      String sel = selected == null
+         ? this.visible.size() + " entries - click to select, double/right-click to Get or Hunt"
+         : "Selected: " + selected.name + (selected.isMob() ? " (mob)" : "");
+      g.text(this.font, this.font.plainSubstrByWidth(sel, this.gridCols * CELL), this.gridX, below, 0xFFE0E0E0);
+      g.text(this.font, "Qty", MARGIN, below + 16, 0xFFA0A0A0);
+      g.text(this.font, "Goto", MARGIN + 82, below + 16, 0xFFA0A0A0);
+      if (this.rightW >= 60) {
+         this.extractRightPanel(g);
+      }
+
+      super.extractRenderState(g);
+      if (hovered != null) {
+         g.setTooltipForNextFrame(this.font, Component.literal(hovered.name + (hovered.isMob() ? "  [mob: Hunt]" : "  [item: Get]")), mx, my);
+      }
+   }
+
+   private void extractRightPanel(GuiGraphicsExtractor g) {
+      g.fill(this.rightX - 3, MARGIN - 2, this.width - MARGIN + 2, this.height - MARGIN + 2, 0x90000000);
+      String prefix = CommandDispatch.prefix();
+      AltoClef mod = AltoClef.getInstance();
+      String status = "Idle";
+      if (mod != null && mod.getUserTaskChain() != null) {
+         Task task = mod.getUserTaskChain().getCurrentTask();
+         if (mod.isPaused()) {
+            status = "Paused";
+         } else if (task != null) {
+            status = task.toString();
+         }
+      }
+
+      g.text(this.font, this.font.plainSubstrByWidth("Now: " + status, this.rightW), this.rightX, MARGIN, 0xFFFFFF80);
+      g.text(this.font, "Recent (click to re-run)", this.rightX, this.recentListY - 10, 0xFFA0A0A0);
+      if (CommandHistory.get().isEmpty()) {
+         g.text(this.font, "-", this.rightX, this.recentListY + 2, 0xFF707070);
+      }
+
+      CommandQueue queue = CommandQueue.getInstance();
+      g.text(this.font, "Queue", this.rightX, this.queueListY - 24, 0xFFA0A0A0);
+      String current = queue.getCurrent();
+      g.text(this.font, this.font.plainSubstrByWidth("> " + (current == null ? "-" : prefix + current), this.rightW), this.rightX, this.queueListY - 11, 0xFF80FF80);
+      List<String> pending = queue.getPending();
+      int y = this.queueListY;
+      int maxRows = Math.max(0, (this.height - MARGIN - this.queueListY) / (ROW_H + 1));
+
+      for (int i = 0; i < Math.min(pending.size(), maxRows); i++) {
+         g.text(this.font, this.font.plainSubstrByWidth((i + 1) + ". " + prefix + pending.get(i), this.rightW - ROW_H - 4), this.rightX, y + 4, 0xFFFFFFFF);
+         y += ROW_H + 1;
+      }
+
+      if (pending.size() > maxRows) {
+         g.text(this.font, "+" + (pending.size() - maxRows) + " more", this.rightX, this.height - MARGIN - 8, 0xFFA0A0A0);
+      }
+   }
+
+   @Override
+   public boolean isPauseScreen() {
+      return false;
+   }
+
+   private enum Filter {
+      ALL("All"),
+      ITEMS("Items"),
+      MOBS("Mobs");
+
+      final String label;
+
+      Filter(String label) {
+         this.label = label;
+      }
+
+      Filter next() {
+         return values()[(this.ordinal() + 1) % values().length];
+      }
+
+      boolean accepts(Entry e) {
+         return switch (this) {
+            case ALL -> true;
+            case ITEMS -> !e.isMob();
+            case MOBS -> e.isMob();
+         };
+      }
+   }
+
+   private record Entry(String name, ItemStack icon, EntityType<?> mob) {
+      boolean isMob() {
+         return this.mob != null;
+      }
+   }
+}

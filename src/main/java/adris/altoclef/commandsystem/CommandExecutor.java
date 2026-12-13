@@ -67,7 +67,7 @@ public class CommandExecutor {
    public void execute(String line, Runnable onFinish, Consumer<CommandException> getException) {
       if (this.isClientCommand(line)) {
          line = line.substring(this.getCommandPrefix().length());
-         String[] parts = line.split(";");
+         String[] parts = this.takesWholeLine(line) ? new String[]{line} : line.split(";");
          Command[] commands = new Command[parts.length];
 
          try {
@@ -101,6 +101,17 @@ public class CommandExecutor {
       }
 
       this.execute(line);
+   }
+
+   private boolean takesWholeLine(String line) {
+      String first = line.strip();
+      int space = first.indexOf(' ');
+      if (space != -1) {
+         first = first.substring(0, space);
+      }
+
+      Command command = this.commandSheet.get(first);
+      return command != null && command.takesWholeLine();
    }
 
    private Command getCommand(String line) throws RuntimeCommandException {
