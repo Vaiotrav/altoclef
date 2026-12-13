@@ -19,6 +19,7 @@ import com.mojang.blaze3d.platform.InputConstants;
  * <ul>
  *   <li>Open command screen: H</li>
  *   <li>Point-to-command: J (Shift+J = go to the spot instead of get/hunt)</li>
+ *   <li>Show key hints (Shoulder Surfing): unbound; see {@link KeyHintsHud}</li>
  * </ul>
  */
 public class AltoClefClientInit implements ClientModInitializer {
@@ -30,6 +31,7 @@ public class AltoClefClientInit implements ClientModInitializer {
    public void onInitializeClient() {
       openScreenKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.command_screen", InputConstants.KEY_H, CATEGORY));
       pointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.point_command", InputConstants.KEY_J, CATEGORY));
+      KeyHintsHud.init();
       CommandQueue.getInstance().init();
       EventBus.subscribe(ClientTickEvent.class, evt -> onTick());
       EventBus.subscribe(SendChatEvent.class, evt -> {

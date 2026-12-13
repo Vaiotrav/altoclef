@@ -1,5 +1,6 @@
 {
   "key.category.altoclef.main": "AltoClef",
   "key.altoclef.command_screen": "Open command screen",
-  "key.altoclef.point_command": "Point-to-command (Shift: go there)"
+  "key.altoclef.point_command": "Point-to-command (Shift: go there)",
+  "key.altoclef.show_key_hints": "Show key hints"
 }

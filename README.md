@@ -89,6 +89,7 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 | `J` | Point-to-command (camera ray, works in third person / Shoulder Surfing) |
 | `Shift` + `J` | Go to the block you point at instead of getting/hunting it |
 | `Ctrl` + `K` | Stop all tasks (unchanged) |
+| unbound | Show key hints (Shoulder Surfing) again for 6 s |
 
 **Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, goto box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Equip, Hunt,
@@ -100,6 +101,15 @@ commands (click to re-run) and the queue (`x` removes an entry, Skip, Clear).
 AltoClef can get opens a quantity popup for `@get` (ores map to their drops, e.g. diamond ore -> `diamond`,
 stone -> `cobblestone`), with "Queue get" and "Go here" buttons; anything else runs `@goto` to that spot.
 Each action is confirmed in chat and with a toast.
+
+### Shoulder Surfing key hints
+
+With Shoulder Surfing Reloaded installed, a small panel in the bottom-right corner lists its keys: a key cap
+with the bound key's name, then a label (Camera, Swap shoulder, Free look, Zoom, Camera lock). Unbound keys
+are skipped. The panel appears when you enter Shoulder Surfing view or press one of those keys while in it,
+stays for 6 seconds, then fades out over 1 second. Leaving Shoulder Surfing view hides it at once. It is
+always hidden while F1 hides the GUI, a screen is open, or F3 is showing, and never drawn if Shoulder Surfing
+is not installed. Turn it off with `"showKeyHints": false` in `altoclef/altoclef_settings.json`.
 
 ## Layout
 

@@ -37,6 +37,7 @@ public class Settings implements IFailableConfigFile {
    private String logLevel = "NORMAL";
    private String chatLogPrefix = "[Alto Clef] ";
    private boolean showTimer = true;
+   private boolean showKeyHints = true;
    private float containerItemMoveDelay = 0.2F;
    private boolean useCraftingBookToCraft = true;
    private float resourcePickupDropRange = -1.0F;
@@ -160,6 +161,10 @@ public class Settings implements IFailableConfigFile {
 
    public boolean shouldShowTimer() {
       return this.showTimer;
+   }
+
+   public boolean shouldShowKeyHints() {
+      return this.showKeyHints;
    }
 
    public float getResourcePickupRange() {
