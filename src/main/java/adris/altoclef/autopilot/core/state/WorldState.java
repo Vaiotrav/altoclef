@@ -37,8 +37,6 @@ public final class WorldState {
    /** The built-in project list (until the shared project list exists). */
    public Map<String, ProjectRecord> projects = new LinkedHashMap<>();
    public Map<String, FarmRecord> farms = new LinkedHashMap<>();
-   /** Autopilot switched the creeper farm's flight assist off and must switch it back. */
-   public boolean restoreFlightAssist;
    /** Steps done and skipped over the life of this world (for the Home screen). */
    public int stepsDone;
    public int stepsSkipped;

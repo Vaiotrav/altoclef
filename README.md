@@ -287,6 +287,64 @@ stays for 6 seconds, then fades out over 1 second. Leaving Shoulder Surfing view
 always hidden while F1 hides the GUI, a screen is open, or F3 is showing, and never drawn if Shoulder Surfing
 is not installed. Turn it off with `"showKeyHints": false` in `altoclef/altoclef_settings.json`.
 
+## Autopilot
+
+Autopilot plays for you: pick a goal and it works out the steps, does them one by one with AltoClef, and tells
+you what it is doing and why. It eats, sleeps at night and runs away when hurt, fixes itself when it gets stuck, and
+carries on by itself after a disconnect. It plays legit: no flying, no cheats, and it never switches Meteor modules
+(KillAura and NoFall keep working next to it).
+
+### Start a goal
+
+```text
+@autopilot start progress     iron tools, iron armor, diamond tools, diamond armor (with food, a bed, a lit shelter)
+@autopilot start base         home, depot, furnace bank, crafting corner, bed, lit area, spare items put away
+@autopilot start farms        build farm projects, empty their chests on a schedule, store the loot in the depot
+@autopilot start build <id>   gather everything a project needs (inventory + depot), then build it
+@autopilot start busy         keep busy: top up food, smelt ore, sort the depot, collect farms, replace worn tools
+```
+
+`@ap` is short for `@autopilot`. Base uses the spot where you stand as home (`@autopilot home` sets it again).
+
+### While it runs
+
+```text
+@autopilot                    what it is doing now, and how long that should take
+@autopilot plan               every step, with done / now / waiting for you / skipped
+@autopilot history            what happened, in plain sentences (also in altoclef/autopilot.log)
+@autopilot skip [step]        skip the current step (or the one named); @autopilot unskip <step> brings it back
+@autopilot up <step>          do that step earlier
+@autopilot done               "I did it": for steps that wait for you (bring an item it can't make)
+@autopilot pause              stop and keep the plan; @autopilot resume continues
+@autopilot stop               end the goal
+```
+
+- **Pause any time** with the Stop key (`` ` ``, the same key as `@stop`): Autopilot keeps its plan and waits.
+  `@autopilot resume` continues where it stopped.
+- **Disconnects and deaths:** the plan is saved in `altoclef/autopilot.json`. When you come back it says
+  "Continuing in 10 s" and carries on; press the Stop key during the countdown to keep it paused. AltoClef's own
+  `[Resume] [Dismiss]` chat prompt works too.
+- **When something goes wrong** (stuck, walking in circles, inventory full, a tool missing, nothing happening for a
+  long time) it tries up to 3 fixes, then skips that step and writes why in the history.
+- **Staying alive comes first:** low health with monsters near -> run away, then wait to heal; night with your bed
+  within 64 blocks -> sleep.
+- **Farms you built yourself:** stand next to the farm's output chests and run `@autopilot farm add <name>`;
+  Farms and Keep busy then empty them on a schedule (`@autopilot collect <farm>` does it now).
+
+### Settings
+
+`altoclef/autopilot_settings.json` (created on first start; `@autopilot settings` reloads it):
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `autoResume`, `autoResumeDelaySeconds` | `true`, `10` | carry on by itself after a disconnect or death |
+| `sleepAtNight`, `maxBedDistance` | `true`, `64` | sleep through the night when the bed is this close |
+| `retreatHealth`, `healTo` | `6`, `14` | run away at 3 hearts, wait until 7 hearts |
+| `stuckSeconds`, `noProgressSeconds`, `loopWindowSeconds`, `maxFixAttempts` | `45`, `300`, `120`, `3` | the watchdog |
+| `farmCollectMinutes`, `farmAfkMinutes` | `60`, `10` | how often farms are emptied, how long to stay near one |
+| `lightRadius`, `baseFurnaces`, `foodUnits` | `16`, `8`, `20` | size of the lit area, furnace bank, food to carry |
+| `showActionBar` | `true` | show the current step above the hotbar |
+
 ## Layout
 
 ```text

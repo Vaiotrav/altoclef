@@ -74,7 +74,7 @@ class StateStoreTest {
       assertEquals(20, s.healTo);
       assertEquals(4, s.foodUnits);
       assertTrue(s.autoResume);
-      assertEquals(false, s.allowMeteorToggles);
+      assertTrue(s.sleepAtNight);
    }
 
    @Test

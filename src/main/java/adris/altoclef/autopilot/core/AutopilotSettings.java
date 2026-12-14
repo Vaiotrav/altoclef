@@ -27,8 +27,6 @@ public final class AutopilotSettings {
    public int loopWindowSeconds = 120;
    /** Fixes per step before it is skipped. */
    public int maxFixAttempts = 3;
-   /** Allow Autopilot to switch Meteor modules (e.g. flight while building the creeper farm). Off: never touches Meteor. */
-   public boolean allowMeteorToggles = false;
    /** Empty farm chests this often (minutes). */
    public int farmCollectMinutes = 60;
    /** Longest wait next to a farm before checking for other work (minutes). */
