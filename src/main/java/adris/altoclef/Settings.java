@@ -40,6 +40,19 @@ public class Settings implements IFailableConfigFile {
    private boolean showKeyHints = true;
    /** Seconds after joining before an unfinished job (altoclef/jobs.json) resumes by itself; 0 = ask with [Resume]. */
    private int autoResumeSeconds = 0;
+   /**
+    * The depot (@depot) is used automatically (@get takes from it first, gathering and smelting store into it, builders
+    * refill from it) when it is in the same dimension within this many blocks; 0 = never automatically.
+    */
+   private int depotRange = 300;
+   /** What @depot deposit all leaves in the inventory (see README: tools, sword, food N, scaffold N, item N). */
+   private List<String> depotKeep = new java.util.ArrayList<>(adris.altoclef.depot.plan.KeepPlanner.DEFAULT);
+   /** When every depot container is full, craft and place another double chest (in a tidy wall next to it). */
+   private boolean depotAutoExpand = true;
+   /** @depot sort puts a sign on top of each stack of containers saying which section it is. */
+   private boolean depotSortSigns = true;
+   /** When a @smelt job at the furnace bank finishes, store what it smelted in the depot (when one is in range). */
+   private boolean depotStoreSmelted = true;
    private float containerItemMoveDelay = 0.2F;
    private boolean useCraftingBookToCraft = true;
    private float resourcePickupDropRange = -1.0F;
@@ -151,6 +164,26 @@ public class Settings implements IFailableConfigFile {
 
    public String getLogLevel() {
       return this.logLevel;
+   }
+
+   public int getDepotRange() {
+      return Math.max(0, this.depotRange);
+   }
+
+   public List<String> getDepotKeep() {
+      return this.depotKeep == null ? adris.altoclef.depot.plan.KeepPlanner.DEFAULT : this.depotKeep;
+   }
+
+   public boolean isDepotAutoExpand() {
+      return this.depotAutoExpand;
+   }
+
+   public boolean isDepotSortSigns() {
+      return this.depotSortSigns;
+   }
+
+   public boolean isDepotStoreSmelted() {
+      return this.depotStoreSmelted;
    }
 
    public int getAutoResumeSeconds() {
@@ -323,7 +356,7 @@ public class Settings implements IFailableConfigFile {
    }
 
    public boolean isPositionExplicitlyProtected(BlockPos pos) {
-      if (adris.altoclef.bank.FurnaceBank.get().isProtected(pos)) {
+      if (adris.altoclef.bank.FurnaceBank.get().isProtected(pos) || adris.altoclef.depot.Depot.get().isProtected(pos)) {
          return true;
       }
 

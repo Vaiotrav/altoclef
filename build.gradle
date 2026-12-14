@@ -45,6 +45,19 @@ dependencies {
     localRuntime files(baritoneJar) // dev runClient only; never bundled
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.3.5")))
+
+    // Unit tests for the pure-logic parts (planners, generators, schematic maths); they use no Minecraft classes.
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+    }
 }
 
 java {

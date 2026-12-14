@@ -7,13 +7,29 @@ import adris.altoclef.commandsystem.Command;
 import adris.altoclef.commandsystem.args.ItemTargetArg;
 import adris.altoclef.commandsystem.args.ListArg;
 import adris.altoclef.commandsystem.exception.CommandException;
+import adris.altoclef.depot.Depot;
+import adris.altoclef.depot.DepotGetTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.util.ItemTarget;
 import java.util.List;
 
 public class GetCommand extends Command {
+   /** Set for one run by the word "nodepot" (used by gather queues that store everything afterwards). */
+   private boolean noDepot;
+
    public GetCommand() throws CommandException {
-      super("get", "Get an item/resource", new ListArg<>(new ItemTargetArg("stack"), "items"));
+      super("get", "Get an item/resource (takes from the depot first; add nodepot to always gather)", new ListArg<>(new ItemTargetArg("stack"), "items"));
+   }
+
+   @Override
+   public void run(AltoClef mod, String line, Runnable onFinish) throws CommandException {
+      String l = line == null ? "" : line;
+      this.noDepot = l.matches("(?i).*\\bnodepot\\b.*");
+      if (this.noDepot) {
+         l = l.replaceAll("(?i)\\s*\\bnodepot\\b", "");
+      }
+
+      super.run(mod, l, onFinish);
    }
 
    private void getItems(AltoClef mod, List<ItemTarget> items) {
@@ -23,6 +39,11 @@ public class GetCommand extends Command {
             targetTask = TaskCatalogue.getItemTask(items.getFirst());
          } else {
             targetTask = TaskCatalogue.getSquashedItemTask(items.toArray(new ItemTarget[0]));
+         }
+
+         if (targetTask != null && !this.noDepot && Depot.get().usable()) {
+            // Depot first, and store junk there when the inventory fills up while gathering.
+            targetTask = new DepotGetTask(items.toArray(new ItemTarget[0]), targetTask);
          }
 
          if (targetTask != null) {

@@ -124,6 +124,53 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   dimension within 300 blocks; otherwise it keeps the old single-furnace behaviour.
 - H screen: **Smelt** next to Get uses the same quantity box (enabled for smeltable items).
 
+### Depot (storage chests)
+
+```text
+@depot                     status: where, how full, what it holds most of, sections
+@depot set [radius]        every chest (any kind) and barrel within radius (default 8) of you becomes the depot
+@depot scan                open every container once to read what it holds
+@depot deposit [all|item]  store your inventory except the keep-list, or every stack of some items
+@depot fetch <item> [n]    take n out (default one stack)       @depot fetch iron_ingot 32   @depot fetch log 64
+@depot expand [n]          craft and place n more double chests in a tidy wall next to the depot
+@depot sort                sections + signs (see below)
+@depot forget              forget the depot here (chests and contents stay)
+```
+
+- One depot per world and dimension, saved in `altoclef/depot.json` with a copy of what each container holds. The copy
+  is updated whenever a depot container is open (by you or the bot), so the bot knows what is where without opening
+  everything again. Shulker boxes, ender chests, hoppers, furnaces and the furnace bank's own chest are never part of it.
+  Depot containers are protected: Baritone never breaks or builds over them.
+- **Keep-list** (`depotKeep` in `altoclef/altoclef_settings.json`): what deposits leave on you. Default
+  `["tools", "sword", "food 16", "torch 64", "scaffold 64"]`: the best pickaxe, axe, shovel, hoe and shears, the best
+  sword, 16 good food, 64 torches and 64 scaffold blocks (the kind you have most of). Worn armor and the offhand are never
+  stored. Other entries: an item name with an optional count, e.g. `"water_bucket 1"`.
+- **Full depot:** with `depotAutoExpand` (on by default) a deposit that finds no room crafts a double chest and adds it to
+  the expansion wall: a straight row 3 blocks from the depot with a 2-block aisle, chests facing the aisle; later
+  expansions continue the same row. With it off, the message says to run `@depot expand 2`.
+- **Sort** gives every container a section: Ores & ingots, Building blocks, Wood, Food, Tools & armor, Mob drops,
+  Redstone or Misc (containers no section needs stay Spare). It first stores your inventory (keep-list stays), then
+  moves misplaced items to their section, then puts a standing sign on top of each stack of containers with its
+  section (2-high stacks get a temporary block to stand on, removed afterwards; signs you wrote yourself are kept).
+  Sections are sticky, so sorting again moves nothing unless something changed. When a section has no room the depot
+  grows first (`depotAutoExpand`), or the report says `@depot expand N`. Signs need wood (or signs in the depot);
+  `"depotSortSigns": false` skips them.
+- **Used automatically** when the depot is in the same dimension within `depotRange` blocks (300; 0 = never):
+  - `@get` takes what the depot has first and gathers only the rest. While gathering, when the inventory is nearly
+    full, it stores everything else in the depot (not what it is gathering, not the keep-list) and carries on.
+    `@get cobblestone 64 nodepot` always gathers.
+  - A finished `@smelt` job stores what it smelted in the depot (`"depotStoreSmelted": false` turns that off); what you
+    carried of it before stays with you.
+  - `@farm build` loads its materials from the depot first, then the furnace bank chest, planning each trip
+    (current and next stages, as much as fits, 2 slots kept free). `@farm stash` stores in the depot (or the bank chest
+    without one); `@farm materials` / `@farm status` count the depot.
+- `@depot deposit`, `scan`, `sort` and `expand` resume after a disconnect like other long jobs (expand saves how many
+  chests are left).
+- **H screen, Depot tab:** searchable list of what the depot holds with counts (two columns on wide screens; hover for
+  where and how many you carry), a quantity box with **Fetch** (double-click an item does the same), **Deposit all**,
+  **Scan**, **Sort**, **Expand +1** and **Set depot here**; the right side shows the sections with free slots and the
+  keep-list.
+
 ### Creeper sky farm
 
 ```text
@@ -186,7 +233,7 @@ pillar, or let `@farm build` take you.
 @resume status             show what is saved
 ```
 
-- The running job (`@get`, `@smelt`, `@farm build`, `@hunt`, `@armor`, `@furnaces build`, `@goto`, `@food`, ...) and
+- The running job (`@get`, `@smelt`, `@farm build`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and
   the commands still in the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
   changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
 - Join the same world or server in the same dimension while nothing runs, and chat shows
@@ -214,7 +261,7 @@ pillar, or let `@farm build` take you.
 The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
 another key.
 
-**Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+**Command screen (H):** tabs at the top (Commands, Depot); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
 box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Smelt, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
 command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the
