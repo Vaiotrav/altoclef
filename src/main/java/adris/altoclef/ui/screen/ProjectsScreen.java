@@ -128,7 +128,7 @@ public class ProjectsScreen extends Screen {
          by += 24;
          Button preview = this.button("Preview", MARGIN, by, bw, "Show or hide its outline in the world for 2 minutes", () -> this.runOnSelected("preview"));
          this.removeButton = this.button("Remove", MARGIN + bw + 2, by, bw, "Forget this project (blocks already built stay). Click twice.", this::remove);
-         Button mats = this.button("Materials", MARGIN + 2 * (bw + 2), by, this.leftW - 2 * (bw + 2), "List what it still needs in chat", () -> this.runOnSelected(
+         Button mats = this.button("Materials", MARGIN + 2 * (bw + 2), by, this.leftW - 2 * (bw + 2), "List what it still needs (toast and Activity tab)", () -> this.runOnSelected(
             "materials"));
          this.projectButtons.addAll(List.of(this.gatherButton, this.buildButton, this.pauseButton, preview, this.removeButton, mats));
       } else {
@@ -139,7 +139,8 @@ public class ProjectsScreen extends Screen {
             SchematicFiles.scan();
          });
          by += 24;
-         this.button("Materials in chat", MARGIN, by, this.leftW, "List the selected file's materials in chat (@schem materials <name>)", () -> {
+         // quiet-ui: the list goes to a toast and the Activity tab, not chat.
+         this.button("List materials", MARGIN, by, this.leftW, "List the selected file's materials in the Activity tab (@schem materials <name>)", () -> {
             if (selectedFile != null) {
                CommandDispatch.run("schem materials " + selectedFile);
             }

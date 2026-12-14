@@ -91,7 +91,7 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   - It re-picks the closest target every half second, attacks anything valid in reach at once, sprints while
     chasing and does not wander while it has a target.
   - Progress shows on the action bar ("Hunting creeper 2/5 · radius 48") and in the command screen. A toast
-    and a chat line say when it is done or gave up.
+    says when it is done or gave up.
   - Mob defense stays on. When any creeper within 7 blocks starts to fuse, the bot backs off to 8 blocks
     before re-engaging. While hunting the bot eats only when hunger is 12 or lower (or health is very low),
     eats just enough, and does not leave to collect food.
@@ -240,7 +240,7 @@ Example, with a file `keep.litematic` in `.minecraft/schematics`:
 - **H screen, Projects tab:** projects with progress bars and status; for the selected one a materials checklist
   (need, on you, stored, missing; missing first) and **Gather**, **Build**, **Pause**, **Preview**, **Remove** (click
   twice), **Materials**, **Flight** and **Terrain**. **Schematic files** lists the files with sizes: **Place where I
-  look** (or double-click), **Materials in chat**, **Refresh**. While a design is being placed: **Rotate**,
+  look** (or double-click), **List materials** (into the Activity tab), **Refresh**. While a design is being placed: **Rotate**,
   **Mirror X/Z**, **Forward/Back/Left/Right/Up/Down**, **Move here**, **Confirm**, **Cancel**.
 
 ### Generators (original designs)
@@ -400,17 +400,18 @@ the farm's pillar, places the first pillar block if there is none, and switches 
   `@project 1 gather`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and the commands still in
   the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
   changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
-- Join the same world or server in the same dimension while nothing runs, and chat shows
-  `Unfinished job: @farm build - stage 3/9: ... [Resume] [Dismiss]` (click one). The H screen shows the same as a
-  banner with **Resume** / **Dismiss** buttons. In another dimension it says which one the job was last running in
-  and offers **[Resume here]**.
+- Join the same world or server in the same dimension while nothing runs, and a toast says
+  `Unfinished job: @farm build - stage 3/9: ...` / `Press H to resume`. H then opens the Commands tab, which shows it
+  as a banner with **Resume** / **Dismiss** buttons. In another dimension the toast says where to go
+  (`Go to the Nether to resume it`); `@resume anyway` starts it where you are.
 - `"autoResumeSeconds": 30` in `altoclef/altoclef_settings.json` resumes by itself 30 s after joining (0, the
   default, asks).
 - A disconnect or a death keeps the job (the queue waits instead of skipping ahead). A real finish, Stop (key, button,
   `@stop`) or Dismiss clears it. `@smelt` saves what is left (`@smelt iron_ingot 96` after 96 of 192 are done);
   `@farm build` continues at its saved stage.
 - `@resume` still unpauses the bot after `@pause` (`@unpause` does too).
-- `/altoclef <command>` runs any AltoClef command as a slash command; the clickable chat buttons use it.
+- `/altoclef <command>` runs any AltoClef command as a slash command (the reply comes as a toast, like for every
+  command). With `"chatMessages": true` the old clickable chat buttons come back and use it.
 
 ### Keybinds (Options > Controls > Key Binds > "AltoClef", rebindable)
 
@@ -425,7 +426,9 @@ the farm's pillar, places the first pillar block if there is none, and switches 
 The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
 another key.
 
-**Command screen (H):** tabs at the top (Commands, Depot, Projects, Generate; short names on narrow screens); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+**Command screen (H):** tabs at the top (Commands, Depot, Projects, Generate, Activity; short names on narrow
+screens); H reopens the tab used last (Commands when an unfinished job can be resumed, Activity after an error you have
+not looked at yet). Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
 box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Smelt, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
 command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the
@@ -440,7 +443,24 @@ choices are remembered and shared with the command screen. Looking at a block Al
 quantity popup for `@get` (ores map to their drops, e.g. diamond ore -> `diamond`, stone -> `cobblestone`),
 with "Queue get" and "Go here" buttons; anything else runs `@goto` to that spot. Enter runs the first button,
 Esc cancels, and while the bot is busy the popup also shows a red "Stop bot" button. Each action is confirmed
-in chat and with a toast.
+with a toast.
+
+### Messages: toasts and the Activity tab (nothing in chat)
+
+AltoClef writes nothing in chat, and typing an `@` command leaves nothing there either.
+
+- **Toasts** (top right, at most three, they fade by themselves) show what matters now: the reply to a command
+  you ran, a task you started finishing or failing ("Done: @get furnace 1 / Finished in 20 s"), something the bot
+  needs from you ("Unfinished job: ... / Press H to resume", "Depot full (12 items left) / Run @depot expand 2"), and
+  errors ("Something went wrong / See Activity on the H screen").
+- **H screen, Activity tab:** everything AltoClef and Baritone said (the last 200 entries), newest first, with the time
+  and a colour per level (grey detail, white info, green done, orange warning, yellow needs you, red error). Search
+  box, a filter (**All** / **No details** / **Important** / **Errors**) and **Clear**. Click a long entry or an error
+  to open it (errors show their stack trace), right-click to copy it, hover for the time and repeats. Routine
+  chatter (inventory refreshes, Baritone's path messages) is only here. The game log (`logs/latest.log`) has all of
+  it too.
+- `"chatMessages": true` in `altoclef/altoclef_settings.json` prints the old chat lines again, next to the toasts
+  (default `false`). Rules for code: `docs/NO-CHAT.md`.
 
 ### Shoulder Surfing key hints
 
