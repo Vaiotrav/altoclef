@@ -4,8 +4,12 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.commandsystem.CommandQueue;
+import adris.altoclef.depot.Depot;
+import adris.altoclef.depot.DepotFetchTask;
+import adris.altoclef.smartget.WorkArea;
 import adris.altoclef.tasks.InteractWithBlockTask;
 import adris.altoclef.tasks.movement.GetToBlockTask;
+import adris.altoclef.tasks.resources.CollectFuelTask;
 import adris.altoclef.tasks.slot.EnsureFreeInventorySlotTask;
 import adris.altoclef.tasks.slot.MoveItemToSlotFromInventoryTask;
 import adris.altoclef.tasksystem.Task;
@@ -54,6 +58,8 @@ public class BankSmeltTask extends Task {
    private int ticksSinceClick = 100;
    private int overlayTicks;
    private boolean warnedMissing;
+   private DepotFetchTask depotMaterials;
+   private boolean depotMaterialsTried;
 
    /** Job mode. */
    public BankSmeltTask(FurnaceBank.SmeltJob job, boolean allowYield) {
@@ -220,6 +226,8 @@ public class BankSmeltTask extends Task {
       this.yielded = false;
       this.moveTask = null;
       this.openTarget = null;
+      this.depotMaterials = null;
+      this.depotMaterialsTried = false;
    }
 
    @Override
@@ -253,10 +261,9 @@ public class BankSmeltTask extends Task {
       int toLoadNow = Math.min(remaining, haveMaterials);
       double fuelNeed = this.fuelStillNeededInFurnaces(toLoadNow);
       if (toLoadNow > 0 && this.inventoryFuel() + 0.01 < fuelNeed) {
-         int coal = (int)Math.ceil((fuelNeed - this.inventoryFuel()) / 8.0);
-         int have = mod.getItemStorage().getItemCountInventoryOnly(Items.COAL);
-         this.setDebugState("Getting fuel (" + coal + " coal)");
-         return TaskCatalogue.getItemTask("coal", have + coal);
+         // Exactly the coal that is missing (1 per 8 smelts), from the depot first.
+         this.setDebugState("Getting fuel for " + (int)Math.ceil(fuelNeed) + " smelts");
+         return new CollectFuelTask(fuelNeed);
       }
 
       BlockPos next = this.pickFurnaceToVisit(remaining, haveMaterials);
@@ -289,6 +296,12 @@ public class BankSmeltTask extends Task {
          }
 
          int want = Math.max(1, Math.min(remaining, capacity));
+         Task fromDepot = this.materialsFromDepot(want);
+         if (fromDepot != null) {
+            this.setDebugState("Taking " + want + " " + this.materialsName + " from the depot to smelt");
+            return fromDepot;
+         }
+
          this.setDebugState("Getting " + want + " " + this.materialsName + " to smelt");
          return this.materialTask(want);
       }
@@ -317,6 +330,26 @@ public class BankSmeltTask extends Task {
       }
 
       return null;
+   }
+
+   /** What to smelt comes from the depot first (once per run); null when the depot has none of it. */
+   private Task materialsFromDepot(int want) {
+      if (this.depotMaterials != null) {
+         if (!this.depotMaterials.isFinished()) {
+            return this.depotMaterials;
+         }
+
+         this.depotMaterials = null;
+         this.depotMaterialsTried = true;
+      }
+
+      if (this.depotMaterialsTried || !WorkArea.depotAllowed() || !Depot.get().usable() || Depot.get().count(this.materialItems) <= 0) {
+         return null;
+      }
+
+      int held = this.mod().getItemStorage().getItemCountInventoryOnly(this.materialItems);
+      this.depotMaterials = new DepotFetchTask(new ItemTarget(this.materialItems, held + want)).quiet();
+      return this.depotMaterials;
    }
 
    private Task materialTask(int count) {

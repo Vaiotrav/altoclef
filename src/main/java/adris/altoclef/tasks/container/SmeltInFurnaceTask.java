@@ -199,7 +199,7 @@ public class SmeltInFurnaceTask extends ResourceTask {
             return this.getMaterialTask(this.target.getMaterial());
          } else if (this.furnaceCache.burningFuelCount <= 0.0 && StorageHelper.calculateInventoryFuelCount(mod) < fuelNeeded) {
             this.setDebugState("Getting Fuel");
-            return new CollectFuelTask(fuelNeeded + 1.0);
+            return new CollectFuelTask(fuelNeeded);
          } else {
             return StorageHelper.isItemInaccessibleToContainer(mod, this.allMaterials)
                ? new MoveInaccessibleItemToInventoryTask(this.allMaterials)

@@ -4,6 +4,7 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.TaskFinishedEvent;
+import adris.altoclef.smartget.WorkArea;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.tasksystem.TaskRunner;
 import adris.altoclef.ui.notify.Notifier;
@@ -91,6 +92,11 @@ public class UserTaskChain extends SingleTaskChain {
 
       mod.getTaskRunner().enable();
       this.taskStopwatch.begin();
+      // Gathering for this task stays near where it starts (gatherRadius).
+      if (mod.getPlayer() != null) {
+         WorkArea.start(mod.getPlayer().position());
+      }
+
       this.setTask(task);
       if (mod.getModSettings().failedToLoad()) {
          Debug.logWarning("Settings file failed to load at some point. Check logs for more info, or delete the file to re-load working settings.");
@@ -118,6 +124,7 @@ public class UserTaskChain extends SingleTaskChain {
 
       boolean actuallyDone = this.mainTask == null;
       if (actuallyDone) {
+         WorkArea.clear();
          if (!this.runningIdleTask) {
             // quiet-ui: "Done: @cmd" / "Stopped: @cmd" toast and Activity entry instead of the chat line.
             Notifier.taskEnded(this.cancelling, String.format("User task FINISHED. Took %s seconds.", prettyPrintTimeDuration(seconds)));

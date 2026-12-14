@@ -5,6 +5,7 @@ import adris.altoclef.multiversion.BlockTagVer;
 import adris.altoclef.multiversion.item.ItemVer;
 import adris.altoclef.multiversion.versionedfields.Blocks;
 import adris.altoclef.multiversion.versionedfields.Items;
+import adris.altoclef.smartget.plan.FuelMath;
 import adris.altoclef.util.WoodType;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -1304,13 +1305,30 @@ public class ItemHelper {
          fuelTimeMap = new HashMap<>();
          for (Item item : BuiltInRegistries.ITEM) {
             CookingFuel fuel = item.getDefaultInstance().get(DataComponents.COOKING_FUEL);
-            if (fuel != null && fuel.burnTime() instanceof ResolvableInt.Constant constant) {
-               fuelTimeMap.put(item, constant.value());
+            int ticks = fuel == null ? -1 : burnTicks(fuel.burnTime());
+            if (ticks > 0) {
+               fuelTimeMap.put(item, ticks);
             }
          }
       }
 
       return fuelTimeMap;
+   }
+
+   /**
+    * Burn time of a fuel in ticks, or -1. In 26.4 every vanilla fuel points at a data-driven value
+    * ({@code minecraft:cooking/time_coal} ...) instead of holding a number, so those are read from the vanilla table.
+    * Before this, only constant burn times counted and every vanilla fuel was worth 0, so the bot never thought it had
+    * fuel and kept mining coal.
+    */
+   private static int burnTicks(ResolvableInt burnTime) {
+      if (burnTime instanceof ResolvableInt.Constant constant) {
+         return constant.value();
+      } else if (burnTime instanceof ResolvableInt.Reference reference) {
+         return FuelMath.ticksForKey(reference.key().identifier().toString());
+      } else {
+         return -1;
+      }
    }
 
    public static double getFuelAmount(Item... items) {

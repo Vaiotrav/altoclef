@@ -47,7 +47,16 @@ public abstract class DepotVisitTask extends Task {
    protected void onJobStart(AltoClef mod) {
    }
 
+   /** True while {@link #workOpen} holds a stack on the cursor on purpose (taking part of a stack), so it is not put away. */
+   protected boolean workingWithCursor() {
+      return false;
+   }
+
    protected void onJobStop(AltoClef mod) {
+   }
+
+   /** Called when the task stops, while the container may still be open. */
+   protected void beforeClose(AltoClef mod) {
    }
 
    @Override
@@ -117,7 +126,7 @@ public abstract class DepotVisitTask extends Task {
 
          Depot.get().snapshot(this.current, mod.getPlayer().containerMenu);
          ItemStack cursor = StorageHelper.getItemStackInCursorSlot();
-         if (!cursor.isEmpty()) {
+         if (!cursor.isEmpty() && !this.workingWithCursor()) {
             Optional<Slot> fit = mod.getItemStorage().getSlotThatCanFitInPlayerInventory(cursor, false)
                .or(() -> mod.getItemStorage().getSlotThatCanFitInOpenContainer(cursor, false));
             fit.ifPresent(slot -> this.click(slot, 0, ContainerInput.PICKUP));
@@ -188,6 +197,7 @@ public abstract class DepotVisitTask extends Task {
    protected final void onStop(Task interruptTask) {
       AltoClef mod = AltoClef.getInstance();
       mod.getBehaviour().pop();
+      this.beforeClose(mod);
       StorageHelper.closeScreen();
       Depot.get().save();
       this.onJobStop(mod);

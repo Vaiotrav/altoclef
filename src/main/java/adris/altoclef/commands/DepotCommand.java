@@ -10,6 +10,7 @@ import adris.altoclef.depot.DepotScanTask;
 import adris.altoclef.depot.DepotSortTask;
 import adris.altoclef.depot.DepotStoreTask;
 import adris.altoclef.depot.plan.ItemCategory;
+import adris.altoclef.smartget.plan.FetchAmounts;
 import adris.altoclef.util.ItemTarget;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,7 +33,8 @@ import net.minecraft.world.item.Items;
  * @depot set [radius]        use every chest and barrel within radius (default 8) of you
  * @depot scan                open every container once to read what it holds
  * @depot deposit [all|item]  store your inventory (all but the keep-list) or every stack of some items
- * @depot fetch item [count]  take items out (count defaults to one stack)
+ * @depot fetch item [count]  take items out; never gathers (count defaults to 1 for tools, armor and weapons,
+ *                            otherwise to what the depot holds, up to one stack)
  * @depot expand [n]          craft and place n more double chests in a wall next to the depot
  * @depot sort                give each container a section, move items there and put signs on top
  * @depot forget              forget the depot here (the chests stay)
@@ -130,22 +132,31 @@ public class DepotCommand extends RawLineCommand {
                return;
             }
 
-            int count = parseInt(words, 2, matches[0].getDefaultMaxStackSize());
+            int inDepot = Depot.get().count(matches);
+            int unknown = Depot.get().unknownCount();
+            // No count: 1 for tools, armor and weapons, otherwise what the depot has, up to a stack.
+            int count = parseInt(words, 2, FetchAmounts.defaultAmount(matches[0].getDefaultMaxStackSize(), inDepot, unknown));
             if (count < 1) {
                mod.log("The count must be at least 1.");
                this.done();
                return;
             }
 
-            int have = mod.getItemStorage().getItemCountInventoryOnly(matches);
-            ItemTarget target = TaskCatalogue.taskExists(words.get(1)) ? new ItemTarget(words.get(1), have + count) : new ItemTarget(matches, have + count);
-            int inDepot = Depot.get().count(matches);
-            if (inDepot <= 0 && Depot.get().unknownCount() == 0) {
+            if (inDepot <= 0 && unknown == 0) {
                mod.log("The depot has no " + words.get(1) + " (as far as it knows; " + p + "depot scan reads every container again).");
                this.done();
                return;
             }
 
+            // A fetch takes what the depot has and stops: it never gathers the rest.
+            FetchAmounts.Decision decision = FetchAmounts.decide(count, inDepot, unknown);
+            if (decision.shortfall()) {
+               mod.log(decision.shortfallText(words.get(1).replace('_', ' ')));
+            }
+
+            int have = mod.getItemStorage().getItemCountInventoryOnly(matches);
+            int want = have + decision.take();
+            ItemTarget target = TaskCatalogue.taskExists(words.get(1)) ? new ItemTarget(words.get(1), want) : new ItemTarget(matches, want);
             mod.runUserTask(new DepotFetchTask(target), this::done);
          }
          case "expand", "grow" -> {

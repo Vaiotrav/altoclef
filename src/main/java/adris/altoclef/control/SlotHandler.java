@@ -37,7 +37,7 @@ public class SlotHandler {
       this.mod = mod;
    }
 
-   private void forceAllowNextSlotAction() {
+   public void forceAllowNextSlotAction() {
       this.overrideTimerOnce = true;
    }
 

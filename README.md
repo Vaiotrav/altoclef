@@ -131,7 +131,7 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 @depot set [radius]        every chest (any kind) and barrel within radius (default 8) of you becomes the depot
 @depot scan                open every container once to read what it holds
 @depot deposit [all|item]  store your inventory except the keep-list, or every stack of some items
-@depot fetch <item> [n]    take n out (default one stack)       @depot fetch iron_ingot 32   @depot fetch log 64
+@depot fetch <item> [n]    take n out, never gathers (default 1 for tools/armor, else what is there up to a stack)
 @depot expand [n]          craft and place n more double chests in a tidy wall next to the depot
 @depot sort                sections + signs (see below)
 @depot forget              forget the depot here (chests and contents stay)
@@ -156,9 +156,10 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   grows first (`depotAutoExpand`), or the report says `@depot expand N`. Signs need wood (or signs in the depot);
   `"depotSortSigns": false` skips them.
 - **Used automatically** when the depot is in the same dimension within `depotRange` blocks (300; 0 = never):
-  - `@get` takes what the depot has first and gathers only the rest. While gathering, when the inventory is nearly
-    full, it stores everything else in the depot (not what it is gathering, not the keep-list) and carries on.
-    `@get cobblestone 64 nodepot` always gathers.
+  - `@get` plans first: what you carry, then what the depot has (also the materials: raw iron and the one coal that
+    smelts it), then crafting and smelting; it gathers only what is still missing, exact amounts, making the pickaxe it
+    needs first. While gathering, when the inventory is nearly full, it stores what the job doesn't use in the depot
+    and carries on. `@get cobblestone 64 nodepot` never uses the depot.
   - A finished `@smelt` job stores what it smelted in the depot (`"depotStoreSmelted": false` turns that off); what you
     carried of it before stays with you.
   - `@farm build` loads its materials from the depot first, then the furnace bank chest, planning each trip
@@ -170,6 +171,19 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   where and how many you carry), a quantity box with **Fetch** (double-click an item does the same), **Deposit all**,
   **Scan**, **Sort**, **Expand +1** and **Set depot here**; the right side shows the sections with free slots and the
   keep-list.
+
+### Smart get, food and staying close
+
+- `gatherBuffer` (default 0): extra of each gathered resource on top of the exact amount `@get` works out.
+- `gatherRadius` (default 64): gathering prefers sources within this many blocks of where the task started, goes further
+  only when nothing closer is known, and says so. 0 = no limit.
+- Food: the bot eats what it carries when hungry. It leaves a task for food only when starving (or hurt and too hungry
+  to heal): from the depot first, otherwise hunting nearby (never crops, hay or someone's named animals). Below
+  `minimumFoodAllowed` (default 10 hunger points) it takes food along when it is at the depot anyway;
+  `foodUnitsToCollect` (default 20) is how much it brings.
+- Mob defense fights only close threats during a task and doesn't chase far. Smelting never uses a furnace that has
+  someone else's things in it.
+- Details: `docs/smart-get/FINDINGS.md` and `docs/smart-get/DECISIONS.md`.
 
 ### Projects and schematic files
 

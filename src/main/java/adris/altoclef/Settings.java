@@ -61,8 +61,20 @@ public class Settings implements IFailableConfigFile {
    private float containerItemMoveDelay = 0.2F;
    private boolean useCraftingBookToCraft = true;
    private float resourcePickupDropRange = -1.0F;
-   private int minimumFoodAllowed = 0;
-   private int foodUnitsToCollect = 0;
+   /**
+    * Food (hunger points) to carry: below this the bot takes more food from the depot, but only when it is at the depot
+    * anyway (0 = never top up). It leaves a task for food only in an emergency (starving, or hurt and too hungry to heal).
+    */
+   private int minimumFoodAllowed = 10;
+   /** Hunger points of food to bring back when it gets food (from the depot first; hunting only when starving). */
+   private int foodUnitsToCollect = 20;
+   /** @get gathers exactly what the recipe chain needs; this many extra of each gathered resource on top (0 = exact). */
+   private int gatherBuffer = 0;
+   /**
+    * Gathering for a task prefers sources within this many blocks of where the task started, and goes further only when
+    * nothing closer is known (it says so). 0 = no limit.
+    */
+   private int gatherRadius = 64;
    private float resourceChestLocateRange = 500.0F;
    private float resourceMineRange = 100.0F;
    private boolean avoidSearchingDungeonChests = true;
@@ -242,6 +254,14 @@ public class Settings implements IFailableConfigFile {
 
    public int getMinimumFoodAllowed() {
       return this.minimumFoodAllowed;
+   }
+
+   public int getGatherBuffer() {
+      return Math.max(0, this.gatherBuffer);
+   }
+
+   public int getGatherRadius() {
+      return Math.max(0, this.gatherRadius);
    }
 
    public boolean isMobDefense() {
