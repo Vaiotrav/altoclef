@@ -116,12 +116,16 @@ public final class PointCommand {
    private static void onEntity(LivingEntity entity) {
       String name = HuntTargets.typeName(entity.getType());
       if (HuntTargets.isProtected(entity)) {
-         CommandDispatch.confirm("Won't hunt " + entity.getDisplayName().getString() + ": players, villagers, golems, pets and named mobs are protected.");
+         // quiet-ui: a toast answering the J key, not a chat line.
+         adris.altoclef.ui.notify.Notifier.toast(new adris.altoclef.ui.notify.ToastSpec(adris.altoclef.ui.notify.ToastSpec.COMMAND,
+            adris.altoclef.ui.notify.Level.WARNING, "Won't hunt " + entity.getDisplayName().getString(),
+            "Players, villagers, golems, pets and named mobs are protected", null));
          return;
       }
 
       if (!HuntTargets.isHuntableType(entity.getType())) {
-         CommandDispatch.confirm("Can't hunt " + name + ".");
+         adris.altoclef.ui.notify.Notifier.toast(new adris.altoclef.ui.notify.ToastSpec(adris.altoclef.ui.notify.ToastSpec.COMMAND,
+            adris.altoclef.ui.notify.Level.WARNING, "Can't hunt " + name, "", null)); // quiet-ui
          return;
       }
 

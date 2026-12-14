@@ -93,9 +93,9 @@ public class DeathMenuChain extends TaskChain {
                      if (command.startsWith(prefix)) {
                         AltoClef.getCommandExecutor().execute(command, () -> {}, Throwable::printStackTrace);
                      } else if (command.startsWith("/")) {
-                        PlayerVer.sendChatCommand(Minecraft.getInstance().player, command.substring(1));
+                        PlayerVer.sendChatCommand(Minecraft.getInstance().player, command.substring(1)); // chat-ok: the deathCommand setting
                      } else {
-                        PlayerVer.sendChatMessage(Minecraft.getInstance().player, command);
+                        PlayerVer.sendChatMessage(Minecraft.getInstance().player, command); // chat-ok: the deathCommand setting
                      }
                   }
                }

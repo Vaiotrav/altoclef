@@ -152,7 +152,8 @@ public class AltoClef implements ModInitializer {
          String line = evt.message;
          if (getCommandExecutor().isClientCommand(line)) {
             evt.cancel();
-            getCommandExecutor().execute(line);
+            // quiet-ui: typed in chat, answered in a toast and the Activity tab (never in chat).
+            adris.altoclef.ui.notify.Notifier.userCall(line.strip(), () -> getCommandExecutor().execute(line));
          }
       });
       EventBus.subscribe(ClientTickEvent.class, evt -> {
@@ -168,6 +169,7 @@ public class AltoClef implements ModInitializer {
    }
 
    private void onClientTick() {
+      adris.altoclef.ui.notify.Notifier.tick(); // quiet-ui: keeps Baritone's logger pointed at the Activity tab
       this.runEnqueuedPostInits();
       this.inputControls.onTickPre();
 
@@ -205,6 +207,7 @@ public class AltoClef implements ModInitializer {
    }
 
    private void initializeBaritoneSettings() {
+      adris.altoclef.ui.notify.BaritoneOutput.install(); // quiet-ui: Baritone's output goes to the Activity tab, not chat
       this.getExtraBaritoneSettings().canWalkOnEndPortal(false);
       this.getClientBaritoneSettings().freeLook.value = false;
       this.getClientBaritoneSettings().overshootTraverse.value = false;

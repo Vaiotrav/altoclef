@@ -63,7 +63,7 @@ public class TaskRunner {
    public void disable() {
       if (this.active) {
          this.mod.getBehaviour().pop();
-         Debug.logMessage("Stopped");
+         Debug.logDetail("Stopped"); // quiet-ui: routine, Activity tab only
       }
 
       for (TaskChain chain : this.chains) {

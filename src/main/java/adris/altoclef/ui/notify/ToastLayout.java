@@ -1,0 +1,64 @@
+package adris.altoclef.ui.notify;
+
+/**
+ * Size, spacing and colours of AltoClef's compact toast, in GUI pixels. The in-game toast ({@link ActivityToast}) and
+ * the Java2D mock (docs/quiet-ui) both draw from these numbers. Pure Java.
+ *
+ * <pre>
+ *  +--------------------------------------------+   4 px from the top and right screen edges
+ *  || Done: @get furnace 1             +2 more  |   title in the level colour, dim hint on the right
+ *  || Finished in 20 s                          |   detail line, light grey
+ *  +--------------------------------------------+   26 px high, stacked every 32 px (Minecraft's toast slot)
+ * </pre>
+ */
+public final class ToastLayout {
+   public static final int WIDTH = 180;
+   public static final int HEIGHT = 26;
+   /** Minecraft's toast slot height: the manager stacks toasts in 32 px slots. */
+   public static final int SLOT = 32;
+   /** Gap between the toasts and the top/right edges of the screen. */
+   public static final int EDGE = 4;
+   /** At most this many AltoClef toasts at once; a new kind pushes out the oldest. */
+   public static final int MAX_VISIBLE = 3;
+   /** The level-coloured bar on the left, inside the border. */
+   public static final int ACCENT_X = 1;
+   public static final int ACCENT_W = 2;
+   public static final int TEXT_X = 8;
+   public static final int TEXT_RIGHT = 6;
+   public static final int TITLE_Y = 5;
+   public static final int DETAIL_Y = 15;
+   /** Title position when there is no detail line: centred. */
+   public static final int TITLE_Y_ALONE = 9;
+   /** Space between the title and the hint on its right. */
+   public static final int HINT_GAP = 6;
+   public static final int BACKGROUND = 0xE6101215;
+   public static final int BORDER = 0xFF2E333B;
+   public static final int DETAIL_COLOR = 0xFFC8CCD2;
+   public static final int HINT_COLOR = 0xFF8A9099;
+   /** Fade in/out over Minecraft's 600 ms slide: alpha follows the visible portion. */
+   public static final float MIN_ALPHA = 0.04F;
+
+   private ToastLayout() {
+   }
+
+   /** Width available for the title/detail text. */
+   public static int textWidth() {
+      return WIDTH - TEXT_X - TEXT_RIGHT;
+   }
+
+   /** Left edge of a toast for a screen {@code screenWidth} wide while {@code portion} (0..1) of it has slid in. */
+   public static float x(int screenWidth, float portion) {
+      return screenWidth - (WIDTH + EDGE) * portion;
+   }
+
+   /** Top edge of a toast in Minecraft's toast slot {@code slot} (0 = top). */
+   public static float y(int slot) {
+      return EDGE + slot * SLOT;
+   }
+
+   /** {@code argb} with its alpha multiplied by {@code alpha} (0..1). */
+   public static int fade(int argb, float alpha) {
+      int a = Math.round((argb >>> 24) * Math.max(0F, Math.min(1F, alpha)));
+      return a << 24 | argb & 0xFFFFFF;
+   }
+}

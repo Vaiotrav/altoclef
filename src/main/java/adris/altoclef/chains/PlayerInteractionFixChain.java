@@ -68,7 +68,7 @@ public class PlayerInteractionFixChain extends TaskChain {
                boolean isAllowedToManage = (!mod.getClientBaritone().getPathingBehavior().isPathing() || bestToolSlot.get().getInventorySlot() >= 9)
                   && !mod.getFoodChain().isTryingToEat();
                if (isAllowedToManage) {
-                  Debug.logMessage("Found better tool in inventory, equipping.");
+                  Debug.logDetail("Found better tool in inventory, equipping."); // quiet-ui: routine
                   ItemStack bestToolItemStack = StorageHelper.getItemStackInSlot(bestToolSlot.get());
                   Item bestToolItem = bestToolItemStack.getItem();
                   mod.getSlotHandler().forceEquipItem(bestToolItem);
@@ -86,7 +86,7 @@ public class PlayerInteractionFixChain extends TaskChain {
       }
 
       if (this.generalDuctTapeSwapTimeout.elapsed() && !mod.getControllerExtras().isBreakingBlock()) {
-         Debug.logMessage("Refreshed inventory...");
+         Debug.logDetail("Refreshed inventory..."); // quiet-ui: routine
          mod.getSlotHandler().refreshInventory();
          this.generalDuctTapeSwapTimeout.reset();
          return Float.NEGATIVE_INFINITY;

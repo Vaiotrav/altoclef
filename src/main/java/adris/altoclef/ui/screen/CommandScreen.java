@@ -400,7 +400,7 @@ public class CommandScreen extends Screen {
    private void doGoto() {
       String target = gotoText.strip();
       if (target.isEmpty()) {
-         CommandDispatch.confirm("Type a goto target first: x y z, x z, y, or a dimension");
+         adris.altoclef.ui.notify.Notifier.needsYou("Type a goto target first", "x y z, x z, y, or a dimension"); // quiet-ui
          return;
       }
 

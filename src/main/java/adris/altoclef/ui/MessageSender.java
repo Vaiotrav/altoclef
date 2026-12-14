@@ -64,9 +64,9 @@ public class MessageSender {
          ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
          assert networkHandler != null;
          if (command) {
-            PlayerVer.sendChatCommand(Minecraft.getInstance().player, message);
+            PlayerVer.sendChatCommand(Minecraft.getInstance().player, message); // chat-ok: butler whisper reply to another player
          } else {
-            PlayerVer.sendChatMessage(Minecraft.getInstance().player, message);
+            PlayerVer.sendChatMessage(Minecraft.getInstance().player, message); // chat-ok: butler reply to another player
          }
       }
    }

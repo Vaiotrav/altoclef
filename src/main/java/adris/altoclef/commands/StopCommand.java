@@ -14,6 +14,7 @@ public class StopCommand extends Command {
    protected void call(AltoClef mod, ArgParser parser) {
       mod.stopTasks();
       adris.altoclef.journal.JobJournal.get().clear("stopped");
+      this.log("Bot stopped."); // quiet-ui: the @stop reply toast says so
       this.finish();
    }
 }

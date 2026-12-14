@@ -6,6 +6,7 @@ import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.TaskFinishedEvent;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.tasksystem.TaskRunner;
+import adris.altoclef.ui.notify.Notifier;
 import adris.altoclef.util.time.Stopwatch;
 
 public class UserTaskChain extends SingleTaskChain {
@@ -13,6 +14,8 @@ public class UserTaskChain extends SingleTaskChain {
    private Runnable currentOnFinish = null;
    private boolean runningIdleTask;
    private boolean nextTaskIdleFlag;
+   /** quiet-ui: true while {@link #cancel} runs, so the task end is reported as stopped, not done. */
+   private boolean cancelling;
 
    public UserTaskChain(TaskRunner runner) {
       super(runner);
@@ -50,14 +53,21 @@ public class UserTaskChain extends SingleTaskChain {
    }
 
    public void cancel(AltoClef mod) {
-      if (this.mainTask != null && this.mainTask.isActive()) {
-         this.stop();
-         this.onTaskFinish(mod);
-      }
+      this.cancelling = true; // quiet-ui
 
-      mod.getTaskRunner().disable();
-      mod.setStoredTask(null);
-      mod.setPaused(false);
+      try {
+         if (this.mainTask != null && this.mainTask.isActive()) {
+            this.stop();
+            this.onTaskFinish(mod);
+         }
+
+         mod.getTaskRunner().disable();
+         mod.setStoredTask(null);
+         mod.setPaused(false);
+         Notifier.taskEnded(true, null); // quiet-ui: a paused task has no onTaskFinish; nothing to do if it ended above
+      } finally {
+         this.cancelling = false; // quiet-ui
+      }
    }
 
    @Override
@@ -75,7 +85,8 @@ public class UserTaskChain extends SingleTaskChain {
       this.nextTaskIdleFlag = false;
       this.currentOnFinish = onFinish;
       if (!this.runningIdleTask) {
-         Debug.logMessage("User Task Set: " + task.toString());
+         Notifier.taskStarted(task, task.toString()); // quiet-ui: named after the command that started it
+         Debug.logDetail("User Task Set: " + task.toString()); // quiet-ui: routine, Activity tab only
       }
 
       mod.getTaskRunner().enable();
@@ -88,6 +99,10 @@ public class UserTaskChain extends SingleTaskChain {
 
    @Override
    protected void onTaskFinish(AltoClef mod) {
+      if (!this.runningIdleTask) {
+         Notifier.taskEnding(); // quiet-ui: what the task says from here on is its outcome
+      }
+
       boolean shouldIdle = mod.getModSettings().shouldRunIdleCommandWhenNotActive();
       if (!shouldIdle) {
          mod.getTaskRunner().disable();
@@ -104,7 +119,8 @@ public class UserTaskChain extends SingleTaskChain {
       boolean actuallyDone = this.mainTask == null;
       if (actuallyDone) {
          if (!this.runningIdleTask) {
-            Debug.logMessage("User task FINISHED. Took %s seconds.", prettyPrintTimeDuration(seconds));
+            // quiet-ui: "Done: @cmd" / "Stopped: @cmd" toast and Activity entry instead of the chat line.
+            Notifier.taskEnded(this.cancelling, String.format("User task FINISHED. Took %s seconds.", prettyPrintTimeDuration(seconds)));
             EventBus.publish(new TaskFinishedEvent(seconds, oldTask));
          }
 
@@ -112,6 +128,7 @@ public class UserTaskChain extends SingleTaskChain {
             AltoClef.getCommandExecutor().executeWithPrefix(mod.getModSettings().getIdleCommand());
             this.signalNextTaskToBeIdleTask();
             this.runningIdleTask = true;
+            Notifier.taskIdle(); // quiet-ui
          }
       }
    }

@@ -42,6 +42,9 @@ public class CommandExecutor {
       } else {
          Command command = commands[index];
          String part = parts[index];
+         // quiet-ui: what the command says while it runs becomes its reply (one Activity entry, one toast).
+         String label = part.strip().startsWith(this.getCommandPrefix()) ? part.strip() : this.getCommandPrefix() + part.strip();
+         Object scope = adris.altoclef.ui.notify.Notifier.beginCommand(label);
 
          try {
             if (command == null) {
@@ -65,30 +68,39 @@ public class CommandExecutor {
             } catch (RuntimeCommandException e) {
                throw new IllegalStateException("Should not happen!");
             }
+         } finally {
+            adris.altoclef.ui.notify.Notifier.endCommand(scope); // quiet-ui
          }
       }
    }
 
    public void execute(String line, Runnable onFinish, Consumer<CommandException> getException) {
       if (this.isClientCommand(line)) {
-         line = line.substring(this.getCommandPrefix().length());
-         String[] parts = this.takesWholeLine(line) ? new String[]{line} : line.split(";");
-         Command[] commands = new Command[parts.length];
+         // quiet-ui: parse errors ("Command foo does not exist.") belong to this line's reply too.
+         Object scope = adris.altoclef.ui.notify.Notifier.beginCommand(line.strip());
 
          try {
-            for (int i = 0; i < parts.length; i++) {
-               String part = parts[i].strip();
-               if (part.startsWith(this.getCommandPrefix())) {
-                  part = part.substring(this.getCommandPrefix().length());
+            line = line.substring(this.getCommandPrefix().length());
+            String[] parts = this.takesWholeLine(line) ? new String[]{line} : line.split(";");
+            Command[] commands = new Command[parts.length];
+
+            try {
+               for (int i = 0; i < parts.length; i++) {
+                  String part = parts[i].strip();
+                  if (part.startsWith(this.getCommandPrefix())) {
+                     part = part.substring(this.getCommandPrefix().length());
+                  }
+
+                  commands[i] = this.getCommand(part);
                }
-
-               commands[i] = this.getCommand(part);
+            } catch (CommandException e) {
+               getException.accept(e);
             }
-         } catch (CommandException e) {
-            getException.accept(e);
-         }
 
-         this.executeRecursive(commands, parts, 0, onFinish, getException);
+            this.executeRecursive(commands, parts, 0, onFinish, getException);
+         } finally {
+            adris.altoclef.ui.notify.Notifier.endCommand(scope); // quiet-ui
+         }
       }
    }
 

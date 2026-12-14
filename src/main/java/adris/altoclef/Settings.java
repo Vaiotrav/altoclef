@@ -36,9 +36,14 @@ public class Settings implements IFailableConfigFile {
    private String commandPrefix = "@";
    private String logLevel = "NORMAL";
    private String chatLogPrefix = "[Alto Clef] ";
+   /**
+    * quiet-ui: AltoClef shows its messages in toasts and the H screen's Activity tab, never in chat. true = also print
+    * them in chat the old way (and let Baritone's lines through). See docs/NO-CHAT.md.
+    */
+   private boolean chatMessages = false;
    private boolean showTimer = true;
    private boolean showKeyHints = true;
-   /** Seconds after joining before an unfinished job (altoclef/jobs.json) resumes by itself; 0 = ask with [Resume]. */
+   /** Seconds after joining before an unfinished job (altoclef/jobs.json) resumes by itself; 0 = ask (toast, H screen). */
    private int autoResumeSeconds = 0;
    /**
     * The depot (@depot) is used automatically (@get takes from it first, gathering and smelting store into it, builders
@@ -160,6 +165,11 @@ public class Settings implements IFailableConfigFile {
 
    public boolean shouldHideAllWarningLogs() {
       return this.hideAllWarningLogs;
+   }
+
+   /** quiet-ui: true = also print AltoClef's messages in chat the old way (default false: toasts and Activity tab only). */
+   public boolean shouldShowChatMessages() {
+      return this.chatMessages;
    }
 
    public String getLogLevel() {

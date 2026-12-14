@@ -7,11 +7,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlayerVer {
    public static void sendChatMessage(LocalPlayer player, String content) {
-      player.connection.sendChat(content);
+      player.connection.sendChat(content); // chat-ok: what the player says to the server (butler replies, deathCommand), not a message to the player
    }
 
    public static void sendChatCommand(LocalPlayer player, String content) {
-      player.connection.sendCommand(content);
+      player.connection.sendCommand(content); // chat-ok: a command sent to the server (butler /msg replies, deathCommand)
    }
 
    private static ItemStack getCursorStack(Player player) {

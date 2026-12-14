@@ -256,11 +256,14 @@ public class DepotStoreTask extends DepotVisitTask {
          String p = mod.getModSettings().getCommandPrefix();
          if (mod.getModSettings().isDepotAutoExpand() && this.expansions < 4) {
             this.expansions++;
-            Debug.logMessage("The depot is full: adding a double chest (depotAutoExpand).");
+            // quiet-ui: worth a toast, it changes the world.
+            adris.altoclef.ui.notify.Notifier.toast(adris.altoclef.ui.notify.Level.INFO, "Depot full", "Adding a double chest (depotAutoExpand)");
             this.expand = new DepotExpandTask(1);
             return this.expand;
          }
 
+         // quiet-ui: the player has to act, so a "needs you" toast; the warning below goes to the Activity tab.
+         adris.altoclef.ui.notify.Notifier.needsYou("Depot full (" + this.pendingCount(mod) + " items left)", "Run " + p + "depot expand 2");
          this.fail("The depot is full (" + this.pendingCount(mod) + " items left to store). " + p + "depot expand 2 adds two double chests.");
          return null;
       }

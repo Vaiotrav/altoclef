@@ -38,9 +38,10 @@ import net.minecraft.network.chat.MutableComponent;
  * <p>Cleared only by a real finish in game, by Stop ({@code @stop}, the Stop key, the Stop button) or by Dismiss.
  * AltoClef cancels the running task when the connection drops; that cancel does not clear the journal.</p>
  *
- * <p>On joining the same world in the same dimension with an unfinished job, a chat line with clickable [Resume] and
- * [Dismiss] appears (and a banner in the H screen). {@code autoResumeSeconds} in altoclef_settings.json resumes by
- * itself after that many seconds (0 = ask).</p>
+ * <p>On joining the same world in the same dimension with an unfinished job, a toast says "Unfinished job: ... Press H
+ * to resume" and the H screen shows a Resume/Dismiss banner (quiet-ui: no chat line; the old clickable chat line comes
+ * back with {@code chatMessages}). {@code autoResumeSeconds} in altoclef_settings.json resumes by itself after that many
+ * seconds (0 = ask).</p>
  */
 public final class JobJournal {
    public static final String FILE = "jobs.json";
@@ -535,7 +536,8 @@ public final class JobJournal {
       if (this.autoResumeAtMs > 0 && System.currentTimeMillis() >= this.autoResumeAtMs) {
          this.autoResumeAtMs = 0;
          if (this.canResume()) {
-            Debug.logMessage(this.resume() + " (autoResumeSeconds).");
+            // quiet-ui: a toast instead of a chat line.
+            adris.altoclef.ui.notify.Notifier.toast(adris.altoclef.ui.notify.Level.INFO, this.resume(), "Resumed by itself (autoResumeSeconds)");
          }
       }
 
@@ -563,7 +565,9 @@ public final class JobJournal {
          other.append(button("[Resume here]", "/altoclef resume anyway", "Start it in this dimension (" + prefix() + "resume anyway)", ChatFormatting.YELLOW));
          other.append(Component.literal(" "));
          other.append(button("[Dismiss]", "/altoclef resume dismiss", "Forget this job (" + prefix() + "resume dismiss)", ChatFormatting.RED));
-         this.chat(other, "Unfinished job in the " + dimName(job.dimensionEnum()) + ": " + job.label() + ". Go there and it will offer to resume.");
+         // quiet-ui: a toast (and an Activity entry); the clickable chat line only with chatMessages.
+         adris.altoclef.ui.notify.Notifier.needsYou("Unfinished job in the " + dimName(job.dimensionEnum()),
+            job.label() + ": go there to resume (or " + prefix() + "resume anyway)", other);
          return;
       }
 
@@ -579,15 +583,10 @@ public final class JobJournal {
          this.autoResumeAtMs = System.currentTimeMillis() + auto * 1000L;
       }
 
-      this.chat(line, "Unfinished job: " + job.label() + ". " + prefix() + "resume to continue, " + prefix() + "resume dismiss to forget it.");
-   }
-
-   private void chat(Component line, String fallback) {
-      try {
-         Minecraft.getInstance().gui.chatListener().handleSystemMessage(line, false);
-      } catch (Exception e) {
-         Debug.logMessage(fallback);
-      }
+      // quiet-ui: a toast plus the H screen's Resume/Dismiss banner; the clickable chat line only with chatMessages.
+      String key = adris.altoclef.ui.notify.Notifier.screenKey();
+      adris.altoclef.ui.notify.Notifier.needsYou("Unfinished job: " + job.label(),
+         auto > 0 ? "Press " + key + " to resume, or wait " + auto + " s" : "Press " + key + " to resume", line);
    }
 
    private static MutableComponent button(String text, String command, String hover, ChatFormatting color) {

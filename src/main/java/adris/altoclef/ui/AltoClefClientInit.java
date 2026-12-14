@@ -34,6 +34,11 @@ public class AltoClefClientInit implements ClientModInitializer {
       return stopKey;
    }
 
+   /** quiet-ui: the key that opens the H screen, so toasts can say "Press H". */
+   public static KeyMapping openScreenKey() {
+      return openScreenKey;
+   }
+
    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("altoclef", "main"));
    private static KeyMapping openScreenKey;
    private static KeyMapping pointKey;
@@ -49,9 +54,13 @@ public class AltoClefClientInit implements ClientModInitializer {
       CommandQueue.getInstance().init();
       JobJournal.get().init();
       adris.altoclef.depot.Depot.get().init();
-      // "/altoclef <command>" runs an AltoClef command; the clickable chat buttons ([Resume], [Dismiss], ...) use it.
+      // "/altoclef <command>" runs an AltoClef command (the old clickable chat buttons used it; quiet-ui: its reply is a
+      // toast). Plain "/altoclef" answers with a toast too, rather than Brigadier's "incomplete command" in chat.
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
-         ClientCommands.literal("altoclef").then(ClientCommands.argument("command", StringArgumentType.greedyString()).executes(c -> {
+         ClientCommands.literal("altoclef").executes(c -> {
+            adris.altoclef.ui.notify.Notifier.needsYou("Type a command after /altoclef", "Example: /altoclef get dirt 10");
+            return 1;
+         }).then(ClientCommands.argument("command", StringArgumentType.greedyString()).executes(c -> {
             CommandDispatch.run(StringArgumentType.getString(c, "command"));
             return 1;
          }))
