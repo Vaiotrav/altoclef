@@ -79,6 +79,7 @@ final class Snapshots {
       }
 
       for (ProjectRecord r : ap.projects().all()) {
+         // AltoClef's project list (@projects); materials are what the layers not built yet still need.
          Snapshot.ProjectView v = new Snapshot.ProjectView();
          v.id = r.id;
          v.name = r.name;

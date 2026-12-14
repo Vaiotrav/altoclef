@@ -196,7 +196,7 @@ final class CatalogView {
       CatalogEntry e = m.selected;
       c.card(r, 0xFF151C24, Theme.CARD_BORDER);
       boolean mine = e.key().equals(m.getItKey);
-      int barH = mine && m.getIt == UiModel.GetItStage.READY ? 50 : 30;
+      int barH = mine && m.getIt == UiModel.GetItStage.READY ? (readyFitsOneRow(c, r.w() - 2, m) ? 44 : 66) : 30;
       Rect bar = new Rect(r.x() + 1, r.bottom() - barH, r.w() - 2, barH - 1);
       Rect vp = new Rect(r.x() + 1, r.y() + 1, r.w() - 2, r.h() - barH - 1);
       Canvas s = c.beginScroll("details", vp, v);
@@ -388,21 +388,28 @@ final class CatalogView {
       if (mine && m.getIt == UiModel.GetItStage.READY) {
          c.textFit(x, y, r.w() - 16, m.getItMessage, Theme.TEXT_DIM);
          int by = y + 13;
-         int bx = x;
-         bx = c.button(bx, by, 18, "Build here", Icon.CHECK, "getit:build",
-            "Add it as a project and start building where the white box is" + (m.getItWhere.isBlank() ? "" : " (" + m.getItWhere + ")"), Paint.Style.PRIMARY).rect.right() + 4;
-         bx = c.button(bx, by, 18, "Show me", Icon.EYE, "getit:show", "Close this screen to look at the white box (" + m.keyOpen + " brings you back)",
-            Paint.Style.SECONDARY).rect.right() + 6;
-         bx = nudge(c, bx, by, Icon.LEFT, "left", "Move the box one block to the left");
-         bx = nudge(c, bx, by, Icon.RIGHT, "right", "Move the box one block to the right");
-         bx = nudge(c, bx, by, Icon.UP, "farther", "Move the box one block away from you");
-         bx = nudge(c, bx, by, Icon.DOWN, "closer", "Move the box one block closer to you");
-         bx = c.button(bx, by, 18, "Up", null, "getit:move:up", "Move the box one block up", Paint.Style.GHOST).rect.right() + 2;
-         bx = c.button(bx, by, 18, "Down", null, "getit:move:down", "Move the box one block down", Paint.Style.GHOST).rect.right() + 2;
-         if (bx + c.buttonWidth("Cancel", null) <= r.right() - 6) {
-            c.buttonLeftOf(r.right() - 6, by, 18, "Cancel", null, "getit:cancel", "Forget it: remove the box, build nothing", Paint.Style.DANGER);
+         boolean oneRow = readyFitsOneRow(c, r.w(), m);
+         // Row 1: Build here, the arrows, Up, Down ... Cancel (right). The rest follows, or goes on row 2 when narrow.
+         int limit = c.buttonLeftOf(r.right() - 6, by, 18, "Cancel", null, "getit:cancel", "Forget it: remove the outline, build nothing",
+            Paint.Style.DANGER).rect.x() - 6;
+         String where = m.getItWhere.isBlank() ? "" : " (" + m.getItWhere + ")";
+         int bx = c.button(x, by, 18, "Build here", Icon.CHECK, "getit:build", "Make it a project and start building it inside the yellow outline" + where,
+            Paint.Style.PRIMARY).rect.right() + 6;
+         bx = nudge(c, bx, by, Icon.LEFT, "left", "Move the outline one block to the left");
+         bx = nudge(c, bx, by, Icon.RIGHT, "right", "Move the outline one block to the right");
+         bx = nudge(c, bx, by, Icon.UP, "away", "Move the outline one block away from you");
+         bx = nudge(c, bx, by, Icon.DOWN, "closer", "Move the outline one block closer to you");
+         bx = c.button(bx, by, 18, "Up", null, "getit:move:up", "Move the outline one block up", Paint.Style.GHOST).rect.right() + 2;
+         bx = c.button(bx, by, 18, "Down", null, "getit:move:down", "Move the outline one block down", Paint.Style.GHOST).rect.right() + 6;
+         if (!oneRow) {
+            by += 22;
+            bx = x;
          }
 
+         bx = c.button(bx, by, 18, "Turn", Icon.REFRESH, "getit:turn", "Turn it a quarter turn clockwise", Paint.Style.GHOST).rect.right() + 2;
+         bx = c.button(bx, by, 18, "Here", Icon.HAND, "getit:here", "Move it to the block you look at", Paint.Style.GHOST).rect.right() + 2;
+         c.button(bx, by, 18, "Show me", Icon.EYE, "getit:show", "Close this screen to look at the yellow outline (" + m.keyOpen + " brings you back)",
+            Paint.Style.SECONDARY);
          return;
       }
 
@@ -427,7 +434,7 @@ final class CatalogView {
          text = m.getItMessage;
       } else if (busyOther) {
          text = "Busy with " + m.getItName + ".";
-         El cancel = c.buttonLeftOf(r.right() - 6, y, 18, "Cancel that", null, "getit:cancel", "Forget " + m.getItName + " (removes its box)", Paint.Style.GHOST);
+         El cancel = c.buttonLeftOf(r.right() - 6, y, 18, "Cancel that", null, "getit:cancel", "Forget " + m.getItName + " (removes its outline)", Paint.Style.GHOST);
          c.textFit(tx, y + 5, cancel.rect.x() - tx - 6, text, Theme.AMBER);
          return;
       } else {
@@ -443,6 +450,14 @@ final class CatalogView {
       }
 
       c.textFit(tx, y + 5, r.right() - 8 - tx, text, color);
+   }
+
+   /** True when every Get it button fits in one row of a bar this wide (else Turn, Here and Show me go on a second row). */
+   private static boolean readyFitsOneRow(Canvas c, int width, UiModel m) {
+      int w = 8 + c.buttonWidth("Build here", Icon.CHECK) + 6 + 4 * 20 + c.buttonWidth("Up", null) + 2 + c.buttonWidth("Down", null) + 6
+         + c.buttonWidth("Turn", Icon.REFRESH) + 2 + c.buttonWidth("Here", Icon.HAND) + 2 + c.buttonWidth("Show me", Icon.EYE) + 6
+         + c.buttonWidth("Cancel", null) + 6;
+      return w <= width;
    }
 
    private static int nudge(Canvas c, int x, int y, Icon icon, String dir, String tip) {

@@ -153,13 +153,14 @@ public final class AutopilotCommand extends Command {
             finish.run();
          }
          case "projects" -> {
-            if (ap.projects().all().isEmpty()) {
-               mod.log("No projects yet. Use the Catalog (Get it) to add one.");
+            List<ProjectRecord> all = ap.projects().all();
+            if (all.isEmpty()) {
+               mod.log("No projects yet. Use the Catalog (Get it), or " + CommandDispatch.prefix() + "schem place <file>.");
             }
 
-            for (ProjectRecord p : ap.projects().all()) {
-               mod.log(p.id + ": " + p.name + " (" + p.category + ", " + p.size[0] + "x" + p.size[1] + "x" + p.size[2] + ")"
-                  + (p.built ? " - built" : p.origin != null ? " - placed at " + p.origin : ""));
+            for (ProjectRecord p : all) {
+               mod.log("#" + p.id + " " + p.name + " (" + p.category + ", " + p.size[0] + "x" + p.size[1] + "x" + p.size[2] + ", " + p.status
+                  + (p.built ? "" : ", " + p.percent + "%") + ") at " + p.origin + ". " + CommandDispatch.prefix() + "autopilot start build " + p.id);
             }
 
             finish.run();

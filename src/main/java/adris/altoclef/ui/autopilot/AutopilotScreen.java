@@ -4,7 +4,6 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.autopilot.Autopilot;
 import adris.altoclef.autopilot.McItems;
-import adris.altoclef.autopilot.core.Placement;
 import adris.altoclef.catalog.Catalog;
 import adris.altoclef.catalog.GetIt;
 import adris.altoclef.catalog.core.CatalogEntry;
@@ -548,12 +547,9 @@ public final class AutopilotScreen extends Screen {
          }
          case "show" -> this.onClose();
          case "cancel" -> getIt.cancel();
-         case "move" -> {
-            if (this.minecraft.player != null) {
-               int[] d = Placement.nudge(Placement.fromYaw(this.minecraft.player.getYRot()), arg);
-               getIt.move(d[0], d[1], d[2]);
-            }
-         }
+         case "move" -> getIt.move(arg);
+         case "turn" -> getIt.turn();
+         case "here" -> getIt.placeInFront();
          default -> {
          }
       }

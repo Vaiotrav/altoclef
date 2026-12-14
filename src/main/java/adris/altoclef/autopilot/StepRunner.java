@@ -3,14 +3,12 @@ package adris.altoclef.autopilot;
 import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.autopilot.core.ItemNames;
-import adris.altoclef.autopilot.core.Placement;
 import adris.altoclef.autopilot.core.Snapshot;
 import adris.altoclef.autopilot.core.StepCheck;
 import adris.altoclef.autopilot.core.StepSpec;
 import adris.altoclef.autopilot.core.Tiers;
 import adris.altoclef.autopilot.core.state.FarmRecord;
 import adris.altoclef.autopilot.core.state.Pos;
-import adris.altoclef.autopilot.core.state.ProjectRecord;
 import adris.altoclef.autopilot.core.state.WorldState;
 import adris.altoclef.autopilot.tasks.AtHomeTask;
 import adris.altoclef.autopilot.tasks.CollectFarmTask;
@@ -34,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 
@@ -184,26 +181,20 @@ final class StepRunner {
    }
 
    private static Prepared build(Autopilot ap, StepSpec spec) {
-      Optional<ProjectRecord> found = ap.projects().get(spec.arg("project"));
-      if (found.isEmpty()) {
-         return Prepared.cannot("The project is gone from the project list.");
+      adris.altoclef.project.Projects.Project p = ap.projects().project(spec.arg("project"));
+      if (p == null) {
+         return Prepared.cannot("The project is gone from the project list (" + adris.altoclef.ui.CommandDispatch.prefix() + "projects).");
       }
 
-      ProjectRecord p = found.get();
-      if (p.file == null || !new java.io.File(p.file).isFile()) {
-         return Prepared.cannot("The schematic file is missing: " + p.file);
+      if (adris.altoclef.project.Projects.get().grid(p) == null) {
+         return Prepared.cannot("The design of " + p.label() + " is missing; remove the project and use Get it again.");
       }
 
-      if (p.origin == null) {
-         LocalPlayer player = AltoClef.getInstance().getPlayer();
-         BlockPos feet = player.blockPosition();
-         int[] o = Placement.originInFront(feet.getX(), feet.getY(), feet.getZ(), Placement.fromYaw(player.getYRot()), p.size[0], p.size[2], 2);
-         p.origin = new Pos(o[0], o[1], o[2]);
-         p.placed = true;
-         ap.projects().changed(p);
-         ap.note("Placed " + p.name + " in front of you, corner at " + p.origin + ".");
+      if (!adris.altoclef.project.Projects.currentDim().equals(p.dim)) {
+         return Prepared.cannot(p.name + " is in the " + adris.altoclef.depot.Depot.dimName(p.dimension()) + "; I build it when you are there.");
       }
 
-      return Prepared.run(ap.projects().buildTask(p, new BlockPos(p.origin.x, p.origin.y, p.origin.z), ap.depot()));
+      // AltoClef's own project builder (@project <n> build): layer by layer, taking materials from the depot as it goes.
+      return Prepared.run(ap.projects().buildTask(spec.arg("project")));
    }
 }

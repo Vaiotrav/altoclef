@@ -19,9 +19,10 @@ sections are added at the end of each part.
 - `adris.altoclef.autopilot`: the game side. `Autopilot` (controller), `AutopilotTask` (the one user task),
   `AutopilotCommand` (`@autopilot` / `@ap`), `StepRunner` (step -> AltoClef task), `Snapshots` (game -> plain facts).
 - `adris.altoclef.autopilot.bridge`: `DepotAccess` (implemented by `AltoClefDepot` on top of `@depot`) and
-  `ProjectAccess` (implemented by `LocalProjects` until shared projects (`@projects`) land on `26.4`).
-- `adris.altoclef.autopilot.tasks`: the few tasks AltoClef did not have (batch gathering, building a schematic with
-  supplies from the depot, emptying farm chests, lighting an area, a crafting corner, a first depot chest).
+  `SharedProjects` (Autopilot's view of AltoClef's own projects, `@projects`). Until projects landed on `26.4`, a
+  stand-in list was used; see "Projects" at the end.
+- `adris.altoclef.autopilot.tasks`: the few tasks AltoClef did not have (batch gathering, emptying farm chests,
+  lighting an area, a crafting corner, a first depot chest).
 - Shared AltoClef files are touched only by one-line hooks marked `// autopilot`:
   - `AltoClefCommands.init()`: registers `AutopilotCommand`.
   - `AltoClef.stopTasks()`: `AutopilotHooks.onStopTasks()` (so the Stop key pauses Autopilot instead of looking like
@@ -55,8 +56,9 @@ sections are added at the end of each part.
   game. AltoClef's own checks that walk sub-tasks (crafting grid, eating only when hungry) still see the step's task.
 - When AltoClef's other chains take over for a moment (eating, fighting, MLG bucket), the step is interrupted, not
   stopped, and that time does not count against the watchdog.
-- Builds use Baritone's builder with `allowPlace` on (as `@farm build` does); materials come from the depot first,
-  then AltoClef gets them. No other Baritone setting is changed.
+- Builds run AltoClef's own project builder (`@project <id> build`: Baritone's builder, layer by layer, with
+  Baritone's settings put back afterwards). Before that, Autopilot gathers what is missing, from the depot first.
+  Autopilot itself changes no Baritone setting.
 
 ## Watchdog
 
@@ -206,19 +208,22 @@ links).
 ### Get it
 
 - Download (or copy) the file to `schematics/altoclef-catalog/<source>/<entry id>.<litematic|schem|schematic>`,
-  next to Baritone's and Litematica's own schematics, then read it with Baritone's own readers. The file decides the
+  next to Baritone's and Litematica's own schematics, then read it with AltoClef's schematic reader (the one `@schem`
+  uses; Baritone's readers were used before projects landed). The file decides the
   size and the materials (one item per block, two for double slabs); items only the index lists (water or lava
   buckets, spawn eggs) are kept. What a file holds is remembered by its SHA-256 in
   `altoclef/catalog-cache/details.json`.
 - Materials are compared with the inventory plus the depot. Items AltoClef can't get by itself are marked "bring
   these yourself".
-- The placement preview is a Baritone selection box (Baritone draws selections by default, through blocks): in front
-  of the player with 2 free blocks between, centred on the line of sight, at feet level. "Here" places it again in
-  front of where you stand.
-- Build here adds a project (with that corner, the file, materials, requirements, output, author, license, link) and
-  starts `@autopilot start build <project>`, so the job journal records it like any other goal: Autopilot gathers
-  what is missing (from the depot first) and builds it. Farms are then added to the farm list.
-- One Get it at a time. Leaving the world or the dimension cancels it and removes the box.
+- The placement is AltoClef's own placement being made (the one `@schem place` makes, drawn as a yellow outline with
+  the bottom layer and an arrow out of the front): where the player looks, front toward them. "Here" puts it where
+  you look now (like `@schem here`). Before projects landed this was a Baritone selection box.
+- Build here confirms it (like `@schem confirm`), so it becomes one of AltoClef's projects. Autopilot keeps the
+  catalog facts next to it (requirements, output, author, license, link) and starts
+  `@autopilot start build <project>`, so the job journal records it like any other goal: Autopilot gathers what is
+  missing (from the depot first) and builds it. Farms are then added to the farm list.
+- One placement at a time per world (AltoClef's rule). Leaving the world or the dimension does not remove the
+  outline (it is saved with the world's projects); coming back shows it as Get it again.
 
 ### Shown to the player
 
@@ -275,10 +280,11 @@ links).
 - **Preview pictures.** The catalog's PNG previews are loaded through the catalog's cache and handed to the texture
   manager with `Base64TextureProvider2d` (26.4 has no `DynamicTexture`). A file must be a PNG of at most 4096 pixels a
   side; at most 24 pictures are kept and older ones are released. A picture that can't load shows why in its place.
-- **Placing a build.** The arrows in the Get it bar move the white box relative to where you look (left, right,
-  farther, closer), Up and Down move it a block (`Placement.nudge`, tested). While the box waits for Build here and no
-  screen is open, the action bar says every 4 seconds: "The white box shows where X goes. Press U to build it there
-  or to cancel."
+- **Placing a build.** The arrows in the Get it bar move the yellow outline one block relative to where you look
+  (left, right, away, closer: the same words as `@schem nudge`, mapped by `Footprint.direction`, tested); Up and Down
+  move it a block; Turn gives it a quarter turn; Here puts it where you look. When the bar is too narrow (GUI scale 4)
+  Turn, Here and Show me go on a second row. While the outline waits for Build here and no screen is open, the action
+  bar says every 4 seconds: "The yellow outline shows where X goes. Press U to build it there, move it or cancel."
 - **Size.** The panel is at most 820×480 GUI pixels, centred. At GUI scale 4 on 2560×1440 (640×360) it fills the
   screen minus a margin; at scale 2 it sits in the middle. Lists scroll with the wheel or by dragging their bar. Long
   names are cut with "..." and the whole text is in the tooltip.
@@ -289,3 +295,35 @@ The screen has been checked by unit tests and the mockups only. Drawing, clicks 
 with javap (`GuiGraphicsExtractor.fill/outline/fillGradient/text/item/blit/enableScissor`, `setTooltipForNextFrame`,
 `requestCursor`, `EditBox`, `ConfirmLinkScreen.confirmLinkNow`, `SimpleSoundInstance.forUI`), but nobody has
 opened it in a real game yet.
+
+## Projects (after `26.4` d2d4662)
+
+Projects and schematic files (`@schem`, `@projects`, `@project`, `altoclef/projects.json`) landed on `26.4` in
+d2d4662 and were merged into `autopilot` (8571656). Autopilot now uses them, and its stand-ins are gone.
+
+- **One project list.** `SharedProjects` (in `autopilot.bridge`) reads AltoClef's `Projects` for the current world.
+  A project made with `@schem confirm` can be built with `@autopilot start build <id>`, and one made by Get it shows in
+  `@projects`. The creeper farm site, which `@projects` also lists, is left out: it is not built from a design.
+- **What Autopilot keeps itself.** Only what the project list has no place for: the catalog entry, category,
+  requirements, output per hour, author, license, link, and when it was built. It is stored in Autopilot's world
+  state under the project's number.
+- **Gathering, then building.** The Build goal still makes one step per material, so you can see and skip each one.
+  The numbers come from the project's own count of what is still missing (`ProjectGatherTask.remainingNeeds`), so a
+  half-built project asks only for the rest. The build step runs `ProjectBuildTask` (the same as
+  `@project <id> build`), which takes materials from the depot or the furnace bank, checks the dimension, and stops
+  with a reason in chat when it can't go on. Autopilot reports how far it got ("Building stopped at 40%") and the
+  watchdog treats it like any other step.
+- **Flight stays off.** Projects made by Get it keep AltoClef's default, flight off, so Autopilot builds legit.
+  `@schem options flight on` can still turn it on for one project.
+- **Reading files.** The catalog reads files with AltoClef's schematic reader, the same as `@schem`, so a file the
+  catalog shows can always be built. Catalog files read before the switch are read again once (the saved details
+  record which reader made them).
+- **Old projects.** Projects from the stand-in list (made by Get it before the switch) are moved into AltoClef's list
+  the first time you join that world: the file is placed again at the same corner, without a turn, and confirmed.
+  Old records kept no dimension, so they go to the overworld (the old Get it worked only where you stood, nearly
+  always there). This waits while something is being placed with `@schem`, and the history says what was moved.
+- **Removed:** the stand-in project list (`ProjectAccess`, `LocalProjects`), Autopilot's own schematic builder and
+  file reader (`BuildSchematicTask`, `autopilot.tasks.SchematicFiles`) and its placement maths (`Placement`). Their
+  tests went with them, except the torch planner's (`TorchPlannerTest`).
+- **Merge.** `26.4` and `autopilot` both changed the command list in `AltoClefCommands`. Autopilot's registration is
+  now a line of its own after `26.4`'s list (still marked `// autopilot`), so later merges don't conflict there.

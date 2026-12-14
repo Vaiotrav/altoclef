@@ -31,7 +31,7 @@ GUI scale 2:
 
 ![Catalog](screens/catalog.png)
 
-After Get it: the white box is out, move it or press Build here.
+After Get it: the yellow outline shows where it goes. Move it, turn it, or press Build here.
 
 ![Catalog after Get it](screens/catalog-get-it.png)
 

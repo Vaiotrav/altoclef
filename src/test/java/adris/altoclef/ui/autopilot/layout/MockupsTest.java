@@ -47,7 +47,8 @@ class MockupsTest {
          UiModel ready = SampleModels.running();
          SampleModels.getItReady(ready);
          Scene getIt = LayoutTest.scene(ready, LayoutTest.tab(ViewState.Tab.CATALOG), screen);
-         written += write(r, getIt, center(getIt.byAction("getit:build")), "catalog-getit-gui" + k, k);
+         // No hover here, so the picture shows every Get it button.
+         written += write(r, getIt, new int[]{-1, -1}, "catalog-getit-gui" + k, k);
          ViewState sources = LayoutTest.tab(ViewState.Tab.CATALOG);
          sources.showSources = true;
          written += write(r, LayoutTest.scene(SampleModels.running(), sources, screen), new int[]{-1, -1}, "catalog-sources-gui" + k, k);

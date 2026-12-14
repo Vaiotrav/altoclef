@@ -5,8 +5,7 @@ import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.autopilot.bridge.DepotAccess;
 import adris.altoclef.autopilot.bridge.AltoClefDepot;
-import adris.altoclef.autopilot.bridge.LocalProjects;
-import adris.altoclef.autopilot.bridge.ProjectAccess;
+import adris.altoclef.autopilot.bridge.SharedProjects;
 import adris.altoclef.autopilot.core.AutopilotSettings;
 import adris.altoclef.autopilot.core.Eta;
 import adris.altoclef.autopilot.core.Plan;
@@ -34,7 +33,6 @@ import adris.altoclef.autopilot.core.state.Pos;
 import adris.altoclef.autopilot.core.state.ProjectRecord;
 import adris.altoclef.autopilot.core.state.WorldState;
 import adris.altoclef.autopilot.tasks.AtHomeTask;
-import adris.altoclef.autopilot.tasks.BuildSchematicTask;
 import adris.altoclef.autopilot.tasks.CollectFarmTask;
 import adris.altoclef.autopilot.tasks.FreeSlotsTask;
 import adris.altoclef.autopilot.tasks.GatherTask;
@@ -89,7 +87,7 @@ public final class Autopilot {
    private boolean initialized;
 
    private final DepotAccess depot = new AltoClefDepot();
-   private final ProjectAccess projects = new LocalProjects(this::world, this::markDirty);
+   private final SharedProjects projects = new SharedProjects(this::world, this::markDirty);
    private final Snapshots snapshots = new Snapshots();
 
    private String worldKey;
@@ -183,7 +181,7 @@ public final class Autopilot {
       return this.depot;
    }
 
-   public ProjectAccess projects() {
+   public SharedProjects projects() {
       return this.projects;
    }
 
@@ -379,6 +377,16 @@ public final class Autopilot {
 
       this.worldKey = key;
       this.ws = this.file.world(key);
+      try {
+         int moved = this.projects.moveOldRecords();
+         if (moved > 0) {
+            this.history(HistoryEntry.Kind.INFO, "Moved " + moved + (moved == 1 ? " project" : " projects") + " to AltoClef's project list ("
+               + CommandDispatch.prefix() + "projects).");
+         }
+      } catch (RuntimeException e) {
+         Debug.logInternal("Autopilot: moving old projects failed: " + e);
+      }
+
       this.snapshots.reset();
       this.resetRun();
       this.resumeAt = 0;
@@ -492,6 +500,19 @@ public final class Autopilot {
       if (goal.isEmpty()) {
          runFinish(finish);
          return "No goal called '" + goalId + "'. Goals: " + String.join(", ", Goals.all().stream().map(GoalDefinition::id).toList());
+      }
+
+      if (goal.get().id().equals("build")) {
+         // "build", "build 3" and "build #3": the project's number in the project list; none named: the one picked last.
+         Map<String, String> a = new LinkedHashMap<>(args == null ? Map.of() : args);
+         int n = SharedProjects.number(a.get("project"));
+         if (n >= 0) {
+            a.put("project", String.valueOf(n));
+         } else if (a.get("project") == null) {
+            this.projects.defaultId().ifPresent(id -> a.put("project", id));
+         }
+
+         args = a;
       }
 
       Snapshot s = this.snapshots.build(this);
@@ -964,8 +985,8 @@ public final class Autopilot {
    }
 
    private double fraction(StepSpec spec) {
-      if (this.stepTask instanceof BuildSchematicTask b) {
-         return b.fraction();
+      if (this.stepTask instanceof adris.altoclef.project.ProjectBuildTask) {
+         return this.projects.builtFraction(spec.arg("project"));
       }
 
       return StepCheck.fraction(spec, this.snap);
@@ -1199,14 +1220,12 @@ public final class Autopilot {
    private void onTaskFinished(StepSpec spec, long now) {
       Task finished = this.stepTask;
       String problem = null;
-      if (finished instanceof BuildSchematicTask b) {
-         problem = b.problem();
-         if (b.complete()) {
-            this.projects.get(spec.arg("project")).ifPresent(p -> {
-               p.built = true;
-               p.builtAt = now;
-               this.projects.changed(p);
-            });
+      if (finished instanceof adris.altoclef.project.ProjectBuildTask) {
+         Optional<ProjectRecord> p = this.projects.get(spec.arg("project"));
+         if (p.isPresent() && p.get().built) {
+            this.projects.markBuilt(p.get().id, now);
+         } else {
+            problem = p.isEmpty() ? "The project is gone from the project list." : "Building stopped at " + p.get().percent + "% (the chat says why).";
          }
       } else if (finished instanceof GatherTask g) {
          problem = g.problem();

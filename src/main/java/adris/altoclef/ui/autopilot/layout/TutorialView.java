@@ -25,7 +25,7 @@ final class TutorialView {
          case 2 -> new String[]{"The plan",
             "Plan lists every step. Skip what you don't want, or move a step up. If a step fails " + m.maxFixAttempts + " times, I skip it and say why."};
          case 3 -> new String[]{"Catalog: farms and builds",
-            "Pick one and press Get it. I check your materials, show a white box where it goes, and build it when you say Build here."};
+            "Pick one and press Get it. I check your materials, show a yellow outline where it goes, and build it when you say Build here."};
          default -> new String[]{"Stop any time",
             "The Stop key pauses me at once. After a disconnect I continue by myself a few seconds after you join. " + m.keyOpen + " opens this screen."};
       };
@@ -118,7 +118,7 @@ final class TutorialView {
             }
          }
          case 3 -> {
-            String[][] flow = {{"chest", "Your materials"}, {"white_stained_glass", "White box"}, {"bricks", "Built"}};
+            String[][] flow = {{"chest", "Your materials"}, {"yellow_stained_glass", "Yellow outline"}, {"bricks", "Built"}};
             int step = Math.min(120, r.w() / 3);
             int x0 = cx - step * 3 / 2;
             for (int i = 0; i < flow.length; i++) {

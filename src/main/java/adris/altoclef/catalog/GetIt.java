@@ -3,52 +3,56 @@ package adris.altoclef.catalog;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.autopilot.Autopilot;
-import adris.altoclef.autopilot.bridge.ProjectAccess;
 import adris.altoclef.autopilot.core.ItemNames;
-import adris.altoclef.autopilot.core.Placement;
 import adris.altoclef.autopilot.core.state.HistoryEntry;
-import adris.altoclef.autopilot.core.state.Pos;
 import adris.altoclef.autopilot.core.state.ProjectRecord;
 import adris.altoclef.catalog.core.CatalogEntry;
 import adris.altoclef.catalog.core.Licenses;
 import adris.altoclef.catalog.core.MaterialsCheck;
-import adris.altoclef.catalog.core.Names;
+import adris.altoclef.design.BlockGrid;
+import adris.altoclef.design.Footprint;
+import adris.altoclef.design.SchematicFormats;
+import adris.altoclef.design.Transform;
+import adris.altoclef.project.ProjectAim;
+import adris.altoclef.project.Projects;
+import adris.altoclef.project.SchematicFiles;
 import adris.altoclef.ui.CommandDispatch;
-import baritone.api.selection.ISelection;
-import baritone.api.utils.BetterBlockPos;
+import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 
 /**
- * "Get it": download the entry, compare its materials with the inventory and the depot, show where it would stand (a
- * Baritone selection box in front of the player), then, once the player says yes, add it as a project and start the
- * Build goal, which gathers the materials and builds it. One at a time; everything here runs on the game thread.
+ * "Get it": download the entry, read it with AltoClef's schematic reader, compare its materials with the inventory and
+ * the depot, and make it the placement being made in AltoClef's project list: the same yellow outline as
+ * {@code @schem place}, where the player looks, front toward them. Move it, turn it, then Build here turns it into a
+ * project ({@code @projects}) and starts the Build goal, which gathers what is missing and builds it with AltoClef's
+ * project builder. One at a time; everything here runs on the game thread.
  */
 public final class GetIt {
    public enum Stage {
       IDLE,
       PREPARING,
-      /** Downloaded and read; the box shows where it would be built. Waiting for Build here / Cancel. */
+      /** Downloaded and read; the outline shows where it would be built. Waiting for Build here / Cancel. */
       READY,
       FAILED
    }
 
+   /** Catalog files live under schematics/altoclef-catalog/, so the placement's file name starts with this. */
+   private static final String CATALOG_FOLDER = "altoclef-catalog/";
    private static final GetIt INSTANCE = new GetIt();
-   private static final int GAP = 2;
    private Stage stage = Stage.IDLE;
    private CatalogEntry entry;
-   private Catalog.Fetched fetched;
    private MaterialsCheck.Summary check;
    private String message = "";
-   private BlockPos origin;
-   private ISelection selection;
+   /** The placement this made (the project list's pending one while it is still ours). */
+   private Projects.Placement placement;
    private ClientLevel level;
    private int token;
+   private int ticks;
 
    private GetIt() {
    }
@@ -73,8 +77,10 @@ public final class GetIt {
       return this.check;
    }
 
-   public BlockPos origin() {
-      return this.origin;
+   /** "x y z to x y z" of the outline, or "". */
+   public String where() {
+      Projects.Placement p = this.ours();
+      return p == null ? "" : p.x + " " + p.y + " " + p.z + " to " + (p.x + p.w - 1) + " " + (p.y + p.h - 1) + " " + (p.z + p.l - 1);
    }
 
    /** Start (or restart) Get it for an entry. Messages also go to chat, so it works from a command too. */
@@ -98,6 +104,10 @@ public final class GetIt {
       Catalog.get().fetch(e).whenComplete((f, err) -> Minecraft.getInstance().execute(() -> this.onFetched(t, f, err)));
    }
 
+   private boolean stillHere(int t) {
+      return t == this.token && AltoClef.inGame() && Minecraft.getInstance().level == this.level;
+   }
+
    private void onFetched(int t, Catalog.Fetched f, Throwable err) {
       if (t != this.token) {
          return;
@@ -108,28 +118,93 @@ public final class GetIt {
          return;
       }
 
-      if (!AltoClef.inGame() || Minecraft.getInstance().level != this.level) {
-         this.cancel(false);
+      if (!this.stillHere(t)) {
+         this.reset();
          return;
       }
 
-      this.fetched = f;
       this.entry = f.entry();
-      this.check = Catalog.get().materials(this.entry);
+      this.message = "Reading " + f.entry().name + "...";
+      File file = f.file();
+      SchematicFiles.load(file).thenApply(BlockGrid::trimmed)
+         .whenComplete((grid, e) -> Minecraft.getInstance().execute(() -> this.onRead(t, file, grid, e)));
+   }
+
+   private void onRead(int t, File file, BlockGrid grid, Throwable err) {
+      if (t != this.token) {
+         return;
+      }
+
+      if (err != null || grid == null) {
+         this.fail("Could not read the file: " + (err == null ? "unknown error" : Catalog.reason(err)));
+         return;
+      }
+
+      if (grid.solidCount() == 0) {
+         this.fail("The file has no blocks in it.");
+         return;
+      }
+
+      ProjectAim aim = ProjectAim.now();
+      if (!this.stillHere(t) || aim == null) {
+         this.reset();
+         return;
+      }
+
+      boolean replaced = Projects.get().pending() != null;
+      Projects.Placement p = new Projects.Placement();
+      p.name = this.entry.name;
+      p.kind = "file";
+      p.source = sourceName(file);
+      // Like @schem place: in front of where the player looks, front (its north side) toward them.
+      p.setTransform(new Transform(Footprint.turnsToFace(aim.facing()), false, false));
+      p.dim = Projects.currentDim();
+      p.ax = aim.anchor().getX();
+      p.ay = aim.anchor().getY();
+      p.az = aim.anchor().getZ();
+      p.facing = aim.facing();
+      try {
+         Projects.get().setPending(p, grid);
+      } catch (Exception e) {
+         this.fail("Could not save the placement (" + e.getMessage() + "). Is the disk full?");
+         return;
+      }
+
+      this.placement = p;
       this.stage = Stage.READY;
-      this.placeInFront();
+      this.check = Catalog.get().materials(this.entry);
       this.message = this.summary();
       say(this.entry.name + ": " + this.message);
+      if (replaced) {
+         say("It replaces the design you were placing with " + CommandDispatch.prefix() + "schem.");
+      }
+
       String warning = Catalog.get().versionWarning(this.entry);
       if (!warning.isEmpty()) {
          say(warning);
       }
 
-      say("The white box shows where it goes. " + CommandDispatch.prefix() + "ap catalog build: build it there. "
-         + CommandDispatch.prefix() + "ap catalog here: move it in front of you. " + CommandDispatch.prefix() + "ap catalog cancel: forget it.");
+      String px = CommandDispatch.prefix();
+      say("The yellow outline shows where it goes (" + this.where() + "). " + px + "ap catalog build: build it there. " + px
+         + "ap catalog here: move it to where you look. " + px + "schem nudge and " + px + "schem rotate work too. " + px
+         + "ap catalog cancel: forget it.");
    }
 
-   /** "Has 120 of 300 materials; missing: 40 glass, 2 hoppers (bring 1 lava bucket)". */
+   /** The file's name as the project list keeps it: relative to the schematics folder (like @schem), else the full path. */
+   public static String sourceName(File file) {
+      try {
+         Path dir = SchematicFiles.dir().toAbsolutePath().normalize();
+         Path f = file.toPath().toAbsolutePath().normalize();
+         if (f.startsWith(dir)) {
+            return dir.relativize(f).toString().replace(File.separatorChar, '/');
+         }
+      } catch (RuntimeException ignored) {
+      }
+
+      return file.getAbsolutePath();
+   }
+
+   /** "9x21x9, you have 120 of 300 materials; missing 40 glass, 2 hoppers. You have to bring: lava bucket." */
    public String summary() {
       if (this.check == null) {
          return "";
@@ -175,56 +250,75 @@ public final class GetIt {
       }
    }
 
-   /** Put the box in front of the player, a few blocks away, facing the way they look. */
+   /** The project list's pending placement, if it is still the one this made. */
+   private Projects.Placement ours() {
+      if (this.stage != Stage.READY || this.placement == null || !AltoClef.inGame()) {
+         return null;
+      }
+
+      return Projects.get().pending() == this.placement ? this.placement : null;
+   }
+
+   /** Move the outline to where the player looks now (keeping any turn they gave it). */
    public void placeInFront() {
-      LocalPlayer p = Minecraft.getInstance().player;
-      if (this.stage != Stage.READY || p == null || this.entry == null || this.entry.size == null) {
+      Projects.Placement p = this.ours();
+      ProjectAim aim = ProjectAim.now();
+      if (p == null || aim == null) {
          return;
       }
 
-      BlockPos feet = p.blockPosition();
-      int[] o = Placement.originInFront(feet.getX(), feet.getY(), feet.getZ(), Placement.fromYaw(p.getYRot()), this.entry.size[0], this.entry.size[2], GAP);
-      this.origin = new BlockPos(o[0], o[1], o[2]);
-      this.showBox();
+      Transform t = p.transform();
+      int extra = Math.floorMod(t.rotation() - Footprint.turnsToFace(p.facing), 4);
+      p.setTransform(new Transform(Footprint.turnsToFace(aim.facing()) + extra, t.mirrorX(), t.mirrorZ()));
+      p.ax = aim.anchor().getX();
+      p.ay = aim.anchor().getY();
+      p.az = aim.anchor().getZ();
+      p.facing = aim.facing();
+      p.dim = Projects.currentDim();
+      Projects.get().pendingChanged();
    }
 
-   /** Nudge the box (the arrow buttons). */
-   public void move(int dx, int dy, int dz) {
-      if (this.stage == Stage.READY && this.origin != null) {
-         this.origin = this.origin.offset(dx, dy, dz);
-         this.showBox();
-      }
-   }
-
-   private void showBox() {
-      this.hideBox();
-      if (this.origin == null || this.entry == null || this.entry.size == null) {
-         return;
+   /**
+    * Move the outline one block: "left", "right", "away", "closer" (as the player looks now), "up" or "down". Returns
+    * false if nothing moved.
+    */
+   public boolean move(String word) {
+      Projects.Placement p = this.ours();
+      if (p == null || word == null) {
+         return false;
       }
 
-      try {
-         BlockPos max = this.origin.offset(this.entry.size[0] - 1, this.entry.size[1] - 1, this.entry.size[2] - 1);
-         this.selection = AltoClef.getInstance().getClientBaritone().getSelectionManager()
-            .addSelection(new BetterBlockPos(this.origin), new BetterBlockPos(max));
-      } catch (RuntimeException e) {
-         Debug.logInternal("Catalog: could not show the placement box: " + e);
-      }
-   }
+      switch (word) {
+         case "up" -> p.ay++;
+         case "down" -> p.ay--;
+         default -> {
+            String dir = Footprint.direction(word, ProjectAim.lookFacing());
+            if (dir == null) {
+               return false;
+            }
 
-   private void hideBox() {
-      if (this.selection != null) {
-         try {
-            AltoClef.getInstance().getClientBaritone().getSelectionManager().removeSelection(this.selection);
-         } catch (RuntimeException ignored) {
+            int[] step = Footprint.step(dir);
+            p.ax += step[0];
+            p.az += step[1];
          }
+      }
 
-         this.selection = null;
+      Projects.get().pendingChanged();
+      return true;
+   }
+
+   /** Turn the outline a quarter turn clockwise (seen from above). */
+   public void turn() {
+      Projects.Placement p = this.ours();
+      if (p != null) {
+         p.setTransform(p.transform().turnedClockwise());
+         Projects.get().pendingChanged();
       }
    }
 
-   /** Build it where the box is: add the project and start the Build goal. Returns a message for the player. */
+   /** Build it where the outline is: make it a project and start the Build goal. Returns a message for the player. */
    public String confirm() {
-      if (this.stage != Stage.READY || this.fetched == null || this.origin == null || this.entry == null) {
+      if (this.stage != Stage.READY || this.entry == null) {
          return "Nothing to build yet: pick something in the catalog and press Get it.";
       }
 
@@ -232,41 +326,41 @@ public final class GetIt {
          return "Join a world first.";
       }
 
-      CatalogEntry e = this.entry;
-      ProjectAccess projects = Autopilot.get().projects();
-      ProjectRecord p = new ProjectRecord();
-      p.id = uniqueId(projects, Names.slug(e.name));
-      p.name = e.name;
-      p.category = e.isFarm() ? "farm" : e.categoryGroup();
-      p.file = this.fetched.file().getAbsolutePath();
-      p.origin = new Pos(this.origin.getX(), this.origin.getY(), this.origin.getZ());
-      p.placed = true;
-      p.materials = new LinkedHashMap<>(e.materials);
-      p.requirements = new ArrayList<>(e.requirements);
-      p.size = e.size.clone();
-      p.outputPerHour = new LinkedHashMap<>(e.outputPerHour);
-      p.catalogEntryId = e.key();
-      p.author = e.author;
-      p.license = e.license;
-      p.sourceUrl = e.sourceUrl;
-      projects.put(p);
-      String credit = (e.author == null || e.author.isBlank() ? "" : "by " + e.author + ", ") + Licenses.describe(e.license);
-      Autopilot.get().history(HistoryEntry.Kind.INFO, "Got " + e.name + " from the catalog (" + credit + "), to build at " + p.origin + ".");
-      this.hideBox();
-      this.reset();
-      this.message = "Building " + p.name + ".";
-      CommandDispatch.run("autopilot start build " + p.id);
-      return "Autopilot builds " + p.name + " at " + p.origin + " (project " + p.id + ").";
-   }
-
-   static String uniqueId(ProjectAccess projects, String base) {
-      String b = base == null || base.isBlank() ? "build" : base;
-      String id = b;
-      for (int i = 2; projects.get(id).isPresent(); i++) {
-         id = b + "-" + i;
+      if (this.ours() == null) {
+         this.reset();
+         return "Something else is being placed now (" + CommandDispatch.prefix() + "schem). Press Get it again.";
       }
 
-      return id;
+      CatalogEntry e = this.entry;
+      Projects.Project project;
+      try {
+         project = Projects.get().confirm();
+      } catch (Exception ex) {
+         return "Could not save the project (" + ex.getMessage() + "). Press Build here again.";
+      }
+
+      if (project == null) {
+         this.reset();
+         return "The design being placed is gone. Press Get it again.";
+      }
+
+      ProjectRecord info = new ProjectRecord();
+      info.category = e.isFarm() ? "farm" : e.categoryGroup();
+      info.requirements = new ArrayList<>(e.requirements);
+      info.outputPerHour = new LinkedHashMap<>(e.outputPerHour);
+      info.catalogEntryId = e.key();
+      info.author = e.author;
+      info.license = e.license;
+      info.sourceUrl = e.sourceUrl;
+      info.file = project.source;
+      Autopilot.get().projects().remember(project, info);
+      String credit = (e.author == null || e.author.isBlank() ? "" : "by " + e.author + ", ") + Licenses.describe(e.license);
+      String at = project.x + " " + project.y + " " + project.z;
+      Autopilot.get().history(HistoryEntry.Kind.INFO, "Got " + e.name + " from the catalog (" + credit + "): project #" + project.id + " at " + at + ".");
+      this.reset();
+      this.message = "Building " + project.name + ".";
+      CommandDispatch.run("autopilot start build " + project.id);
+      return "Autopilot builds " + project.name + " at " + at + " (project #" + project.id + ").";
    }
 
    public void cancel() {
@@ -275,7 +369,10 @@ public final class GetIt {
 
    private void cancel(boolean tell) {
       boolean wasActive = this.stage == Stage.PREPARING || this.stage == Stage.READY;
-      this.hideBox();
+      if (this.ours() != null && Minecraft.getInstance().level == this.level) {
+         Projects.get().clearPending();
+      }
+
       this.reset();
       if (tell && wasActive) {
          say("Cancelled.");
@@ -286,15 +383,13 @@ public final class GetIt {
       this.token++;
       this.stage = Stage.IDLE;
       this.entry = null;
-      this.fetched = null;
       this.check = null;
-      this.origin = null;
+      this.placement = null;
       this.level = null;
       this.message = "";
    }
 
    private void fail(String why) {
-      this.hideBox();
       CatalogEntry e = this.entry;
       this.reset();
       this.entry = e;
@@ -303,11 +398,54 @@ public final class GetIt {
       say((e == null ? "" : e.name + ": ") + why);
    }
 
-   /** Every game tick: forget the box when the player leaves the world or changes dimension. */
+   /**
+    * Every game tick. Leaving the world or the dimension forgets Get it here (the outline stays in that world's project
+    * list); when the player comes back, a catalog design still being placed is picked up again, so a disconnect loses
+    * nothing. A placement replaced or confirmed with {@code @schem} ends Get it quietly.
+    */
    void tick() {
-      if ((this.stage == Stage.PREPARING || this.stage == Stage.READY) && (!AltoClef.inGame() || Minecraft.getInstance().level != this.level)) {
-         this.cancel(false);
+      if (this.stage == Stage.PREPARING || this.stage == Stage.READY) {
+         if (!AltoClef.inGame() || Minecraft.getInstance().level != this.level) {
+            this.reset();
+         } else if (this.stage == Stage.READY && Projects.get().pending() != this.placement) {
+            this.reset();
+         }
+
+         return;
       }
+
+      if (++this.ticks % 40 == 0 && AltoClef.inGame()) {
+         try {
+            this.adopt();
+         } catch (RuntimeException e) {
+            Debug.logInternal("Catalog: " + e);
+         }
+      }
+   }
+
+   /** A catalog design being placed in this world (from before a disconnect): show it as Get it again. */
+   private void adopt() {
+      Projects.Placement p = Projects.get().pending();
+      if (p == null || p.source == null || !p.source.startsWith(CATALOG_FOLDER) || !Projects.currentDim().equals(p.dim)) {
+         return;
+      }
+
+      File file = SchematicFiles.dir().resolve(p.source).toFile();
+      if (!SchematicFormats.isSchematicFile(file.getName())) {
+         return;
+      }
+
+      CatalogEntry e = Catalog.get().entryForFile(file);
+      if (e == null) {
+         return;
+      }
+
+      this.stage = Stage.READY;
+      this.entry = e;
+      this.placement = p;
+      this.level = Minecraft.getInstance().level;
+      this.check = Catalog.get().materials(e);
+      this.message = this.summary();
    }
 
    private static void say(String text) {

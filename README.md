@@ -377,7 +377,7 @@ says what it does when you point at it. The game keeps running while the screen 
 | --- | --- |
 | **Home** | Pick a goal and press **Start**. The top card shows what Autopilot is doing and why, with a progress bar, the time left, and **Pause**, **Resume** and **Stop**. |
 | **Plan** | Every step of the goal and how it went. **Skip** a step, move one **up**, press **I did it** when a step waits for you, or **Bring back** a skipped step. |
-| **Catalog** | Search farms and builds, and filter by kind, size, difficulty or "Tested only". Each one shows a picture, the materials (green: you have enough, red: missing), the author, the license and a link to its page. **Get it** downloads it and puts a white box where it would go: move the box with the arrow buttons, then press **Build here**. |
+| **Catalog** | Search farms and builds, and filter by kind, size, difficulty or "Tested only". Each one shows a picture, the materials (green: you have enough, red: missing), the author, the license and a link to its page. **Get it** downloads it and shows a yellow outline where it would go: move it with the arrows, **Up** and **Down**, **Turn** it, or press **Here** to put it where you look. Then press **Build here**. |
 | **Farms** | Your farms: what they make and when they were last emptied. **Collect now**, **Collect all**, and **Add farm here** (stand next to the farm's chests first). |
 | **History** | What happened, in plain sentences (also saved in `altoclef/autopilot.log`). |
 
@@ -396,7 +396,7 @@ Everything below can also be typed as a command.
 @autopilot start progress     iron tools, iron armor, diamond tools, diamond armor (with food, a bed, a lit shelter)
 @autopilot start base         home, depot, furnace bank, crafting corner, bed, lit area, spare items put away
 @autopilot start farms        build farm projects, empty their chests on a schedule, store the loot in the depot
-@autopilot start build <id>   gather everything a project needs (inventory + depot), then build it
+@autopilot start build <id>   gather what project <id> still needs (inventory + depot), then build it (ids: @projects)
 @autopilot start busy         keep busy: top up food, smelt ore, sort the depot, collect farms, replace worn tools
 ```
 
@@ -437,9 +437,9 @@ it, its license and a link to its page.
 ```text
 @ap catalog                     list everything (add words to search: @ap catalog iron farm small tested)
 @ap catalog show 2              details: size, materials (and how many you have), what it needs, author, license, link
-@ap catalog get 2               download it, count materials, show a white box where it would go
+@ap catalog get 2               download it, count materials, show a yellow outline where it would go
 @ap catalog build               build it there: Autopilot gathers what is missing, then builds it
-@ap catalog here                move the box in front of where you stand now
+@ap catalog here                move the outline to where you look now
 @ap catalog cancel              forget it
 @ap catalog refresh             look online for new entries now
 @ap catalog sources             where the entries come from, and whether each one loaded
@@ -450,6 +450,10 @@ it, its license and a link to its page.
 - "Untested" means nobody built it in a test world for AltoClef yet: big technical farms may need fixing by hand.
   A warning appears when an entry was made for another Minecraft version.
 - Downloaded files go to `schematics/altoclef-catalog/` (Litematica and Baritone can use them too).
+- The yellow outline is AltoClef's normal placement preview, so `@schem nudge`, `@schem rotate`, `@schem mirror` and
+  `@schem here` move it too, and it is still there after a disconnect. **Build here** makes it one of AltoClef's
+  projects (see `@projects`): Autopilot gathers what is missing, then builds it with `@project <id> build`. Nothing
+  is built while you only look at the outline.
 - **Your own lists:** copy `altoclef/catalog-example/index.json`, change it, and add its path (or an https link to
   it) under `lists` in `altoclef/catalog-sources.json`, then `@ap catalog refresh`. Set `enabled` to `false` there to
   hide a source. `"checkCatalogUpdates": false` in `autopilot_settings.json` keeps the catalog offline.

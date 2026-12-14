@@ -9,7 +9,6 @@ import adris.altoclef.autopilot.core.StepStatus;
 import adris.altoclef.autopilot.core.goals.GoalDefinition;
 import adris.altoclef.autopilot.core.goals.Goals;
 import adris.altoclef.autopilot.core.state.History;
-import adris.altoclef.autopilot.core.state.ProjectRecord;
 import adris.altoclef.autopilot.core.state.WorldState;
 import adris.altoclef.catalog.Catalog;
 import adris.altoclef.catalog.GetIt;
@@ -23,7 +22,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 
 /** Reads Autopilot, the catalog and Get it into a {@link UiModel} for the screen. Game thread. */
 final class ScreenModel {
@@ -73,14 +71,7 @@ final class ScreenModel {
       m.maxFixAttempts = ap.settings().maxFixAttempts;
       m.farms = new ArrayList<>(ws.farms.values());
       m.farmCollectMinutes = ap.settings().farmCollectMinutes;
-      int waiting = 0;
-      for (ProjectRecord p : ap.projects().all()) {
-         if (!p.built) {
-            waiting++;
-         }
-      }
-
-      m.projectsWaiting = waiting;
+      m.projectsWaiting = AltoClef.inGame() ? ap.projects().waiting() : 0;
       m.history = History.newest(ws.history, 200);
       m.firstRunDone = ap.settings().firstRunDone;
       catalog(m, view);
@@ -132,8 +123,7 @@ final class ScreenModel {
       m.getItKey = busy == null ? null : busy.key();
       m.getItName = busy == null ? "" : nz(busy.name);
       m.getItMessage = nz(gi.message());
-      BlockPos o = gi.origin();
-      m.getItWhere = o == null ? "" : o.getX() + ", " + o.getY() + ", " + o.getZ();
+      m.getItWhere = nz(gi.where());
    }
 
    static String keyName(KeyMapping key, String fallback) {

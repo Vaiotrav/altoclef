@@ -257,7 +257,7 @@ final class SampleModels {
       m.getIt = UiModel.GetItStage.READY;
       m.getItKey = m.selected.key();
       m.getItName = m.selected.name;
-      m.getItMessage = "9 x 21 x 9, you have 425 of 589 materials; missing 76 glass, 2 hoppers, 2 water buckets. You have to bring: lava bucket.";
-      m.getItWhere = "122, 64, -38";
+      m.getItMessage = "9 x 21 x 9, you have 426 of 589 materials; missing 76 glass, 2 hoppers, 2 water buckets. You have to bring: lava bucket.";
+      m.getItWhere = "118 64 -42 to 126 84 -34";
    }
 }

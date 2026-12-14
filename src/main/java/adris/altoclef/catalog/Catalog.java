@@ -8,7 +8,6 @@ import adris.altoclef.autopilot.McItems;
 import adris.altoclef.autopilot.bridge.DepotAccess;
 import adris.altoclef.autopilot.core.ItemNames;
 import adris.altoclef.autopilot.core.state.JsonStore;
-import adris.altoclef.autopilot.tasks.SchematicFiles;
 import adris.altoclef.catalog.core.CatalogEntry;
 import adris.altoclef.catalog.core.CatalogQuery;
 import adris.altoclef.catalog.core.FileDetails;
@@ -299,7 +298,7 @@ public final class Catalog {
       synchronized (this.detailsLock) {
          for (CatalogEntry e : merged) {
             FileDetails d = this.details.files.get(e.primaryFile());
-            if (d != null && d.ok() && new File(d.file).isFile()) {
+            if (d != null && d.ok() && d.current() && new File(d.file).isFile()) {
                e.applyDetails(d);
             }
          }
@@ -642,7 +641,7 @@ public final class Catalog {
             CatalogHttp.writeAtomic(dest, data);
          }
 
-         if (d == null || !sha.equals(d.sha256) || !dest.getPath().equals(d.file) || d.error != null && !sameFile) {
+         if (d == null || !d.current() || !sha.equals(d.sha256) || !dest.getPath().equals(d.file) || d.error != null && !sameFile) {
             this.state(e, FileStage.READING, "Reading the schematic...");
             d = analyze(location, dest, sha, data.length);
             synchronized (this.detailsLock) {
@@ -736,19 +735,40 @@ public final class Catalog {
       d.bytes = bytes;
       d.file = dest.getPath();
       d.readAt = System.currentTimeMillis();
+      d.reader = FileDetails.CURRENT_READER;
       try {
-         SchematicFiles.Loaded l = SchematicFiles.load(dest);
-         d.size = l.size();
-         d.materials = new LinkedHashMap<>(l.materials());
-         d.blocks = l.blocks();
-         if (l.blocks() == 0) {
+         // AltoClef's own reader (the one @schem and the project builder use), so the numbers match the build.
+         adris.altoclef.design.BlockGrid grid = adris.altoclef.project.SchematicFiles.read(dest).trimmed();
+         adris.altoclef.design.Bom bom = adris.altoclef.design.Bom.of(grid, Map.of(), adris.altoclef.project.McStates::itemExists);
+         d.size = new int[]{grid.width(), grid.height(), grid.length()};
+         d.materials = new LinkedHashMap<>();
+         for (Map.Entry<String, Integer> m : adris.altoclef.project.ProjectMaterials.needsOf(bom).entrySet()) {
+            if (m.getValue() != null && m.getValue() > 0) {
+               d.materials.merge(ItemNames.bare(m.getKey()), m.getValue(), Integer::sum);
+            }
+         }
+
+         d.blocks = grid.solidCount();
+         if (d.blocks == 0) {
             d.error = "The schematic is empty.";
          }
       } catch (Throwable t) {
-         d.error = "Baritone can't read this file (" + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()) + ").";
+         d.error = "AltoClef can't read this file (" + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()) + ").";
       }
 
       return d;
+   }
+
+   /** The entry whose downloaded copy is this file (Get it picks up a placement made before a disconnect), or null. */
+   public CatalogEntry entryForFile(File file) {
+      File want = file.getAbsoluteFile().toPath().normalize().toFile();
+      for (CatalogEntry e : this.entries) {
+         if (e.primaryFile() != null && this.destination(e).getAbsoluteFile().toPath().normalize().toFile().equals(want)) {
+            return e;
+         }
+      }
+
+      return null;
    }
 
    /** Bytes of a preview image or other small file (saved copies are used for a week). */

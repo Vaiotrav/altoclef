@@ -65,8 +65,8 @@ public final class AutopilotKeys {
       long now = System.currentTimeMillis();
       if (mc.player != null && mc.gui.screen() == null && getIt.stage() == GetIt.Stage.READY && getIt.entry() != null && now - lastHintAt > 4_000L) {
          lastHintAt = now;
-         mc.player.sendOverlayMessage(Component.literal("The white box shows where " + getIt.entry().name + " goes. Press "
-            + ScreenModel.keyName(openKey, "U") + " to build it there or to cancel."));
+         mc.player.sendOverlayMessage(Component.literal("The yellow outline shows where " + getIt.entry().name + " goes. Press "
+            + ScreenModel.keyName(openKey, "U") + " to build it there, move it or cancel."));
       }
    }
 }

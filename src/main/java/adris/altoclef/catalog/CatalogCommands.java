@@ -20,7 +20,7 @@ import java.util.Optional;
  * @ap catalog [search] [words] [farm|build|decoration|utility] [small|large] [tested]
  * @ap catalog show (number|id)       details, materials against what you have
  * @ap catalog get (number|id)        download, show where it goes
- * @ap catalog build | here | cancel  build it there, move the box in front of you, forget it
+ * @ap catalog build | here | cancel  build it there, move the outline to where you look, forget it
  * @ap catalog refresh | sources
  * </pre>
  */
@@ -43,7 +43,7 @@ public final class CatalogCommands {
          case "here", "move" -> {
             if (GetIt.get().stage() == GetIt.Stage.READY) {
                GetIt.get().placeInFront();
-               mod.log("Moved the box in front of you.");
+               mod.log("Moved the outline to where you look: " + GetIt.get().where() + ".");
             } else {
                mod.log("Nothing waiting to be placed. " + p() + "ap catalog get <n> first.");
             }
