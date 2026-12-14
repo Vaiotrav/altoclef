@@ -85,5 +85,7 @@ public class AltoClefClientInit implements ClientModInitializer {
             PointCommand.trigger();
          }
       }
+
+      adris.altoclef.project.ProjectPreview.tick();
    }
 }

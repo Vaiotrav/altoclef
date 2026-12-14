@@ -137,6 +137,21 @@ public class DepotStoreTask extends DepotVisitTask {
       return mod.getPlayer().getInventory().getItem(index);
    }
 
+   /** Stacks {@code all().except(except)} would store now (not the keep-list, not these items). */
+   public static int storableStacks(AltoClef mod, Item... except) {
+      List<KeepPlanner.Stack> stacks = InventoryFacts.stacks(mod);
+      Set<Integer> keep = KeepPlanner.keepSlots(stacks, KeepPlanner.parse(mod.getModSettings().getDepotKeep()));
+      List<Item> skip = java.util.Arrays.asList(except);
+      int n = 0;
+      for (KeepPlanner.Stack s : stacks) {
+         if (!keep.contains(s.slot()) && !skip.contains(stackAt(mod, s.slot()).getItem())) {
+            n++;
+         }
+      }
+
+      return n;
+   }
+
    /**
     * How good a container is for an item: 0 = labelled for its category and already holds it, 1 = labelled for its
     * category, 2 = spare (unlabelled) and holds it, 3 = spare, 4 = labelled for something else (overflow, never when
