@@ -1,0 +1,37 @@
+{
+  "id": "melon-farm",
+  "hash": "6b1cf31287e651a0",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "farm",
+  "ticks": 72000,
+  "warmupTicks": 0,
+  "passed": true,
+  "collected": {
+    "minecraft:melon_slice": 268
+  },
+  "outputPerHour": {
+    "minecraft:melon_slice": 268
+  },
+  "entitiesAtEnd": {},
+  "itemsLyingAround": {
+    "minecraft:melon_slice": 5
+  },
+  "failures": [],
+  "newMobs": [],
+  "lostMobs": [],
+  "trace": [
+    "t=6000 stored={minecraft:melon_slice=30} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
+    "t=12000 stored={minecraft:melon_slice=39} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=12874",
+    "t=18000 stored={minecraft:melon_slice=61} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=18874",
+    "t=24000 stored={minecraft:melon_slice=97} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=874",
+    "t=30000 stored={minecraft:melon_slice=120} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
+    "t=36000 stored={minecraft:melon_slice=127} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=12874",
+    "t=42000 stored={minecraft:melon_slice=159} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=18874",
+    "t=48000 stored={minecraft:melon_slice=184} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=874",
+    "t=54000 stored={minecraft:melon_slice=212} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
+    "t=60000 stored={minecraft:melon_slice=226} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=12874",
+    "t=66000 stored={minecraft:melon_slice=265} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=18874"
+  ],
+  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days); collected {minecraft:melon_slice=268}"
+}

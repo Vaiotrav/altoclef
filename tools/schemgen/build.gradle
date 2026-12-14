@@ -1,0 +1,81 @@
+// schemgen: generates every design in the AltoClef library and writes
+// library/<category>/<id>.litematic + .schem, library/previews/*.png and library/index.json.
+//
+//   ../../gradlew -p tools/schemgen generate                       (all designs)
+//   ../../gradlew -p tools/schemgen generate -Ponly=iron-farm      (one design, comma-separated ids)
+//   ../../gradlew -p tools/schemgen :gametest:runGametest          (run every design in a 26.4 game-test server)
+// Needs Java 25 (the 26.4 data generator runs on it): JAVA_HOME=/path/to/jdk-25
+plugins {
+    id 'java'
+}
+
+group = "altoclef.library"
+version = "1.0.0"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+def libraryDir = file("../../library")
+def mcDir = layout.buildDirectory.dir("mc")
+
+def download(String url, File f, String sha1, long size) {
+    if (f.exists() && f.length() == size) return
+    f.parentFile.mkdirs()
+    new URL(url).withInputStream { i -> f.withOutputStream { o -> o << i } }
+    def got = java.security.MessageDigest.getInstance("SHA-1").digest(f.bytes).encodeHex().toString()
+    if (got != sha1) {
+        f.delete()
+        throw new GradleException("checksum mismatch for " + url + ": " + got)
+    }
+}
+
+// Vanilla 26.4 jars (never committed): the client jar has the textures for preview colours,
+// the server jar's data generator lists every block state (used to validate all designs).
+tasks.register("downloadMinecraft") {
+    def dir = mcDir
+    outputs.dir(dir)
+    doLast {
+        def d = dir.get().asFile
+        download("https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar",
+                new File(d, "client-26.4.jar"), "4c2bf9e253762186ec9d85a4583ace96caa2a82e", 42626456L)
+        download("https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar",
+                new File(d, "server-26.4.jar"), "61082a6d523bb729ae1e775a0c3c74bdee576c27", 64185881L)
+    }
+}
+
+tasks.register("blockReports", Exec) {
+    dependsOn "downloadMinecraft"
+    def d = mcDir.get().asFile
+    workingDir d
+    outputs.file(new File(d, "generated/reports/blocks.json"))
+    onlyIf { !new File(d, "generated/reports/blocks.json").exists() }
+    commandLine "java", "-DbundlerMainClass=net.minecraft.data.Main", "-jar", "server-26.4.jar", "--reports", "--output", "generated"
+}
+
+tasks.register("generate", JavaExec) {
+    group = "library"
+    description = "Generates all schematics, previews and library/index.json"
+    dependsOn "blockReports", "classes"
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = "altoclef.schemgen.Main"
+    maxHeapSize = "3g"
+    def d = mcDir.get().asFile
+    args "--library", libraryDir.absolutePath,
+         "--client-jar", new File(d, "client-26.4.jar").absolutePath,
+         "--reports", new File(d, "generated/reports").absolutePath,
+         "--gametest-data", layout.buildDirectory.dir("gametest-data").get().asFile.absolutePath,
+         "--gametest-src", layout.buildDirectory.dir("gametest-src").get().asFile.absolutePath
+    if (project.hasProperty("only")) {
+        args "--only", project.property("only")
+    }
+    if (project.hasProperty("noPreviews")) {
+        args "--no-previews"
+    }
+}

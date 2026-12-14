@@ -1,0 +1,6 @@
+# build output, downloaded game jars and the game-test server run folder
+build/
+.gradle/
+gametest/build/
+gametest/run/
+gametest/.gradle/

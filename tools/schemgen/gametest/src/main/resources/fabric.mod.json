@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "altoclef_library",
+  "version": "1.0.0",
+  "name": "AltoClef library farm tests",
+  "description": "Game tests that place each library farm, run it and count the output.",
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "altoclef.library.gametest.LibraryTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.4",
+    "fabric-gametest-api-v1": "*"
+  }
+}

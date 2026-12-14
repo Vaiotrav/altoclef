@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "id": "iron-farm-basic",
+      "name": "Basic Iron Farm",
+      "category": "farm",
+      "tags": ["iron", "villagers", "golems", "afk"],
+      "description": "Three villagers sleep in a little bedroom above a water platform; a zombie in a cell scares them during the day, so they call iron golems that are washed into a lava trap. Iron and poppies collect in the chest at the bottom. To start: pour the water and lava, walk 3 villagers onto the beds, lure a zombie into the cell at night, then wait one night.",
+      "files": {
+        "litematic": "farms/iron-farm-basic.litematic",
+        "schem": "farms/iron-farm-basic.schem"
+      },
+      "size": [11, 16, 13],
+      "materials": {
+        "minecraft:stone_bricks": 96,
+        "minecraft:cobblestone": 90,
+        "minecraft:spruce_slab": 41,
+        "minecraft:cracked_stone_bricks": 40,
+        "minecraft:spruce_planks": 39,
+        "minecraft:stone_brick_slab": 22,
+        "minecraft:mossy_stone_bricks": 21,
+        "minecraft:mossy_cobblestone": 16,
+        "minecraft:spruce_fence": 15,
+        "minecraft:polished_andesite": 12,
+        "minecraft:stone_brick_stairs": 12,
+        "minecraft:stripped_spruce_log": 12,
+        "minecraft:oak_sign": 8,
+        "minecraft:cobblestone_slab": 7,
+        "minecraft:polished_andesite_slab": 6,
+        "minecraft:andesite": 5,
+        "minecraft:hopper": 4,
+        "minecraft:smooth_stone_slab": 4,
+        "minecraft:torch": 4,
+        "minecraft:mossy_stone_brick_slab": 3,
+        "minecraft:red_bed": 3,
+        "minecraft:chest": 2,
+        "minecraft:water_bucket": 2,
+        "minecraft:lava_bucket": 1,
+        "minecraft:spruce_fence_gate": 1,
+        "minecraft:spruce_trapdoor": 1,
+        "minecraft:stone": 1
+      },
+      "requirements": [
+        "3 villagers (adults)",
+        "1 adult zombie (a husk also works; not a baby, not a zombie villager) - give it a name tag so it never despawns",
+        "2 water buckets (for 4 water sources: refill them from a 2x2 pool) and 1 lava bucket",
+        "Flat, open ground: nothing within 9 blocks of the farm may stand higher than 4 blocks, or golems can spawn on it",
+        "Stay within about 100 blocks while it runs"
+      ],
+      "outputPerHour": {
+        "minecraft:iron_ingot": 150
+      },
+      "outputSource": "estimate",
+      "difficulty": "medium",
+      "verified": "untested",
+      "previews": {
+        "front": "previews/iron-farm-basic-front.png",
+        "top": "previews/iron-farm-basic-top.png",
+        "iso": "previews/iron-farm-basic-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "sugar-cane-farm",
+      "name": "Sugar Cane Farm",
+      "category": "farm",
+      "tags": ["sugar cane", "paper", "observer", "afk"],
+      "description": "Two rows of sugar cane harvested by pistons the moment a plant grows its second block. The cane floats down a water channel into a chest. To start: pour water into the two west corners of the channel and plant cane on the 16 dirt blocks.",
+      "files": {
+        "litematic": "farms/sugar-cane-farm.litematic",
+        "schem": "farms/sugar-cane-farm.schem"
+      },
+      "size": [12, 6, 8],
+      "materials": {
+        "minecraft:cobblestone": 104,
+        "minecraft:stone_bricks": 85,
+        "minecraft:redstone": 42,
+        "minecraft:dirt": 16,
+        "minecraft:observer": 16,
+        "minecraft:piston": 16,
+        "minecraft:smooth_stone": 16,
+        "minecraft:smooth_stone_slab": 16,
+        "minecraft:sugar_cane": 16,
+        "minecraft:cobblestone_slab": 12,
+        "minecraft:glass": 2,
+        "minecraft:hopper": 2,
+        "minecraft:repeater": 2,
+        "minecraft:water_bucket": 2,
+        "minecraft:chest": 1
+      },
+      "requirements": [
+        "16 observers (needs Nether quartz)",
+        "16 pistons",
+        "2 water buckets",
+        "Stay within about 100 blocks while it runs"
+      ],
+      "outputPerHour": {
+        "minecraft:sugar_cane": 53
+      },
+      "outputSource": "estimate",
+      "difficulty": "medium",
+      "verified": "untested",
+      "previews": {
+        "front": "previews/sugar-cane-farm-front.png",
+        "top": "previews/sugar-cane-farm-top.png",
+        "iso": "previews/sugar-cane-farm-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "pumpkin-farm",
+      "name": "Pumpkin Farm",
+      "category": "farm",
+      "tags": ["pumpkin", "observer", "afk", "food"],
+      "description": "Fourteen pumpkin stems; a piston knocks each pumpkin into a water channel the moment it grows, and the channel carries it to a chest. To start: pour water into both ends of the channel and plant pumpkin seeds on the 14 farmland blocks.",
+      "files": {
+        "litematic": "farms/pumpkin-farm.litematic",
+        "schem": "farms/pumpkin-farm.schem"
+      },
+      "size": [17, 5, 6],
+      "materials": {
+        "minecraft:cobblestone": 54,
+        "minecraft:stone_bricks": 46,
+        "minecraft:redstone": 44,
+        "minecraft:mossy_cobblestone": 42,
+        "minecraft:dirt": 30,
+        "minecraft:andesite": 17,
+        "minecraft:piston": 16,
+        "minecraft:observer": 14,
+        "minecraft:pumpkin_seeds": 14,
+        "minecraft:stone": 12,
+        "minecraft:torch": 8,
+        "minecraft:mossy_stone_bricks": 7,
+        "minecraft:cracked_stone_bricks": 5,
+        "minecraft:stone_brick_slab": 4,
+        "minecraft:hopper": 3,
+        "minecraft:water_bucket": 2,
+        "minecraft:chest": 1,
+        "minecraft:polished_andesite": 1
+      },
+      "requirements": [
+        "14 observers (needs Nether quartz)",
+        "16 pistons",
+        "2 water buckets",
+        "14 pumpkin seeds",
+        "Stay within about 100 blocks while it runs",
+        "Bring a hoe"
+      ],
+      "outputPerHour": {
+        "minecraft:pumpkin": 52
+      },
+      "outputSource": "estimate",
+      "difficulty": "medium",
+      "verified": "untested",
+      "previews": {
+        "front": "previews/pumpkin-farm-front.png",
+        "top": "previews/pumpkin-farm-top.png",
+        "iso": "previews/pumpkin-farm-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "melon-farm",
+      "name": "Melon Farm",
+      "category": "farm",
+      "tags": ["melon", "observer", "afk", "food"],
+      "description": "Fourteen melon stems; a piston breaks each melon into slices the moment it grows, and a water channel carries the slices to a chest. To start: pour water into both ends of the channel and plant melon seeds on the 14 farmland blocks.",
+      "files": {
+        "litematic": "farms/melon-farm.litematic",
+        "schem": "farms/melon-farm.schem"
+      },
+      "size": [17, 5, 6],
+      "materials": {
+        "minecraft:cobblestone": 54,
+        "minecraft:stone_bricks": 46,
+        "minecraft:redstone": 44,
+        "minecraft:mossy_cobblestone": 42,
+        "minecraft:dirt": 30,
+        "minecraft:andesite": 17,
+        "minecraft:piston": 16,
+        "minecraft:melon_seeds": 14,
+        "minecraft:observer": 14,
+        "minecraft:stone": 12,
+        "minecraft:torch": 8,
+        "minecraft:mossy_stone_bricks": 7,
+        "minecraft:cracked_stone_bricks": 5,
+        "minecraft:stone_brick_slab": 4,
+        "minecraft:hopper": 3,
+        "minecraft:water_bucket": 2,
+        "minecraft:chest": 1,
+        "minecraft:polished_andesite": 1
+      },
+      "requirements": [
+        "14 observers (needs Nether quartz)",
+        "16 pistons",
+        "2 water buckets",
+        "14 melon seeds",
+        "Stay within about 100 blocks while it runs",
+        "Bring a hoe"
+      ],
+      "outputPerHour": {
+        "minecraft:melon_slice": 260
+      },
+      "outputSource": "estimate",
+      "difficulty": "medium",
+      "verified": "untested",
+      "previews": {
+        "front": "previews/melon-farm-front.png",
+        "top": "previews/melon-farm-top.png",
+        "iso": "previews/melon-farm-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "lamp-post-small",
+      "name": "Lamp Post (small)",
+      "category": "decoration",
+      "tags": ["light", "path", "village"],
+      "description": "A single street lantern on a spruce pole with a mossy stone foot. Good along paths and roads.",
+      "files": {
+        "litematic": "decorations/lamp-post-small.litematic",
+        "schem": "decorations/lamp-post-small.schem"
+      },
+      "size": [2, 5, 1],
+      "materials": {
+        "minecraft:spruce_fence": 5,
+        "minecraft:lantern": 1,
+        "minecraft:mossy_stone_brick_wall": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/lamp-post-small-front.png",
+        "top": "previews/lamp-post-small-top.png",
+        "iso": "previews/lamp-post-small-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    }
+  ]
+}

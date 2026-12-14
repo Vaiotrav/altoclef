@@ -1,0 +1,13 @@
+// Standalone build for the AltoClef schematic library.
+//   ../../gradlew -p tools/schemgen generate            -> writes library/ (schematics, previews, index.json)
+//   ../../gradlew -p tools/schemgen :gametest:runGametest -> runs every farm in a real 26.4 game-test server
+pluginManagement {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "schemgen"
+include "gametest"
