@@ -327,3 +327,6 @@ d2d4662 and were merged into `autopilot` (8571656). Autopilot now uses them, and
   tests went with them, except the torch planner's (`TorchPlannerTest`).
 - **Merge.** `26.4` and `autopilot` both changed the command list in `AltoClefCommands`. Autopilot's registration is
   now a line of its own after `26.4`'s list (still marked `// autopilot`), so later merges don't conflict there.
+- **Not checked in the game:** Get it with the shared outline (move, turn, Here, Build here), Autopilot running
+  `ProjectBuildTask` as a step, and moving old projects. They compile against `26.4`'s own project code and the
+  logic around them is unit-tested, but nobody has run them in a real world yet.
