@@ -162,12 +162,17 @@ public final class Renderer {
         }
         List<WQuad> topQuads = top == g ? quads : worldQuads(top);
         return new BufferedImage[]{
-                render(g, View.FRONT, scaleFor(g, View.FRONT, maxPx), quads),
-                render(top, View.TOP, scaleFor(top, View.TOP, maxPx), topQuads),
-                render(g, View.ISO, scaleFor(g, View.ISO, maxPx), quads)};
+                render(g, View.FRONT, scaleFor(g, View.FRONT, maxPx), quads, false),
+                render(top, View.TOP, scaleFor(top, View.TOP, maxPx), topQuads, top != g),
+                render(g, View.ISO, scaleFor(g, View.ISO, maxPx), quads, false)};
     }
 
     private BufferedImage render(Grid g, View view, int scale, List<WQuad> quads) {
+        return render(g, view, scale, quads, false);
+    }
+
+    /** plan: a floor plan (top view cut at a height): lower layers fade toward white, so cut walls stand out. */
+    private BufferedImage render(Grid g, View view, int scale, List<WQuad> quads, boolean plan) {
         Proj pr = proj(view);
         float s = scale * SS;
         // frame from the grid's 8 corners
@@ -216,7 +221,7 @@ public final class Renderer {
                 translucent.add(q);
                 continue;
             }
-            int argb = shade(q, pr, view, depthMin, depthRange, 1f);
+            int argb = shade(q, pr, view, depthMin, depthRange, 1f, plan);
             fillPoly(q.p, pr, s, ox, oy, W, H, color, zbuf, ids, argb, q.id, 0, true);
         }
 
@@ -239,7 +244,7 @@ public final class Renderer {
         // translucent faces back to front over the opaque image
         translucent.sort((a, b) -> Float.compare(avgDepth(a, pr), avgDepth(b, pr)));
         for (WQuad q : translucent) {
-            int argb = shade(q, pr, view, depthMin, depthRange, q.a);
+            int argb = shade(q, pr, view, depthMin, depthRange, q.a, plan);
             fillPoly(q.p, pr, s, ox, oy, W, H, color, zbuf, null, argb, 0, 0, false);
         }
 
@@ -269,10 +274,16 @@ public final class Renderer {
         return d / 4;
     }
 
-    private static int shade(WQuad q, Proj pr, View view, float depthMin, float depthRange, float alpha) {
+    private static int shade(WQuad q, Proj pr, View view, float depthMin, float depthRange, float alpha, boolean plan) {
         float r = q.r, g = q.g, b = q.b;
         float d = (avgDepth(q, pr) - depthMin) / depthRange; // 0 far .. 1 near
-        if (view == View.FRONT) {
+        if (view == View.TOP && plan) {
+            // floor plan: what lies below the cut fades toward paper white, the cut walls keep their colour
+            float f = (1 - d) * 0.6f;
+            r = r * (1 - f) + 0.96f * f;
+            g = g * (1 - f) + 0.96f * f;
+            b = b * (1 - f) + 0.95f * f;
+        } else if (view == View.FRONT) {
             // things further back fade toward the background a little
             float f = (1 - d) * 0.45f;
             r = r * (1 - f) + 0.93f * f;

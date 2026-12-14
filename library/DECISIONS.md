@@ -162,9 +162,9 @@ a **trading hall** (as a utility). Left out, and why:
 
 - **The front picture shows the front (north) side**, as you see it walking up to the design. The corner picture is
   seen from above the front-right corner.
-
 - **Top pictures of buildings are floor plans**, cut just above the ground floor, because a picture of the roof says
-  nothing about what is inside. Farms and decorations show the whole thing from above.
+  nothing about what is inside. Farms and decorations show the whole thing from above. In a plan, whatever lies below
+  the cut fades toward white and the cut walls keep their colour, so a stone passage between stone walls still shows.
 - **Colours are the average colour of each block's texture** from the 26.4 client jar, shaded like the game's flat
   lighting. Nothing is drawn from other sites.
 
