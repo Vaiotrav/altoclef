@@ -60,6 +60,18 @@ test {
     }
 }
 
+// Draws every generator (every style, two seeds) and the test statues into docs/previews, coloured with the
+// block textures of the Minecraft client jar Loom downloaded. Run: ./gradlew previews
+tasks.register('previews', JavaExec) {
+    group = 'documentation'
+    description = 'Renders the generator preview pictures into docs/previews'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'adris.altoclef.design.gen.PreviewTool'
+    systemProperty 'java.awt.headless', 'true'
+    args file('docs/previews').absolutePath, "${gradle.gradleUserHomeDir}/caches/fabric-loom/26.4/minecraft-client.jar"
+}
+
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21

@@ -365,6 +365,11 @@ public class SchemCommand extends RawLineCommand {
     * turned by {@code extraDegrees} and mirrored along a world axis. Shared with the generators.
     */
    public static void putPending(AltoClef mod, Projects.Placement placement, BlockGrid grid, ProjectAim aim, int extraDegrees, String mirrorAxis) {
+      putPending(mod, placement, grid, aim, extraDegrees, mirrorAxis, "schem");
+   }
+
+   /** As above; {@code cmd} is the command named in the "confirm" hint (schem or gen). */
+   public static void putPending(AltoClef mod, Projects.Placement placement, BlockGrid grid, ProjectAim aim, int extraDegrees, String mirrorAxis, String cmd) {
       String p = prefix(mod);
       Transform t = new Transform(Footprint.turnsToFace(aim.facing()) + extraDegrees / 90, false, false);
       if (mirrorAxis != null && !mirrorAxis.isEmpty()) {
@@ -386,8 +391,8 @@ public class SchemCommand extends RawLineCommand {
 
       Bom bom = Bom.of(Projects.get().grid(placement), placement.subs, McStates::itemExists);
       mod.log("Placed " + placement.name + " (" + placement.sizeText() + ", " + bom.cells() + " blocks) " + (aim.looked() ? "where you look" : "in front of you")
-         + ", front toward you, bottom at Y=" + placement.y + ". Check the outline, then " + p + "schem confirm. Adjust: " + p + "schem nudge forward 2 (or up, left...), "
-         + p + "schem rotate, " + p + "schem mirror x, " + p + "schem here; " + p + "schem cancel drops it.");
+         + ", front toward you, bottom at Y=" + placement.y + ". Check the outline, then " + p + cmd + " confirm. Adjust: " + p + "schem nudge forward 2 (or up, left...), "
+         + p + "schem rotate, " + p + "schem mirror x, " + p + "schem here; " + p + cmd + " cancel drops it.");
       if (!bom.unobtainable().isEmpty()) {
          mod.log("Note: " + ProjectMaterials.join(bom.unobtainable(), 5) + " can't be gathered and will be left out unless swapped (" + p
             + "schem substitute <block> <other block>).");
@@ -522,6 +527,11 @@ public class SchemCommand extends RawLineCommand {
    }
 
    private void confirm(AltoClef mod) {
+      confirmPending(mod);
+   }
+
+   /** Make the design being placed a project (shared with @gen confirm). */
+   public static void confirmPending(AltoClef mod) {
       String p = prefix(mod);
       if (Projects.get().pending() == null) {
          mod.log("Nothing to confirm: place a design first (" + p + "schem place <name> or " + p + "gen wall 24 12).");

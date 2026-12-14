@@ -897,6 +897,11 @@ public class ProjectBuildTask extends Task {
          }
       }
 
+      if (kind == ProjectPlan.Kind.BLOCK && sameBlock && !ProjectPlan.openOk(current, target)) {
+         this.setDebugState("Opening the " + McStates.niceName(McStates.blockId(current.getBlock())) + " at " + pos.toShortString());
+         return new InteractWithBlockTask(pos);
+      }
+
       boolean lava = this.plan.costs[id].lava() > 0;
       if (kind == ProjectPlan.Kind.FLUID) {
          return this.placeFluid(pos, lava);

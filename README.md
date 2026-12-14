@@ -243,6 +243,64 @@ Example, with a file `keep.litematic` in `.minecraft/schematics`:
   look** (or double-click), **Materials in chat**, **Refresh**. While a design is being placed: **Rotate**,
   **Mirror X/Z**, **Forward/Back/Left/Right/Up/Down**, **Move here**, **Confirm**, **Cancel**.
 
+### Generators (original designs)
+
+`@gen` makes a design from your numbers and a seed, the same words always giving the same design, and puts it where
+you look like `@schem place` does: a yellow outline with its front toward you, nothing built until you confirm.
+Every design is made here, block by block; none is copied from a published build.
+[Pictures of every style with two seeds](docs/previews/index.md).
+
+```text
+@gen wall <length> <height> [style] [seed]           curtain wall, length 5-256, height 6-48 (default 24 12 stone)
+@gen house <width> <depth> [floors] [style] [seed]   timber-framed house, 5-31 x 5-25, 1-4 floors (default 9 7 2 oak)
+@gen tower <radius> <height> [style] [seed]          round tower, radius 3-16, 8-64 high to the eaves (default 5 20)
+@gen castle [size] [style] [seed]                    walls, 4 corner towers, gatehouse, keep; 28-96 or small/medium/large (32/40/56)
+@gen statue <skin> [scale] [palette] [pose]          a player skin in blocks: scale 0.5-3 (1 = 32 tall), stand or wave
+@gen confirm | cancel                                make it a project / drop it
+@gen again                                           same design with another seed, in the same spot
+@gen preview                                         where it is, what it is and its biggest needs
+@gen nudge | rotate | mirror | here | materials ...  same as @schem nudge / rotate / mirror / here / materials
+@gen styles                                          the styles, palettes and poses
+```
+
+Styles: walls, towers and castles `stone`, `sand`, `deepslate`, `overgrown`; houses `oak`, `spruce`, `dark_oak`,
+`birch`. Without a seed a random one is picked and shown, so a design you like can be made again (`@gen wall 24 12
+stone 4821`); `@gen again` keeps the numbers and style and tries another seed. Walls take `nolanterns` too.
+
+Example, from nothing to a built wall:
+
+```text
+@depot set                 (once, standing among your chests)
+@gen wall 24 12 overgrown  (look at the ground where it should go)
+@gen confirm
+@project 1 gather
+@project 1 build
+```
+
+- **What you get:** walls with a stepped foot, pilasters and buttresses, sunk panels, a moulding at mid height,
+  corbels and machicolations under a crenellated parapet, arrow slits, and on the inner side a walkway with a railing,
+  lanterns and a ladder up (`overgrown` adds vines, bushes and crumbled leafy merlons; stones are weathered and mossy
+  by noise); houses with a stone ground floor, timber-framed upper floors jettied out over brackets, white infill,
+  shuttered windows, a steep stair roof with a cornice, a brick chimney with a smoking campfire, and furnished rooms
+  joined by a ladder; towers with plank floors every 5 blocks, a lantern under each, a ladder, slits, an arched door
+  and a cone roof; castles with curtain walls between four corner towers (entered from the wall walk), a gate with an
+  iron-bar portcullis between two small towers, a keep with corner turrets, and a path from the gate to the keep.
+  Hidden insides are cobblestone, and a foundation goes under the whole footprint.
+- **Statues:** head 8x8x8, body 8x12x4, arms and legs 4x12x4 pixels (slim arms 3 wide), one block per pixel at
+  scale 1, on a stone-brick pedestal; the hat layer counts where it is drawn. Each block's colour is the average of
+  its texture from the game's own resource packs, matched in OKLab. Add `dither` to mix two blocks for in-between
+  colours, `slim` or `wide` to override the arm width.
+  - **Skin:** `me` (yours), the name of a PNG in `.minecraft/altoclef/statues/` (64x64 or old 64x32, HD skins too),
+    a player online on the server, or any player name (looked up from Mojang; downloaded skins are saved in that folder).
+  - **Palettes:** `natural` (stone, wood, sandstone and wool the bot can gather; default), `terracotta`, `wool`,
+    `concrete`, `all`. The bot can't dye blocks itself (except wool from sheep of that colour), so with terracotta and
+    concrete put the coloured blocks in the depot, or swap them: `@schem substitute white_concrete white_wool`.
+- **H screen, Generate tab:** pick wall/house/tower/castle/statue, set the numbers with **-** / **+** buttons, cycle
+  style, skin, palette and pose, **New seed**, then **Place where I look**. While it's placed the right side shows a
+  picture of it (front or from above) and its biggest needs, with **Confirm**, **Cancel**, **Rotate**, **Up/Down**,
+  **Forward/Back/Left/Right**, **Here** and **New seed**.
+- Designs are made on a background thread; colour matching and skin downloads never stall the game.
+
 ### Creeper sky farm
 
 ```text
@@ -334,7 +392,7 @@ pillar, or let `@farm build` take you.
 The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
 another key.
 
-**Command screen (H):** tabs at the top (Commands, Depot); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+**Command screen (H):** tabs at the top (Commands, Depot, Projects, Generate; short names on narrow screens); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
 box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Smelt, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
 command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the

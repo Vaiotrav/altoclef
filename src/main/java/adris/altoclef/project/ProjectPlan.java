@@ -225,8 +225,25 @@ public final class ProjectPlan {
                && waterOk(current, this.targets[id]);
          }
          default:
-            return matches(current, this.targets[id]) && waterOk(current, this.targets[id]);
+            return matches(current, this.targets[id]) && waterOk(current, this.targets[id]) && openOk(current, this.targets[id]);
       }
+   }
+
+   /**
+    * A trapdoor, fence gate or wooden door the design wants open (shutters) must be open; placing leaves it shut, so it
+    * is opened by hand afterwards. Never asks to shut one (players and mobs open doors while the bot works).
+    */
+   public static boolean openOk(BlockState current, BlockState target) {
+      if (current.getBlock() != target.getBlock() || !target.hasProperty(BlockStateProperties.OPEN) || !target.getValue(BlockStateProperties.OPEN)) {
+         return true;
+      }
+
+      Block b = target.getBlock();
+      if (b == Blocks.IRON_TRAPDOOR || b == Blocks.IRON_DOOR) {
+         return true;
+      }
+
+      return current.getValue(BlockStateProperties.OPEN);
    }
 
    private static boolean waterOk(BlockState current, BlockState target) {

@@ -5,6 +5,7 @@ import adris.altoclef.commands.DepositCommand;
 import adris.altoclef.commands.DepotCommand;
 import adris.altoclef.commands.ProjectCommand;
 import adris.altoclef.commands.ProjectsCommand;
+import adris.altoclef.commands.GenCommand;
 import adris.altoclef.commands.SchemCommand;
 import adris.altoclef.commands.EquipCommand;
 import adris.altoclef.commands.FollowCommand;
@@ -80,6 +81,7 @@ public class AltoClefCommands {
             new FarmCommand(),
             new DepotCommand(),
             new SchemCommand(),
+            new GenCommand(),
             new ProjectsCommand(),
             new ProjectCommand()
          );
