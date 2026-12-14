@@ -4,6 +4,8 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.commands.ProjectCommand;
 import adris.altoclef.design.Bom;
 import adris.altoclef.design.SchematicFormats;
+import adris.altoclef.farm.AfkSchedule;
+import adris.altoclef.farm.FarmSite;
 import adris.altoclef.project.McStates;
 import adris.altoclef.project.ProjectMaterials;
 import adris.altoclef.project.Projects;
@@ -56,6 +58,8 @@ public class ProjectsScreen extends Screen {
    private List<Projects.Project> projects = new ArrayList<>();
    private List<File> files = new ArrayList<>();
    private final List<Button> projectButtons = new ArrayList<>();
+   /** Collect, AFK and auto-collect: shown while the creeper farm is selected. */
+   private final List<Button> farmButtons = new ArrayList<>();
    private Button buildButton;
    private Button gatherButton;
    private Button pauseButton;
@@ -86,6 +90,7 @@ public class ProjectsScreen extends Screen {
    @Override
    protected void init() {
       this.projectButtons.clear();
+      this.farmButtons.clear();
       this.gatherButton = null;
       this.buildButton = null;
       this.pauseButton = null;
@@ -184,6 +189,17 @@ public class ProjectsScreen extends Screen {
          this.projectButtons.add(flight);
          this.projectButtons.add(terrain);
          y += 24;
+         if (FarmSite.site().isPresent()) {
+            // Farm-only row (shown while the farm is selected).
+            int b3 = (w - 4) / 3;
+            this.farmButtons.add(this.button("Collect", x, y, b3, "Empty the farm chests into the depot: up the access ladder and back (@farm collect)",
+               () -> CommandDispatch.run("farm collect")));
+            this.farmButtons.add(this.button("AFK", x + b3 + 2, y, b3, "Stand on the AFK platform so the farm runs; @stop ends it (@farm afk)",
+               () -> CommandDispatch.run("farm afk")));
+            this.farmButtons.add(this.button("Auto: off", x + 2 * (b3 + 2), y, w - 2 * (b3 + 2), "While AFK, empty the chests into the depot every so often: "
+               + "off, 15, 30, 60, 120 minutes (@farm options collect)", this::cycleAutoCollect));
+            y += 24;
+         }
       }
 
       this.infoY = MARGIN + 12;
@@ -210,10 +226,25 @@ public class ProjectsScreen extends Screen {
 
    private void toggleOption(String option) {
       Projects.Project project = this.selected();
-      if (project != null && !project.isFarm()) {
+      if (project != null && project.isFarm()) {
+         // The farm's two options here: flying up, and the ladder from the sea.
+         FarmSite.Site site = FarmSite.get();
+         if (option.equals("flight")) {
+            CommandDispatch.run("farm options flight " + (site.flightAssist ? "off" : "on"));
+         } else {
+            CommandDispatch.run("farm options access " + (site.wantsAccess() ? "none" : "ladder"));
+         }
+      } else if (project != null) {
          String value = option.equals("flight") ? (project.flight ? "off" : "on") : (project.keepTerrain ? "clear" : "keep");
          CommandDispatch.run("project " + project.id + " options " + option + " " + value);
       }
+   }
+
+   /** Auto-collect while AFK: off, 15, 30, 60, 120 minutes, round and round. */
+   private void cycleAutoCollect() {
+      int next = AfkSchedule.nextStep(FarmSite.get().collectMinutes);
+
+      CommandDispatch.run("farm options collect " + (next == 0 ? "off" : String.valueOf(next)));
    }
 
    private void remove() {
@@ -287,15 +318,24 @@ public class ProjectsScreen extends Screen {
          boolean running = mod != null && mod.getPlayer() != null && ProjectCommand.isRunning(mod, project);
          this.pauseButton.active = running || project.status.equals("building") || project.status.equals("gathering");
          this.buildButton.setMessage(Component.literal(project.status.equals("done") ? "Check again" : project.layer > 0 ? "Build (resume)" : "Build"));
+         FarmSite.Site site = FarmSite.get();
          for (Button b : this.projectButtons) {
             String label = b.getMessage().getString();
             if (label.startsWith("Flight")) {
-               b.setMessage(Component.literal("Flight: " + (project.flight ? "on" : "off")));
-               b.active = !project.isFarm();
-            } else if (label.startsWith("Terrain")) {
-               b.setMessage(Component.literal("Terrain: " + (project.keepTerrain ? "keep" : "clear")));
-               b.active = !project.isFarm();
+               b.setMessage(Component.literal("Flight: " + ((project.isFarm() ? site.flightAssist : project.flight) ? "on" : "off")));
+            } else if (label.startsWith("Terrain") || label.startsWith("Access")) {
+               b.setMessage(Component.literal(project.isFarm() ? "Access: " + site.access : "Terrain: " + (project.keepTerrain ? "keep" : "clear")));
+               b.setTooltip(Tooltip.create(Component.literal(project.isFarm() ? "Ladder from the sea up to the collection room, built by Build (@farm options access)"
+                  : "Where the design has air: clear what is there, or keep it")));
             }
+         }
+      }
+
+      for (Button b : this.farmButtons) {
+         b.setVisible(has && project.isFarm());
+         if (b.getMessage().getString().startsWith("Auto")) {
+            int minutes = FarmSite.get().collectMinutes;
+            b.setMessage(Component.literal("Auto: " + (minutes > 0 ? minutes + " min" : "off")));
          }
       }
 

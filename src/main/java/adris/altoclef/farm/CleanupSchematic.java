@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Removes scaffold blocks (dirt) in a box around the farm, from the sea surface to above the AFK platform,
- * except where the design itself wants a block (the access pillar may be dirt and stays).
+ * except where the design itself wants a block (the access pillars may be dirt and stay).
  */
 public class CleanupSchematic implements ISchematic {
    public static final int MARGIN = 4;
@@ -50,6 +50,11 @@ public class CleanupSchematic implements ISchematic {
    private boolean structure(int x, int y, int z) {
       BlockPos world = this.origin.offset(x, y, z);
       BlockPos d = world.subtract(this.design.origin());
+      if (this.design.access && FarmAccessPlan.kindAt(d.getX(), d.getY() - CreeperFarmDesign.BELOW, d.getZ(), this.design.baseY) != FarmAccessPlan.Kind.NONE) {
+         // The access ladder's pillar and step stay, whatever they are made of.
+         return true;
+      }
+
       Cell cell = this.design.cell(d.getX(), d.getY(), d.getZ());
       return cell != Cell.DONT_CARE && cell != Cell.AIR && cell != Cell.WATER_FLOW && cell != Cell.WATER_SOURCE;
    }

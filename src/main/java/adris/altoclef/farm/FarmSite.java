@@ -34,9 +34,21 @@ public final class FarmSite {
       /** Index into CreeperFarmDesign#stages() of the first unfinished stage. */
       public int stage;
       public boolean flightAssist = true;
+      /** "ladder": a ladder from the sea up to the collection room (built by @farm build); "none". */
+      public String access = "ladder";
+      /** The access column is built (the hatch into the corridor is opened separately). */
+      public boolean accessBuilt;
+      /** The corridor floor over the access ladder is a ladder. */
+      public boolean hatchOpen;
+      /** @farm afk empties the farm chests into the depot every this many minutes (0: never). */
+      public int collectMinutes;
+
+      public boolean wantsAccess() {
+         return !"none".equals(this.access);
+      }
 
       public CreeperFarmDesign design() {
-         return new CreeperFarmDesign(this.x, this.z, this.floors, this.baseY);
+         return new CreeperFarmDesign(this.x, this.z, this.floors, this.baseY, this.wantsAccess());
       }
    }
 

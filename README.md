@@ -305,13 +305,17 @@ Example, from nothing to a built wall:
 
 ```text
 @farm site                 save your current X/Z (stand or boat over deep ocean) as the farm centre
-@farm status               site, build stage, missing materials
-@farm materials            exact bill of materials from the design (have = inventory + bank chests)
-@farm gather               queue everything still missing; it all ends up in the bank chests
-@farm build                build it (resumes at the saved stage after @stop)
-@farm stash                put farm materials from the inventory into the bank chests
+@farm status               site, build stage, ladder from the sea, missing materials
+@farm materials            exact bill of materials from the design (have = inventory + depot + bank chests)
+@farm gather               queue everything still missing; it all ends up in the depot (or the bank chests)
+@farm build                build it (resumes at the saved stage after @stop); also repairs the ladder from the sea
+@farm collect              empty the farm chests into the depot: up the ladder from the sea and back
+@farm afk [minutes|off]    stand on the AFK platform so the farm runs; with minutes, auto-collect that often
+@farm stash                put farm materials from the inventory into the depot (or the bank chests)
 @farm options floors <n>   default 4
 @farm options flight on|off
+@farm options access ladder|none      the ladder from the sea up to the farm (default ladder)
+@farm options collect <minutes>|off   auto-collect while AFK, 5-600 minutes (default off)
 ```
 
 The farm is code (`farm/CreeperFarmDesign.java`), fed to Baritone's builder as an `ISchematic`, no schematic file.
@@ -329,30 +333,59 @@ Default: bottom floor at Y=200, 4 floors stacked every 3 blocks.
 - A cobblestone pillar with a ladder goes from the collection room (corridor on the east side) up to the AFK platform:
   5x5 glass with a fence edge, 30 blocks above the roof (Y=242 with 4 floors), straight above the hole. From there
   every pad is 24-128 blocks away and the ocean floor is more than 128 blocks below.
-- 4 floors need: 3109 cobblestone, 1024 wooden trapdoors, 112 glass, 71 ladders, 15 fences, 10 torches, 4 chests,
-  4 hoppers, 8 buckets, plus 192 dirt for scaffold (removed at the end). `@farm materials` prints it for any floor count.
+- **Ladder from the sea** (`@farm options access ladder`, the default): a second cobblestone pillar with a ladder on
+  its west side, from the sea surface up to the corridor floor (Y=62 to Y=171 with the default height), on the farm's
+  east side 10 blocks east and 1 block south of the centre (`@farm status` shows where its foot is). A cobblestone step
+  at the water line lets you climb out of the sea onto it, and the corridor floor over it becomes a ladder too (the
+  hatch), so one ladder runs from the water to the AFK platform. Fall down it and the rungs catch you.
+- 4 floors need: 3219 cobblestone, 1024 wooden trapdoors, 181 ladders, 112 glass, 15 fences, 10 torches, 4 chests,
+  4 hoppers, 8 buckets, plus 192 dirt for scaffold (removed at the end). 110 of the cobblestone and 110 of the ladders
+  are the ladder from the sea (one is used twice: it holds the top of the column until the room's floor replaces it);
+  with `access none` it is 3109 cobblestone and 71 ladders. `@farm materials` prints it for any floor count.
 
-`@farm gather` needs a furnace bank. It queues (via the command queue) `smelt charcoal`, `smelt glass`, `get hopper`,
-`get bucket` (iron is smelted at the bank automatically), the small parts, and then trapdoors, dirt and cobblestone in
-inventory-sized batches, each followed by `@farm stash`. Full bank chests get another chest added to the end of the
-row. After `@stop`, run `@farm gather` again: it re-queues only what is still missing (inventory + bank chests).
+`@farm gather` needs a depot (or a furnace bank) to store into. It queues (via the command queue) `smelt charcoal`,
+`smelt glass`, `get hopper`, `get bucket` (smelting at the furnace bank when there is one, otherwise with a single
+furnace), the small parts, and then trapdoors, dirt and cobblestone in inventory-sized batches, each followed by
+`@farm stash`. A full depot grows by itself (`depotAutoExpand`). After `@stop`, run `@farm gather` again: it re-queues
+only what is still missing (inventory + depot + bank chests).
 
-`@farm build` works stage by stage: collection room/shaft/ladder, hoppers (checked to face down), water basin, then per
-floor the blocks and its 8 water sources, then trapdoors/roof/AFK platform, then scaffold removal. Before each stage it
-checks the inventory and fetches materials from the bank chests if needed (it stops and asks for `@farm gather` when
-the bank has none). It gets to the site with Baritone, fills buckets in the ocean, and goes up either with Meteor's
-**flight** module (see below) or by letting Baritone pillar up with dirt. Water comes from buckets: first from the
-ocean, then refilled at the room's basin. Baritone settings it changes while building (`buildInLayers`,
-`buildIgnoreProperties`, `acceptableThrowawayItems` = dirt, `allowPlace`, `breakFromAbove`, `buildIgnoreExisting`) are
-restored when it stops. Progress is in the action bar and saved in `altoclef/creeper_farm.json`.
+`@farm build` works stage by stage: first the ladder from the sea, then collection room/shaft/ladder, the hatch into
+the corridor, hoppers (checked to face down), water basin, then per floor the blocks and its 8 water sources, then
+trapdoors/roof/AFK platform, then scaffold removal. Before each stage it loads materials from the depot first, then the
+furnace bank chest (it stops and asks for `@farm gather` when neither has them). It gets to the site with Baritone and
+fills buckets in the ocean. Water comes from buckets: first from the ocean, then refilled at the room's basin.
+Baritone settings it changes while building (`buildInLayers`, `buildIgnoreProperties`, `acceptableThrowawayItems` =
+dirt, `allowPlace`, `breakFromAbove`, `buildIgnoreExisting`) are restored when it stops. Progress is in the action
+bar and saved in `altoclef/creeper_farm.json`.
 
-Flight assist: if Meteor Client is installed and `@farm options flight` is on (default), `@farm build` switches
-Meteor's `flight` module on (by reflection) only to fly straight up beside the access pillar, places the first pillar
-block if there is none, and switches flight off again on landing (also on `@stop`). It is not used for anything else;
-NoFall is never touched. Without Meteor it pillars up instead.
+- **Building the ladder from the sea:** the bot swims to the column's foot, puts down the step, and then climbs as it
+  builds, the way a player would: a cobblestone block on the pillar, a ladder on its west face, up one rung, and so on
+  up to the room's height (digging out kelp or stray blocks in the way), then steps off on top of the pillar. It works
+  from what is already there, so after a disconnect it carries on from the last rung. If it gets stuck (something in
+  the way, out of cobblestone or ladders, no safe way down), it stops and says what is wrong and what to do.
+- **Getting up and down:** once the ladder and its hatch are built, every trip up to the farm and back down to the
+  depot (materials, `@farm collect`, `@farm afk`) is by that ladder: it climbs up and lets itself drop down the rungs.
+  Meanwhile Baritone may not break or place blocks in the farm or the column, so nothing gets dug through.
+- **Repairs:** each `@farm build` run checks the column once it is close enough to see it; missing blocks or a lost
+  hatch ladder are put back first. Run `@farm build` near a finished farm to check it this way.
+- **Without the ladder** (`@farm options access none`, or before it is built), `@farm build` goes up either with
+  Meteor's **flight** module (below) or by letting Baritone pillar up with dirt. `@farm afk` and `@farm collect` then
+  only start from inside the farm (go up yourself first); `@farm collect` fills your inventory and leaves the way down
+  to you, and auto-collect is skipped (it says so and AFK carries on).
 
-The ladder starts in the collection room, so there is no way up from the sea once the scaffold is removed: fly up,
-pillar, or let `@farm build` take you.
+`@farm collect` goes up to the collection room, shift-clicks the farm chests into the inventory (one slot kept free),
+comes down and stores it all in the depot (or the furnace bank's chest), and goes again while the chests still had
+more. `@farm afk` goes up to the AFK platform and stands there until `@stop`; with auto-collect (`@farm afk 30`, or
+`@farm options collect 30`) it empties the chests every 30 minutes and climbs back. Both resume after a disconnect.
+
+Flight assist: if Meteor Client is installed and `@farm options flight` is on (default), and there is no finished
+ladder from the sea, `@farm build` switches Meteor's `flight` module on (by reflection) only to fly straight up beside
+the farm's pillar, places the first pillar block if there is none, and switches flight off again on landing (also on
+`@stop`). It is not used for anything else; NoFall is never touched. Without Meteor it pillars up instead.
+
+**H screen, Projects tab:** the farm is listed as a project (its **Gather**, **Build** and **Materials** run the
+`@farm` commands). With it selected there are also **Collect**, **AFK**, **Auto** (cycles auto-collect off / 15 / 30 /
+60 / 120 minutes), **Flight** and **Access** (ladder / none).
 
 ### Resume after a disconnect (job journal)
 
@@ -363,9 +396,9 @@ pillar, or let `@farm build` take you.
 @resume status             show what is saved
 ```
 
-- The running job (`@get`, `@smelt`, `@farm build`, `@project 1 build`, `@project 1 gather`, `@hunt`, `@armor`,
-  `@furnaces build`, `@depot sort`, `@goto`, ...) and
-  the commands still in the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
+- The running job (`@get`, `@smelt`, `@farm build`, `@farm afk`, `@farm collect`, `@project 1 build`,
+  `@project 1 gather`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and the commands still in
+  the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
   changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
 - Join the same world or server in the same dimension while nothing runs, and chat shows
   `Unfinished job: @farm build - stage 3/9: ... [Resume] [Dismiss]` (click one). The H screen shows the same as a
