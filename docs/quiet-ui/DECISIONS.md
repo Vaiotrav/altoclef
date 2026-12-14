@@ -27,7 +27,8 @@ That test draws with the game's own font and sprites and uses the same layout co
    toast twice. The end is still in the history.
 6. **Errors:** a short toast reading "Something went wrong" / "See Activity on the H screen", with "x3" when it
    repeats. The full text and stack trace go to the Activity tab and `logs/latest.log`. The same error text toasts at
-   most once a minute. Even with `chatMessages` on, chat gets only the one-line message, never the stack trace.
+   most once a minute. Even with `chatMessages` on, chat gets only the one-line message, never the stack trace. An
+   error inside a command you ran answers for that command: no "@cmd / Done" toast follows it.
 
 ## Toasts
 
