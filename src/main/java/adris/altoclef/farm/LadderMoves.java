@@ -10,12 +10,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -134,7 +134,8 @@ final class LadderMoves {
       return FarmAccessPlan.safeDrop(y -> {
          BlockPos pos = new BlockPos(ladderX, y, z);
          BlockState s = mod.getWorld().getBlockState(pos);
-         if (s.getFluidState().is(FluidTags.WATER)) {
+         // Source or flowing (one fluid in 26.4), waterlogged blocks and kelp too; no tags needed.
+         if (s.getFluidState().getType() == Fluids.WATER) {
             return FarmAccessPlan.Space.WATER;
          }
 

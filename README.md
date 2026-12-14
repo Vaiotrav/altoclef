@@ -283,9 +283,9 @@ Example, from nothing to a built wall:
   by noise); houses with a stone ground floor, timber-framed upper floors jettied out over brackets, white infill,
   shuttered windows, a steep stair roof with a cornice, a brick chimney with a smoking campfire, and furnished rooms
   joined by a ladder; towers with plank floors every 5 blocks, a lantern under each, a ladder, slits, an arched door
-  and a cone roof; castles with curtain walls between four corner towers (entered from the wall walk), a gate with an
-  iron-bar portcullis between two small towers, a keep with corner turrets, and a path from the gate to the keep.
-  Hidden insides are cobblestone, and a foundation goes under the whole footprint.
+  and a cone roof; castles with curtain walls between four corner towers (entered from the wall walk), an arched gate
+  between two small towers (the raised portcullis shows as an iron bar in the arch), a keep with corner turrets, and a
+  path from the gate to the keep. Hidden insides are cobblestone, and a foundation goes under the whole footprint.
 - **Statues:** head 8x8x8, body 8x12x4, arms and legs 4x12x4 pixels (slim arms 3 wide), one block per pixel at
   scale 1, on a stone-brick pedestal; the hat layer counts where it is drawn. Each block's colour is the average of
   its texture from the game's own resource packs, matched in OKLab. Add `dither` to mix two blocks for in-between
