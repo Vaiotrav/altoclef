@@ -59,6 +59,7 @@ public final class AutopilotScreen extends Screen {
    private int seenCatalog = Integer.MIN_VALUE;
    private int seenQuery = Integer.MIN_VALUE;
    private boolean dirty = true;
+   private boolean drawErrorLogged;
    private Scene scene;
    private String dragging;
 
@@ -187,13 +188,24 @@ public final class AutopilotScreen extends Screen {
       El hover = s.hover(mx, my);
       for (El e : s.els) {
          boolean hovered = e.contains(mx, my) && (e == hover || e.kind == El.Kind.ROW && e.action != null && hover != null && hover.kind != El.Kind.BUTTON);
-         if (e.clip != null) {
-            Rect c = e.clip;
-            g.enableScissor(c.x(), c.y(), c.right(), c.bottom());
-            this.draw(g, e, hovered);
-            g.disableScissor();
-         } else {
-            this.draw(g, e, hovered);
+         // One element that can't be drawn (a broken picture, an odd item) is skipped instead of closing the game.
+         try {
+            if (e.clip != null) {
+               Rect c = e.clip;
+               g.enableScissor(c.x(), c.y(), c.right(), c.bottom());
+               try {
+                  this.draw(g, e, hovered);
+               } finally {
+                  g.disableScissor();
+               }
+            } else {
+               this.draw(g, e, hovered);
+            }
+         } catch (RuntimeException ex) {
+            if (!this.drawErrorLogged) {
+               this.drawErrorLogged = true;
+               Debug.logInternal("Autopilot screen: could not draw " + e.kind + " " + (e.id == null ? "" : e.id) + ": " + ex);
+            }
          }
       }
 
@@ -331,6 +343,10 @@ public final class AutopilotScreen extends Screen {
       PreviewTextures.Picture p = e.image == null ? null : PreviewTextures.get().picture(e.image);
       if (p == null || p.state != PreviewTextures.State.READY || p.id == null) {
          String text = p != null && p.state == PreviewTextures.State.FAILED ? p.error : e.text;
+         if (text == null) {
+            return;
+         }
+
          String shown = this.font.plainSubstrByWidth(text, r.w() - 8);
          this.text(g, shown, r.x() + (r.w() - this.font.width(shown)) / 2, r.centerY() - 4, Theme.TEXT_FAINT, false, false);
          return;
