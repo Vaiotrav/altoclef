@@ -73,7 +73,8 @@ public class AltoClefCommands {
             new ArmorCommand(),
             new FurnacesCommand(),
             new SmeltCommand(),
-            new FarmCommand()
+            new FarmCommand(),
+            new adris.altoclef.autopilot.AutopilotCommand() // autopilot
          );
    }
 }

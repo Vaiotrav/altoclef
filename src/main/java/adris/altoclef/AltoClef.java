@@ -176,12 +176,13 @@ public class AltoClef implements ModInitializer {
       this.miscBlockTracker.tick();
       this.trackerManager.tick();
       this.blockScanner.tick();
-      this.taskRunner.tick();
+      try { this.taskRunner.tick(); } catch (RuntimeException e) { if (!adris.altoclef.autopilot.AutopilotHooks.handleTickError(e)) throw e; } // autopilot
       this.messageSender.tick();
       this.inputControls.onTickPost();
    }
 
    public void stopTasks() {
+      adris.altoclef.autopilot.AutopilotHooks.onStopTasks(); // autopilot
       CommandQueue.getInstance().clear();
       if (this.userTaskChain != null) {
          this.userTaskChain.cancel(this);

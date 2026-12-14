@@ -48,6 +48,7 @@ public class AltoClefClientInit implements ClientModInitializer {
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
       JobJournal.get().init();
+      adris.altoclef.autopilot.AutopilotHooks.onClientInit(); // autopilot
       // "/altoclef <command>" runs an AltoClef command; the clickable chat buttons ([Resume], [Dismiss], ...) use it.
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
          ClientCommands.literal("altoclef").then(ClientCommands.argument("command", StringArgumentType.greedyString()).executes(c -> {
