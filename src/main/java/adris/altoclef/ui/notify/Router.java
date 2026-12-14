@@ -126,6 +126,12 @@ public final class Router {
       }
 
       this.out.chat(Level.ERROR, message == null ? text : message);
+      Scope outer = this.outerScope();
+      if (outer != null) {
+         // The error toast answers for the running command: no "Done" toast after it.
+         outer.reply.markChildReported();
+      }
+
       long now = this.clock.getAsLong();
       if (!text.equals(this.lastErrorText) || now - this.lastErrorToastAt > ERROR_TOAST_QUIET_MS) {
          this.lastErrorText = text;

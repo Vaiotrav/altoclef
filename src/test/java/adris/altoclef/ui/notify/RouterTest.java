@@ -177,7 +177,9 @@ class RouterTest {
    void errorsInsideACommandAreNotSwallowed() {
       this.router.userCall("@farm build", () -> this.router.post(Level.ERROR, "NullPointerException in FarmBuildTask", true));
       assertEquals("Something went wrong", this.out.toasts.get(0).title());
-      assertEquals(Level.ERROR, this.history().get(1).level());
+      assertEquals(1, this.out.toasts.size(), "the error answers for the command");
+      assertEquals(1, this.history().size());
+      assertEquals(Level.ERROR, this.history().get(0).level());
    }
 
    @Test
@@ -324,5 +326,18 @@ class RouterTest {
       assertEquals(List.of("WARNING Stuck", "WARNING Stuck x10"), this.out.log);
       assertTrue(Router.shouldLog(1) && Router.shouldLog(10) && Router.shouldLog(1000));
       assertFalse(Router.shouldLog(2) || Router.shouldLog(11) || Router.shouldLog(20) || Router.shouldLog(0));
+   }
+
+   @Test
+   void anErrorAnswersForTheCommandItHappenedIn() {
+      this.router.userCall("@unpause", () -> this.router.error("Stored task is null!", null, "at X"));
+      assertEquals(1, this.out.toasts.size(), "only the error toast, no \"@unpause / Done\" after it");
+      assertEquals(ToastSpec.ERROR, this.out.toasts.get(0).kind());
+      this.router.userCall("@depot status", () -> {
+         this.router.post(Level.INFO, "Depot: 2 chests", true);
+         this.router.error("Could not read a chest", null, "at Y");
+      });
+      assertEquals(3, this.out.toasts.size(), "a command that said something still gets its reply toast");
+      assertEquals("Depot: 2 chests", this.out.toasts.get(2).detail());
    }
 }
