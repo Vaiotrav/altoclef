@@ -100,6 +100,82 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   the bot goes idle). `@stop` stops the bot and clears the queue; `@queue skip` stops only the current entry.
 - `@armor` gets any missing pieces of the set (crafting/smithing as needed) and wears all four.
 
+### Furnace bank (mass furnaces)
+
+```text
+@furnaces build [n]        @furnaces build 16     row of n furnaces + 1 chest
+@furnaces                  status (furnaces, chests, what is cooking, smelt job)
+@furnaces forget           drop the saved bank (blocks stay)
+@smelt <item> <count>      @smelt iron_ingot 192   @smelt iron 192   @smelt glass 104   @smelt charcoal 16
+@smelt resume | status
+```
+
+- `@furnaces build` places the row on flat ground at your feet: it starts 2 blocks in front of you and runs along the
+  direction you face, with the chest at the far end. Gaps under the row get a throwaway block, plants are cleared, and
+  missing furnaces/chest (and so cobblestone/planks) are gathered first. The bank (dimension + positions) is saved per
+  world in `altoclef/furnace_bank.json`; its blocks are protected from Baritone breaking/placing.
+- `@smelt` goes to the bank, splits the input evenly over all furnaces and fuels each one (coal, charcoal or planks;
+  mines coal if there is no fuel). While everything cooks it runs the rest of the queue (it re-queues
+  `@smelt resume` and lets the next entry go), or waits at the bank if nothing is queued; then it comes back, collects
+  the output and refills until the count is reached. The action bar shows e.g. `Smelting iron 96/192 at bank (16 furnaces)`.
+  Without a bank in the current dimension `@smelt` falls back to AltoClef's single-furnace smelting.
+- AltoClef's own smelting (iron for tools, armor, hoppers, ...) uses the bank automatically when one exists in the same
+  dimension within 300 blocks; otherwise it keeps the old single-furnace behaviour.
+- H screen: **Smelt** next to Get uses the same quantity box (enabled for smeltable items).
+
+### Creeper sky farm
+
+```text
+@farm site                 save your current X/Z (stand or boat over deep ocean) as the farm centre
+@farm status               site, build stage, missing materials
+@farm materials            exact bill of materials from the design (have = inventory + bank chests)
+@farm gather               queue everything still missing; it all ends up in the bank chests
+@farm build                build it (resumes at the saved stage after @stop)
+@farm stash                put farm materials from the inventory into the bank chests
+@farm options floors <n>   default 4
+@farm options flight on|off
+```
+
+The farm is code (`farm/CreeperFarmDesign.java`), fed to Baritone's builder as an `ISchematic`, no schematic file.
+Default: bottom floor at Y=200, 4 floors stacked every 3 blocks.
+
+- Each floor: 18x18 inside a 2-high cobblestone wall (20x20 outside). A 2x2 drop hole in the centre goes through every
+  floor. Four 2-wide, 8-long water channels run from the hole to the wall; their floor is 1 block below the pads, and
+  each has 2 water sources at the outer end, so the water reaches the block next to the hole and stops. Four 8x8
+  cobblestone spawning pads fill the corners.
+- Top-half closed trapdoors hang under every floor (and under the roof) above the pads: 1.8125 blocks of space, enough
+  for creepers (1.7) but not zombies/skeletons. Spiders can still spawn. Full cobblestone roof; 4 torches on top keep
+  the roof spawn-proof. Everything inside is dark.
+- The shaft drops 26 blocks below the bottom floor (fall damage kills creepers) into 2x2 hoppers over 2 double chests,
+  inside a lit collection room with a glass ceiling and a 2x2 infinite water basin.
+- A cobblestone pillar with a ladder goes from the collection room (corridor on the east side) up to the AFK platform:
+  5x5 glass with a fence edge, 30 blocks above the roof (Y=242 with 4 floors), straight above the hole. From there
+  every pad is 24-128 blocks away and the ocean floor is more than 128 blocks below.
+- 4 floors need: 3109 cobblestone, 1024 wooden trapdoors, 112 glass, 71 ladders, 15 fences, 10 torches, 4 chests,
+  4 hoppers, 8 buckets, plus 192 dirt for scaffold (removed at the end). `@farm materials` prints it for any floor count.
+
+`@farm gather` needs a furnace bank. It queues (via the command queue) `smelt charcoal`, `smelt glass`, `get hopper`,
+`get bucket` (iron is smelted at the bank automatically), the small parts, and then trapdoors, dirt and cobblestone in
+inventory-sized batches, each followed by `@farm stash`. Full bank chests get another chest added to the end of the
+row. After `@stop`, run `@farm gather` again: it re-queues only what is still missing (inventory + bank chests).
+
+`@farm build` works stage by stage: collection room/shaft/ladder, hoppers (checked to face down), water basin, then per
+floor the blocks and its 8 water sources, then trapdoors/roof/AFK platform, then scaffold removal. Before each stage it
+checks the inventory and fetches materials from the bank chests if needed (it stops and asks for `@farm gather` when
+the bank has none). It gets to the site with Baritone, fills buckets in the ocean, and goes up either with Meteor's
+**flight** module (see below) or by letting Baritone pillar up with dirt. Water comes from buckets: first from the
+ocean, then refilled at the room's basin. Baritone settings it changes while building (`buildInLayers`,
+`buildIgnoreProperties`, `acceptableThrowawayItems` = dirt, `allowPlace`, `breakFromAbove`, `buildIgnoreExisting`) are
+restored when it stops. Progress is in the action bar and saved in `altoclef/creeper_farm.json`.
+
+Flight assist: if Meteor Client is installed and `@farm options flight` is on (default), `@farm build` switches
+Meteor's `flight` module on (by reflection) only to fly straight up beside the access pillar, places the first pillar
+block if there is none, and switches flight off again on landing (also on `@stop`). It is not used for anything else;
+NoFall is never touched. Without Meteor it pillars up instead.
+
+The ladder starts in the collection room, so there is no way up from the sea once the scaffold is removed: fly up,
+pillar, or let `@farm build` take you.
+
 ### Keybinds (Options > Controls > Key Binds > "AltoClef", rebindable)
 
 | Key | Action |
@@ -115,7 +191,7 @@ another key.
 
 **Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
-box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
+box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Smelt, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
 command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the
 radius); with "Any hostile" ticked it hunts hostile mobs and needs no selection. The Stop button turns red and
 shows its key while the bot is busy. "Queue: ON" makes every action add to the queue instead of replacing the

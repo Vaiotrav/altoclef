@@ -62,8 +62,8 @@ public final class FurnaceBank {
       /** Row direction (x/z step), used to append chests at the end of the row. */
       public int stepX;
       public int stepZ;
-      /** Last known chest contents (item id -> count), refreshed whenever a bank chest is opened. */
-      public Map<String, Integer> chestItems = new LinkedHashMap<>();
+      /** Last known contents per chest ("x,y,z" -> item id -> count), refreshed whenever a bank chest is opened. */
+      public Map<String, Map<String, Integer>> chestItems = new LinkedHashMap<>();
    }
 
    private static File file() {
@@ -250,65 +250,64 @@ public final class FurnaceBank {
       }
    }
 
-   /** Refresh the saved chest snapshot from AltoClef's container cache (call after a bank chest was opened). */
+   private static String posKey(BlockPos pos) {
+      return pos.getX() + "," + pos.getY() + "," + pos.getZ();
+   }
+
+   /** Copy AltoClef's live container cache of bank chests into the saved snapshot (survives restarts). */
    public synchronized void refreshChestSnapshot(AltoClef mod) {
       Optional<BankData> d = this.data();
       if (d.isEmpty() || mod == null) {
          return;
       }
 
-      Map<String, Integer> totals = new LinkedHashMap<>();
-      boolean any = false;
+      boolean changed = false;
       for (BlockPos pos : this.chests()) {
          Optional<ContainerCache> cache = mod.getItemStorage().getContainerAtPosition(pos);
          if (cache.isEmpty()) {
-            // Keep the old snapshot when we don't know this chest yet.
-            return;
+            continue;
          }
 
-         any = true;
+         Map<String, Integer> counts = new LinkedHashMap<>();
          for (Item item : BuiltInRegistries.ITEM) {
             int c = cache.get().getItemCount(item);
             if (c > 0) {
-               totals.merge(itemId(item), c, Integer::sum);
+               counts.put(itemId(item), c);
             }
+         }
+
+         if (!counts.equals(d.get().chestItems.get(posKey(pos)))) {
+            d.get().chestItems.put(posKey(pos), counts);
+            changed = true;
          }
       }
 
-      if (any && !totals.equals(d.get().chestItems)) {
-         d.get().chestItems = totals;
+      if (changed) {
          this.save();
       }
    }
 
-   /** Items of these kinds in the bank chests (live cache when known, else the saved snapshot). */
+   /** Items of these kinds in the bank chests (live cache per chest when known, else the saved snapshot). */
    public int chestCount(AltoClef mod, Item... items) {
       Optional<BankData> d = this.data();
       if (d.isEmpty()) {
          return 0;
       }
 
-      boolean allCached = mod != null;
-      int live = 0;
-      if (mod != null) {
-         for (BlockPos pos : this.chests()) {
-            Optional<ContainerCache> cache = mod.getItemStorage().getContainerAtPosition(pos);
-            if (cache.isEmpty()) {
-               allCached = false;
-               break;
-            }
-
-            live += cache.get().getItemCount(items);
-         }
-      }
-
-      if (allCached && !this.chests().isEmpty()) {
-         return live;
-      }
-
       int total = 0;
-      for (Item item : items) {
-         total += d.get().chestItems.getOrDefault(itemId(item), 0);
+      for (BlockPos pos : this.chests()) {
+         Optional<ContainerCache> cache = mod == null ? Optional.empty() : mod.getItemStorage().getContainerAtPosition(pos);
+         if (cache.isPresent()) {
+            total += cache.get().getItemCount(items);
+            continue;
+         }
+
+         Map<String, Integer> snap = d.get().chestItems.get(posKey(pos));
+         if (snap != null) {
+            for (Item item : items) {
+               total += snap.getOrDefault(itemId(item), 0);
+            }
+         }
       }
 
       return total;
