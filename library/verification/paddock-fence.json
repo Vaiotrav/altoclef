@@ -1,0 +1,11 @@
+{
+  "id": "paddock-fence",
+  "hash": "225bb8e4f86ff94d",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "placement",
+  "ticks": 600,
+  "passed": true,
+  "problems": [],
+  "summary": "Placed block by block with normal updates; after 600 ticks every block is still as designed."
+}

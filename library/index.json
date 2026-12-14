@@ -1358,6 +1358,312 @@
       "license": "CC0-1.0",
       "minecraft": "26.4",
       "sourceUrl": null
+    },
+    {
+      "id": "lamp-post-large",
+      "name": "Lamp Post (double)",
+      "category": "decoration",
+      "tags": ["light", "path", "square", "village"],
+      "description": "A tall street lamp on a carved stone foot, with a crossbar and a lantern at each end. Good at crossroads, squares and gateways.",
+      "files": {
+        "litematic": "decorations/lamp-post-large.litematic",
+        "schem": "decorations/lamp-post-large.schem"
+      },
+      "size": [3, 6, 1],
+      "materials": {
+        "minecraft:spruce_fence": 6,
+        "minecraft:lantern": 2,
+        "minecraft:stone_brick_stairs": 2,
+        "minecraft:chiseled_stone_bricks": 1,
+        "minecraft:mossy_stone_brick_wall": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/lamp-post-large-front.png",
+        "top": "previews/lamp-post-large-top.png",
+        "iso": "previews/lamp-post-large-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "bench",
+      "name": "Bench",
+      "category": "decoration",
+      "tags": ["seat", "bench", "path", "garden", "village"],
+      "description": "A wooden bench for two with armrests. Put it along a path, by a well or under a lamp post.",
+      "files": {
+        "litematic": "decorations/bench.litematic",
+        "schem": "decorations/bench.schem"
+      },
+      "size": [4, 1, 1],
+      "materials": {
+        "minecraft:spruce_stairs": 2,
+        "minecraft:spruce_trapdoor": 2
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/bench-front.png",
+        "top": "previews/bench-top.png",
+        "iso": "previews/bench-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "bench-planters",
+      "name": "Bench with Planters",
+      "category": "decoration",
+      "tags": ["seat", "bench", "garden", "square", "village"],
+      "description": "A wooden bench between two stone planters with clipped bushes. Nice in a garden or on a square.",
+      "files": {
+        "litematic": "decorations/bench-planters.litematic",
+        "schem": "decorations/bench-planters.schem"
+      },
+      "size": [4, 2, 1],
+      "materials": {
+        "minecraft:oak_leaves": 2,
+        "minecraft:spruce_stairs": 2,
+        "minecraft:mossy_stone_bricks": 1,
+        "minecraft:stone_bricks": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/bench-planters-front.png",
+        "top": "previews/bench-planters-top.png",
+        "iso": "previews/bench-planters-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "table-benches",
+      "name": "Table and Benches",
+      "category": "decoration",
+      "tags": ["seat", "bench", "table", "market", "village"],
+      "description": "An outdoor table with a bench on each side and a lantern on top: for a tavern yard, a market or a picnic spot.",
+      "files": {
+        "litematic": "decorations/table-benches.litematic",
+        "schem": "decorations/table-benches.schem"
+      },
+      "size": [3, 2, 3],
+      "materials": {
+        "minecraft:spruce_stairs": 6,
+        "minecraft:spruce_slab": 3,
+        "minecraft:lantern": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/table-benches-front.png",
+        "top": "previews/table-benches-top.png",
+        "iso": "previews/table-benches-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "hedge-arch",
+      "name": "Hedge with Arched Gate",
+      "category": "decoration",
+      "tags": ["hedge", "garden", "gate", "boundary", "village"],
+      "description": "A clipped hedge two blocks high with a wooden gate under an arch of leaves. Place several in a row to close in a garden.",
+      "files": {
+        "litematic": "decorations/hedge-arch.litematic",
+        "schem": "decorations/hedge-arch.schem"
+      },
+      "size": [7, 3, 1],
+      "materials": {
+        "minecraft:oak_leaves": 15,
+        "minecraft:spruce_fence_gate": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/hedge-arch-front.png",
+        "top": "previews/hedge-arch-top.png",
+        "iso": "previews/hedge-arch-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "paddock-fence",
+      "name": "Paddock Fence with Gate",
+      "category": "decoration",
+      "tags": ["fence", "farm", "animals", "horses", "gate", "boundary"],
+      "description": "A post-and-rail fence with a double gate, wide enough for horses. Animals cannot get over it on their own.",
+      "files": {
+        "litematic": "decorations/paddock-fence.litematic",
+        "schem": "decorations/paddock-fence.schem"
+      },
+      "size": [7, 2, 1],
+      "materials": {
+        "minecraft:spruce_log": 6,
+        "minecraft:spruce_fence": 2,
+        "minecraft:spruce_fence_gate": 2
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/paddock-fence-front.png",
+        "top": "previews/paddock-fence-top.png",
+        "iso": "previews/paddock-fence-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "garden-wall",
+      "name": "Low Garden Wall",
+      "category": "decoration",
+      "tags": ["wall", "garden", "boundary", "light", "village", "medieval"],
+      "description": "A low wall of rough stone with a coping and two pillars with lanterns, a little overgrown. Good around a garden, a yard or a well.",
+      "files": {
+        "litematic": "decorations/garden-wall.litematic",
+        "schem": "decorations/garden-wall.schem"
+      },
+      "size": [7, 3, 1],
+      "materials": {
+        "minecraft:cobblestone": 3,
+        "minecraft:lantern": 2,
+        "minecraft:mossy_stone_brick_wall": 2,
+        "minecraft:stone_brick_wall": 2,
+        "minecraft:stone_bricks": 2,
+        "minecraft:andesite": 1,
+        "minecraft:cracked_stone_bricks": 1,
+        "minecraft:mossy_stone_bricks": 1,
+        "minecraft:oak_leaves": 1,
+        "minecraft:stone": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/garden-wall-front.png",
+        "top": "previews/garden-wall-top.png",
+        "iso": "previews/garden-wall-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "path-cobbled",
+      "name": "Cobbled Path",
+      "category": "decoration",
+      "tags": ["path", "road", "garden", "village", "medieval"],
+      "description": "A cobbled footpath three blocks wide, with mossy, broken edges where the grass comes through.",
+      "files": {
+        "litematic": "decorations/path-cobbled.litematic",
+        "schem": "decorations/path-cobbled.schem"
+      },
+      "size": [3, 1, 9],
+      "materials": {
+        "minecraft:cobblestone_slab": 16,
+        "minecraft:mossy_cobblestone_slab": 5,
+        "minecraft:andesite_slab": 2,
+        "minecraft:stone_brick_slab": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/path-cobbled-front.png",
+        "top": "previews/path-cobbled-top.png",
+        "iso": "previews/path-cobbled-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "road-stone",
+      "name": "Stone Road",
+      "category": "decoration",
+      "tags": ["road", "path", "street", "village", "medieval"],
+      "description": "A stone road five blocks wide: light kerbs on both sides, a line of stone bricks down the middle and cobbles between. Wide enough for a horse and a walker side by side.",
+      "files": {
+        "litematic": "decorations/road-stone.litematic",
+        "schem": "decorations/road-stone.schem"
+      },
+      "size": [5, 1, 9],
+      "materials": {
+        "minecraft:polished_andesite_slab": 11,
+        "minecraft:stone_brick_slab": 11,
+        "minecraft:andesite_slab": 7,
+        "minecraft:cobblestone_slab": 6,
+        "minecraft:mossy_cobblestone_slab": 5,
+        "minecraft:mossy_stone_brick_slab": 2,
+        "minecraft:smooth_stone_slab": 2,
+        "minecraft:stone_slab": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/road-stone-front.png",
+        "top": "previews/road-stone-top.png",
+        "iso": "previews/road-stone-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "path-stepping",
+      "name": "Stepping Stones",
+      "category": "decoration",
+      "tags": ["path", "garden", "village"],
+      "description": "Flat stones winding across the grass, for a garden or a short way between two houses.",
+      "files": {
+        "litematic": "decorations/path-stepping.litematic",
+        "schem": "decorations/path-stepping.schem"
+      },
+      "size": [3, 1, 9],
+      "materials": {
+        "minecraft:polished_andesite_slab": 3,
+        "minecraft:stone_slab": 2,
+        "minecraft:andesite_slab": 1,
+        "minecraft:mossy_stone_brick_slab": 1,
+        "minecraft:smooth_stone_slab": 1
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/path-stepping-front.png",
+        "top": "previews/path-stepping-top.png",
+        "iso": "previews/path-stepping-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
     }
   ]
 }

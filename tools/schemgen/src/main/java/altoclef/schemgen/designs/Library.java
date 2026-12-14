@@ -13,7 +13,10 @@ import altoclef.schemgen.designs.builds.Stable;
 import altoclef.schemgen.designs.builds.Watchtower;
 import altoclef.schemgen.designs.builds.Well;
 import altoclef.schemgen.designs.builds.Windmill;
+import altoclef.schemgen.designs.deco.Bench;
+import altoclef.schemgen.designs.deco.Boundary;
 import altoclef.schemgen.designs.deco.LampPost;
+import altoclef.schemgen.designs.deco.Path;
 import altoclef.schemgen.designs.farms.IronFarm;
 import altoclef.schemgen.designs.farms.KelpFarm;
 import altoclef.schemgen.designs.farms.StemFarm;
@@ -57,6 +60,16 @@ public final class Library {
         out.add(Stable.small(reg));
         out.add(Stable.large(reg));
         out.add(LampPost.small(reg));
+        out.add(LampPost.large(reg));
+        out.add(Bench.plain(reg));
+        out.add(Bench.planters(reg));
+        out.add(Bench.table(reg));
+        out.add(Boundary.hedgeArch(reg));
+        out.add(Boundary.paddockFence(reg));
+        out.add(Boundary.gardenWall(reg));
+        out.add(Path.cobbled(reg));
+        out.add(Path.road(reg));
+        out.add(Path.stepping(reg));
         for (Design d : out) d.faceFrontNorth();
         return out;
     }

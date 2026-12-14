@@ -218,3 +218,18 @@ a **trading hall** (as a utility). Left out, and why:
   between stalls are a plank with a fence on top, too high for a horse to jump. Hay bales and composters (as feed bins)
   are decoration: horses eat from the player's hand. There are no water troughs: the builder cannot fill a cauldron,
   and loose water would run out into the stalls.
+
+## Decorations
+
+- **Small, straight pieces that repeat.** Hedges, fences and walls are seven blocks long with a way through the middle
+  or a pillar at each end, and paths are nine blocks long, so a longer one is the same piece placed again where the last
+  one ends.
+- **Paths are stone slabs lying on the grass.** AltoClef clears whatever is in the way where a design has air ("terrain
+  clear" is the default), and a path made of whole blocks would either stand a block above the ground or need moving
+  down into it. Slabs on top of the ground need no moving, dig nothing out, and the half-block step onto them is
+  climbed without jumping. The gaps in the ragged edges and between stepping stones are air, which only clears grass
+  and flowers above the ground.
+- **Seats are stairs**, with the tall half as the backrest, facing the player who places them; open trapdoors make the
+  armrests. Bushes on planters and hedges are leaves, which never wither when placed by a player.
+- **Lamp posts in two sizes**: a single lantern on a pole, and a taller post with a crossbar and two lanterns.
+- **The paddock fence's gate is double**, like the stable's stalls, so a horse fits through.

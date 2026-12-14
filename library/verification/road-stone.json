@@ -1,0 +1,11 @@
+{
+  "id": "road-stone",
+  "hash": "7eb3993067b34ccd",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "placement",
+  "ticks": 600,
+  "passed": true,
+  "problems": [],
+  "summary": "Placed block by block with normal updates; after 600 ticks every block is still as designed."
+}

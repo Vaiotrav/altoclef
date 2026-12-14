@@ -46,6 +46,16 @@ The **front** of every design is the side you walk up to: the door, the gate or 
 | [Stable (small)](#stable-small) | building | 11 × 8 × 10 | yes |  |
 | [Stable (large)](#stable-large) | building | 17 × 14 × 15 | yes |  |
 | [Lamp Post (small)](#lamp-post-small) | decoration | 2 × 5 × 1 | yes |  |
+| [Lamp Post (double)](#lamp-post-double) | decoration | 3 × 6 × 1 | yes |  |
+| [Bench](#bench) | decoration | 4 × 1 × 1 | yes |  |
+| [Bench with Planters](#bench-with-planters) | decoration | 4 × 2 × 1 | yes |  |
+| [Table and Benches](#table-and-benches) | decoration | 3 × 2 × 3 | yes |  |
+| [Hedge with Arched Gate](#hedge-with-arched-gate) | decoration | 7 × 3 × 1 | yes |  |
+| [Paddock Fence with Gate](#paddock-fence-with-gate) | decoration | 7 × 2 × 1 | yes |  |
+| [Low Garden Wall](#low-garden-wall) | decoration | 7 × 3 × 1 | yes |  |
+| [Cobbled Path](#cobbled-path) | decoration | 3 × 1 × 9 | yes |  |
+| [Stone Road](#stone-road) | decoration | 5 × 1 × 9 | yes |  |
+| [Stepping Stones](#stepping-stones) | decoration | 3 × 1 × 9 | yes |  |
 
 ## Farms
 
@@ -1388,6 +1398,251 @@ A single street lantern on a spruce pole with a mossy stone foot. Good along pat
 - 5 × spruce fence
 - 1 × lantern
 - 1 × mossy stone brick wall
+
+</details>
+
+### Lamp Post (double)
+
+<img src="previews/lamp-post-large-iso.png" width="340" alt="Lamp Post (double) seen from above its front corner"> <img src="previews/lamp-post-large-front.png" width="220" alt="Lamp Post (double) from the front"> <img src="previews/lamp-post-large-top.png" width="220" alt="Lamp Post (double) from above">
+
+A tall street lamp on a carved stone foot, with a crossbar and a lantern at each end. Good at crossroads, squares and gateways.
+
+| | |
+|---|---|
+| **Size** | 3 × 6 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [lamp-post-large.litematic](decorations/lamp-post-large.litematic) · [lamp-post-large.schem](decorations/lamp-post-large.schem) |
+
+<details><summary>Materials: 12 items of 5 kinds</summary>
+
+- 6 × spruce fence
+- 2 × lantern
+- 2 × stone brick stairs
+- 1 × chiseled stone bricks
+- 1 × mossy stone brick wall
+
+</details>
+
+### Bench
+
+<img src="previews/bench-iso.png" width="340" alt="Bench seen from above its front corner"> <img src="previews/bench-front.png" width="220" alt="Bench from the front"> <img src="previews/bench-top.png" width="220" alt="Bench from above">
+
+A wooden bench for two with armrests. Put it along a path, by a well or under a lamp post.
+
+| | |
+|---|---|
+| **Size** | 4 × 1 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [bench.litematic](decorations/bench.litematic) · [bench.schem](decorations/bench.schem) |
+
+<details><summary>Materials: 4 items of 2 kinds</summary>
+
+- 2 × spruce stairs
+- 2 × spruce trapdoor
+
+</details>
+
+### Bench with Planters
+
+<img src="previews/bench-planters-iso.png" width="340" alt="Bench with Planters seen from above its front corner"> <img src="previews/bench-planters-front.png" width="220" alt="Bench with Planters from the front"> <img src="previews/bench-planters-top.png" width="220" alt="Bench with Planters from above">
+
+A wooden bench between two stone planters with clipped bushes. Nice in a garden or on a square.
+
+| | |
+|---|---|
+| **Size** | 4 × 2 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [bench-planters.litematic](decorations/bench-planters.litematic) · [bench-planters.schem](decorations/bench-planters.schem) |
+
+<details><summary>Materials: 6 items of 4 kinds</summary>
+
+- 2 × oak leaves
+- 2 × spruce stairs
+- 1 × mossy stone bricks
+- 1 × stone bricks
+
+</details>
+
+### Table and Benches
+
+<img src="previews/table-benches-iso.png" width="340" alt="Table and Benches seen from above its front corner"> <img src="previews/table-benches-front.png" width="220" alt="Table and Benches from the front"> <img src="previews/table-benches-top.png" width="220" alt="Table and Benches from above">
+
+An outdoor table with a bench on each side and a lantern on top: for a tavern yard, a market or a picnic spot.
+
+| | |
+|---|---|
+| **Size** | 3 × 2 × 3 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [table-benches.litematic](decorations/table-benches.litematic) · [table-benches.schem](decorations/table-benches.schem) |
+
+<details><summary>Materials: 10 items of 3 kinds</summary>
+
+- 6 × spruce stairs
+- 3 × spruce slab
+- 1 × lantern
+
+</details>
+
+### Hedge with Arched Gate
+
+<img src="previews/hedge-arch-iso.png" width="340" alt="Hedge with Arched Gate seen from above its front corner"> <img src="previews/hedge-arch-front.png" width="220" alt="Hedge with Arched Gate from the front"> <img src="previews/hedge-arch-top.png" width="220" alt="Hedge with Arched Gate from above">
+
+A clipped hedge two blocks high with a wooden gate under an arch of leaves. Place several in a row to close in a garden.
+
+| | |
+|---|---|
+| **Size** | 7 × 3 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [hedge-arch.litematic](decorations/hedge-arch.litematic) · [hedge-arch.schem](decorations/hedge-arch.schem) |
+
+**Good to know**
+
+- The leaves are placed so they never wither, even far from any tree trunk.
+
+<details><summary>Materials: 16 items of 2 kinds</summary>
+
+- 15 × oak leaves
+- 1 × spruce fence gate
+
+</details>
+
+### Paddock Fence with Gate
+
+<img src="previews/paddock-fence-iso.png" width="340" alt="Paddock Fence with Gate seen from above its front corner"> <img src="previews/paddock-fence-front.png" width="220" alt="Paddock Fence with Gate from the front"> <img src="previews/paddock-fence-top.png" width="220" alt="Paddock Fence with Gate from above">
+
+A post-and-rail fence with a double gate, wide enough for horses. Animals cannot get over it on their own.
+
+| | |
+|---|---|
+| **Size** | 7 × 2 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [paddock-fence.litematic](decorations/paddock-fence.litematic) · [paddock-fence.schem](decorations/paddock-fence.schem) |
+
+<details><summary>Materials: 10 items of 3 kinds</summary>
+
+- 6 × spruce log
+- 2 × spruce fence
+- 2 × spruce fence gate
+
+</details>
+
+### Low Garden Wall
+
+<img src="previews/garden-wall-iso.png" width="340" alt="Low Garden Wall seen from above its front corner"> <img src="previews/garden-wall-front.png" width="220" alt="Low Garden Wall from the front"> <img src="previews/garden-wall-top.png" width="220" alt="Low Garden Wall from above">
+
+A low wall of rough stone with a coping and two pillars with lanterns, a little overgrown. Good around a garden, a yard or a well.
+
+| | |
+|---|---|
+| **Size** | 7 × 3 × 1 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [garden-wall.litematic](decorations/garden-wall.litematic) · [garden-wall.schem](decorations/garden-wall.schem) |
+
+<details><summary>Materials: 16 items of 10 kinds</summary>
+
+- 3 × cobblestone
+- 2 × lantern
+- 2 × mossy stone brick wall
+- 2 × stone brick wall
+- 2 × stone bricks
+- 1 × andesite
+- 1 × cracked stone bricks
+- 1 × mossy stone bricks
+- 1 × oak leaves
+- 1 × stone
+
+</details>
+
+### Cobbled Path
+
+<img src="previews/path-cobbled-iso.png" width="340" alt="Cobbled Path seen from above its front corner"> <img src="previews/path-cobbled-front.png" width="220" alt="Cobbled Path from the front"> <img src="previews/path-cobbled-top.png" width="220" alt="Cobbled Path from above">
+
+A cobbled footpath three blocks wide, with mossy, broken edges where the grass comes through.
+
+| | |
+|---|---|
+| **Size** | 3 × 1 × 9 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [path-cobbled.litematic](decorations/path-cobbled.litematic) · [path-cobbled.schem](decorations/path-cobbled.schem) |
+
+**How to start**
+
+1. Aim at the ground where the path should begin: it runs away from you, on top of the grass.
+2. For a longer path, place it again where this piece ends.
+
+<details><summary>Materials: 24 items of 4 kinds</summary>
+
+- 16 × cobblestone slab
+- 5 × mossy cobblestone slab
+- 2 × andesite slab
+- 1 × stone brick slab
+
+</details>
+
+### Stone Road
+
+<img src="previews/road-stone-iso.png" width="340" alt="Stone Road seen from above its front corner"> <img src="previews/road-stone-front.png" width="220" alt="Stone Road from the front"> <img src="previews/road-stone-top.png" width="220" alt="Stone Road from above">
+
+A stone road five blocks wide: light kerbs on both sides, a line of stone bricks down the middle and cobbles between. Wide enough for a horse and a walker side by side.
+
+| | |
+|---|---|
+| **Size** | 5 × 1 × 9 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [road-stone.litematic](decorations/road-stone.litematic) · [road-stone.schem](decorations/road-stone.schem) |
+
+**How to start**
+
+1. Aim at the ground where the path should begin: it runs away from you, on top of the grass.
+2. For a longer path, place it again where this piece ends.
+
+<details><summary>Materials: 45 items of 8 kinds</summary>
+
+- 11 × polished andesite slab
+- 11 × stone brick slab
+- 7 × andesite slab
+- 6 × cobblestone slab
+- 5 × mossy cobblestone slab
+- 2 × mossy stone brick slab
+- 2 × smooth stone slab
+- 1 × stone slab
+
+</details>
+
+### Stepping Stones
+
+<img src="previews/path-stepping-iso.png" width="340" alt="Stepping Stones seen from above its front corner"> <img src="previews/path-stepping-front.png" width="220" alt="Stepping Stones from the front"> <img src="previews/path-stepping-top.png" width="220" alt="Stepping Stones from above">
+
+Flat stones winding across the grass, for a garden or a short way between two houses.
+
+| | |
+|---|---|
+| **Size** | 3 × 1 × 9 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [path-stepping.litematic](decorations/path-stepping.litematic) · [path-stepping.schem](decorations/path-stepping.schem) |
+
+**How to start**
+
+1. Aim at the ground where the path should begin: it runs away from you, on top of the grass.
+2. For a longer path, place it again where this piece ends.
+
+<details><summary>Materials: 8 items of 5 kinds</summary>
+
+- 3 × polished andesite slab
+- 2 × stone slab
+- 1 × andesite slab
+- 1 × mossy stone brick slab
+- 1 × smooth stone slab
 
 </details>
 

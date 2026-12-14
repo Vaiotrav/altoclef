@@ -29,4 +29,27 @@ public final class LampPost {
         d.tags("light", "path", "village");
         return d;
     }
+
+    /** A taller post on a carved stone foot with a crossbar and a lantern hanging from each end. */
+    public static Design large(BlockRegistry reg) {
+        Design d = new Design("lamp-post-large", "Lamp Post (double)", "decoration");
+        d.family = "lamp-post";
+        d.sizeLabel = "double";
+        Grid g = new Grid(reg, 3, 6, 1);
+        Kit k = new Kit(g, d.id);
+        k.set(0, 0, 0, stairs("stone_brick_stairs", "east"));
+        k.set(1, 0, 0, "chiseled_stone_bricks");
+        k.set(2, 0, 0, stairs("stone_brick_stairs", "west"));
+        k.set(1, 1, 0, "mossy_stone_brick_wall");
+        k.fill(1, 2, 0, 1, 4, 0, "spruce_fence");
+        k.fill(0, 5, 0, 2, 5, 0, "spruce_fence");
+        k.set(0, 4, 0, lantern(true));
+        k.set(2, 4, 0, lantern(true));
+        k.finish();
+        d.grid = g;
+        d.description = "A tall street lamp on a carved stone foot, with a crossbar and a lantern at each end. Good at "
+                + "crossroads, squares and gateways.";
+        d.tags("light", "path", "square", "village");
+        return d;
+    }
 }
