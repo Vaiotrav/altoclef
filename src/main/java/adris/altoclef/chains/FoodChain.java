@@ -6,6 +6,8 @@ import adris.altoclef.multiversion.FoodComponentWrapper;
 import adris.altoclef.multiversion.item.ItemVer;
 import adris.altoclef.tasks.resources.CollectFoodTask;
 import adris.altoclef.tasks.speedrun.DragonBreathTracker;
+import adris.altoclef.tasksystem.ITaskEatsOnlyWhenHungry;
+import adris.altoclef.tasksystem.Task;
 import adris.altoclef.tasksystem.TaskRunner;
 import adris.altoclef.util.helpers.ConfigHelper;
 import adris.altoclef.util.helpers.ItemHelper;
@@ -36,6 +38,8 @@ public class FoodChain extends SingleTaskChain {
    private boolean needsFood = false;
    private Optional<Item> cachedPerfectFood = Optional.empty();
    private boolean shouldStop = false;
+   /** Hunger level at or below which the bot eats while an {@link ITaskEatsOnlyWhenHungry} task (e.g. a hunt) runs. */
+   public static final int LOW_HUNGER_ONLY_EAT_AT = 12;
 
    public FoodChain(TaskRunner runner) {
       super(runner);
@@ -45,13 +49,28 @@ public class FoodChain extends SingleTaskChain {
    protected void onTaskFinish(AltoClef mod) {
    }
 
+   /**
+    * True while the user task (or one of its subtasks) is an {@link ITaskEatsOnlyWhenHungry}, even while another chain
+    * has briefly taken over: then eat only when hunger is low, eat just enough (no fill-up to 20) and never leave the
+    * task to go collect food.
+    */
+   public static boolean isLowHungerOnly() {
+      AltoClef mod = AltoClef.getInstance();
+      if (mod == null || mod.getUserTaskChain() == null) {
+         return false;
+      }
+
+      Task task = mod.getUserTaskChain().getCurrentTask();
+      return task != null && !task.isFinished() && !task.stopped() && task.thisOrChildSatisfies(t -> t instanceof ITaskEatsOnlyWhenHungry);
+   }
+
    private void startEat(AltoClef mod, Item food) {
       if (mod.getPlayer().isBlocking()) {
          mod.log("want to eat, trying to stop shielding...");
          mod.getInputControls().release(Input.CLICK_RIGHT);
       } else {
          this.isTryingToEat = true;
-         this.requestFillup = true;
+         this.requestFillup = !isLowHungerOnly();
          mod.getSlotHandler().forceEquipItem(new Item[]{food}, true);
          mod.getInputControls().hold(Input.CLICK_RIGHT);
          mod.getExtraBaritoneSettings().setInteractionPaused(true);
@@ -116,7 +135,7 @@ public class FoodChain extends SingleTaskChain {
             int cachedFoodScore = (Integer)calculation.getA();
             this.cachedPerfectFood = (Optional<Item>)calculation.getB();
             hasFood = cachedFoodScore > 0;
-            if (this.requestFillup && mod.getPlayer().getFoodData().getFoodLevel() >= 20) {
+            if (this.requestFillup && (isLowHungerOnly() || mod.getPlayer().getFoodData().getFoodLevel() >= 20)) {
                this.requestFillup = false;
             }
 
@@ -140,7 +159,7 @@ public class FoodChain extends SingleTaskChain {
             }
 
             Settings settings = mod.getModSettings();
-            if (this.needsFood || cachedFoodScore < settings.getMinimumFoodAllowed()) {
+            if (!isLowHungerOnly() && (this.needsFood || cachedFoodScore < settings.getMinimumFoodAllowed())) {
                this.needsFood = cachedFoodScore < settings.getFoodUnitsToCollect();
                if (cachedFoodScore < settings.getFoodUnitsToCollect()) {
                   this.setTask(new CollectFoodTask(settings.getFoodUnitsToCollect()));
@@ -193,6 +212,9 @@ public class FoodChain extends SingleTaskChain {
          float health = player.getHealth();
          if (foodLevel >= 20) {
             return false;
+         } else if (isLowHungerOnly()) {
+            // Hunting: a bite when hunger is low, or when nearly dead and hungry enough that health won't regenerate.
+            return foodLevel <= LOW_HUNGER_ONLY_EAT_AT || health <= 6.0F && foodLevel < 18;
          } else if (health <= 10.0F) {
             return true;
          } else if (player.isOnFire() || player.hasEffect(MobEffects.WITHER) || health < config.alwaysEatWhenWitherOrFireAndHealthBelow) {

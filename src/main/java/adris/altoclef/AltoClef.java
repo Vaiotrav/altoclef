@@ -37,7 +37,6 @@ import adris.altoclef.ui.AltoClefTickChart;
 import adris.altoclef.ui.CommandStatusOverlay;
 import adris.altoclef.ui.MessagePriority;
 import adris.altoclef.ui.MessageSender;
-import adris.altoclef.util.helpers.InputHelper;
 import adris.altoclef.util.helpers.StorageHelper;
 import baritone.Baritone;
 import baritone.altoclef.AltoClefSettings;
@@ -171,9 +170,6 @@ public class AltoClef implements ModInitializer {
    private void onClientTick() {
       this.runEnqueuedPostInits();
       this.inputControls.onTickPre();
-      if (InputHelper.isKeyPressed(341) && InputHelper.isKeyPressed(75)) {
-         this.stopTasks();
-      }
 
       this.storageTracker.setDirty();
       this.containerSubTracker.onServerTick();

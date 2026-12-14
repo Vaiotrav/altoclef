@@ -32,6 +32,8 @@ public class ArgParser {
          Arg<T> arg = (Arg<T>)this.args[this.argCounter];
          if (!this.reader.hasNext()) {
             if (this.args[this.argCounter].hasDefault) {
+               // Move on, so the next get() reads the next argument's default instead of this one's again.
+               this.argCounter++;
                return arg.defaultValue;
             } else {
                throw new RuntimeCommandException("Command not finished, expected " + arg.getTypeName());

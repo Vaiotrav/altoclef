@@ -50,6 +50,28 @@ public final class CommandDispatch {
       return true;
    }
 
+   /** Exactly what {@code @stop} does (stop every task, clear the queue), plus a "Bot stopped" toast. */
+   public static void stopBot() {
+      AltoClef mod = AltoClef.getInstance();
+      if (mod == null || !AltoClef.inGame()) {
+         return;
+      }
+
+      mod.stopTasks();
+      confirm("Bot stopped");
+   }
+
+   /** True while a user task (not the idle command) runs, or the queue has work: when a Stop button makes sense. */
+   public static boolean isBotBusy() {
+      AltoClef mod = AltoClef.getInstance();
+      if (mod == null || mod.getUserTaskChain() == null) {
+         return false;
+      }
+
+      boolean task = mod.getUserTaskChain().isActive() && !mod.getUserTaskChain().isRunningIdleTask();
+      return task || mod.isPaused() || CommandQueue.getInstance().isActive();
+   }
+
    public static boolean runOrQueue(String line, boolean queue) {
       return queue ? enqueue(line) : run(line);
    }

@@ -4,14 +4,20 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.commandsystem.CommandHistory;
 import adris.altoclef.commandsystem.CommandQueue;
+import adris.altoclef.tasks.entity.HuntEntitiesTask;
 import adris.altoclef.tasksystem.Task;
+import adris.altoclef.ui.AltoClefClientInit;
 import adris.altoclef.ui.CommandDispatch;
+import adris.altoclef.ui.PointCommand;
 import adris.altoclef.util.helpers.HuntTargets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,6 +38,9 @@ import com.mojang.blaze3d.platform.InputConstants;
  * free-form command line. Right: recent commands (click to re-run) and the command queue (x removes an entry).</p>
  *
  * <p>With "Queue: ON", Get/Equip/Hunt/Goto and the command line add to the queue instead of replacing the current task.</p>
+ *
+ * <p>Hunt uses the quantity box as the count ("all" or empty = every one in the radius) and the hunt row below it:
+ * radius, "Any hostile" and "Collect drops", shared with the point-to-command popup.</p>
  */
 public class CommandScreen extends Screen {
    private static final int CELL = 18;
@@ -62,6 +71,7 @@ public class CommandScreen extends Screen {
    private Button equipButton;
    private Button huntButton;
    private Button pauseButton;
+   private Button stopButton;
    private int seenQueueVersion = -1;
    private int seenHistoryVersion = -1;
    private int queueListY;
@@ -122,7 +132,7 @@ public class CommandScreen extends Screen {
       this.gridX = MARGIN;
       this.gridY = y + 24;
       this.gridCols = Math.max(1, leftW / CELL);
-      int bottomControls = 98;
+      int bottomControls = 120;
       this.gridRows = Math.max(1, (this.height - this.gridY - bottomControls) / CELL);
       int below = this.gridY + this.gridRows * CELL + 14;
       // Quantity + goto row.
@@ -136,8 +146,37 @@ public class CommandScreen extends Screen {
       this.gotoBox.setValue(gotoText);
       this.gotoBox.setResponder(s -> gotoText = s);
       this.addRenderableWidget(this.gotoBox);
+      // Hunt options row: radius (click to cycle), any hostile, collect drops.
+      int hy = below + 22;
+      int hx = MARGIN + 30;
+      this.addRenderableWidget(Button.builder(radiusLabel(), b -> {
+         PointCommand.lastHuntRadius = nextRadius(PointCommand.lastHuntRadius);
+         b.setMessage(radiusLabel());
+      }).bounds(hx, hy, 70, 20).tooltip(Component.literal("Hunt radius in blocks (click to change: 16 / 32 / 48 / 64)")).build());
+      hx += 74;
+      int boxY = hy + (20 - Checkbox.getBoxSize(this.font)) / 2;
+      int cbW = Math.max(40, (MARGIN + leftW - hx - 4) / 2);
+      this.addRenderableWidget(Checkbox.builder(Component.literal("Any hostile"), this.font)
+         .pos(hx, boxY)
+         .maxWidth(cbW)
+         .selected(PointCommand.lastAnyHostile)
+         .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            "Hunt any hostile mob instead of the selected one. Skips endermen, zombified piglins, piglins, the warden and bosses.")))
+         .onValueChange((box, v) -> {
+            PointCommand.lastAnyHostile = v;
+            this.updateButtons();
+         })
+         .build());
+      hx += cbW + 4;
+      this.addRenderableWidget(Checkbox.builder(Component.literal("Collect drops"), this.font)
+         .pos(hx, boxY)
+         .maxWidth(Math.max(40, MARGIN + leftW - hx))
+         .selected(PointCommand.lastCollectDrops)
+         .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Pick up what each kill drops (within 8 blocks)")))
+         .onValueChange((box, v) -> PointCommand.lastCollectDrops = v)
+         .build());
       // Action buttons.
-      int by = below + 22;
+      int by = below + 44;
       int bw = (leftW - 5 * 2) / 6;
       int bx = MARGIN;
       this.getButton = this.addRenderableWidget(Button.builder(Component.literal("Get"), b -> this.doGet()).bounds(bx, by, bw, 20).build());
@@ -148,8 +187,8 @@ public class CommandScreen extends Screen {
       bx += bw + 2;
       this.addRenderableWidget(Button.builder(Component.literal("Goto"), b -> this.doGoto()).bounds(bx, by, bw, 20).build());
       bx += bw + 2;
-      this.addRenderableWidget(Button.builder(Component.literal("Stop"), b -> CommandDispatch.run("stop")).bounds(bx, by, bw, 20)
-         .tooltip(Component.literal("Stop everything and clear the queue")).build());
+      this.stopButton = this.addRenderableWidget(Button.builder(stopLabel(), b -> CommandDispatch.stopBot()).bounds(bx, by, bw, 20)
+         .tooltip(Component.literal("Stop everything and clear the queue (like @stop)")).build());
       bx += bw + 2;
       this.pauseButton = this.addRenderableWidget(Button.builder(pauseLabel(), b -> {
          CommandDispatch.run(isPaused() ? "resume" : "pause");
@@ -208,6 +247,32 @@ public class CommandScreen extends Screen {
       }
    }
 
+   private static Component radiusLabel() {
+      return Component.literal("Radius " + PointCommand.lastHuntRadius);
+   }
+
+   private static int nextRadius(int current) {
+      int[] radii = PointCommand.HUNT_RADII;
+
+      for (int i = 0; i < radii.length; i++) {
+         if (radii[i] > current) {
+            return radii[i];
+         }
+      }
+
+      return radii[0];
+   }
+
+   private static Component stopLabel() {
+      if (!CommandDispatch.isBotBusy()) {
+         return Component.literal("Stop");
+      }
+
+      KeyMapping key = AltoClefClientInit.stopKey();
+      String suffix = key != null && !key.isUnbound() ? " (" + key.getTranslatedKeyMessage().getString() + ")" : "";
+      return Component.literal("Stop" + suffix).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+   }
+
    private static Component queueLabel() {
       return Component.literal(queueMode ? "Queue: ON" : "Queue: OFF");
    }
@@ -238,7 +303,9 @@ public class CommandScreen extends Screen {
 
       boolean item = selected != null && !selected.isMob();
       this.getButton.active = item;
-      this.huntButton.active = selected != null && selected.isMob();
+      this.huntButton.active = selected != null && selected.isMob() || PointCommand.lastAnyHostile;
+      this.huntButton.setMessage(Component.literal(PointCommand.lastAnyHostile ? "Hunt hostile" : "Hunt"));
+      this.stopButton.setMessage(stopLabel());
       this.equipButton.active = item && isEquippable(selected);
       this.pauseButton.setMessage(pauseLabel());
    }
@@ -273,9 +340,26 @@ public class CommandScreen extends Screen {
       }
    }
 
+   /** Hunt count from the quantity box: a number, or "all" / empty for every one in the radius. */
+   private int huntCount() {
+      String s = qtyText.strip().toLowerCase(Locale.ROOT);
+      if (s.isEmpty() || s.equals("all") || s.equals("*")) {
+         return QuantityPromptScreen.ALL;
+      }
+
+      try {
+         return Math.max(1, Integer.parseInt(s));
+      } catch (NumberFormatException e) {
+         return 1;
+      }
+   }
+
    private void doHunt() {
-      if (selected != null && selected.isMob()) {
-         CommandDispatch.runOrQueue("hunt " + selected.name + " " + this.qty(), queueMode);
+      String mob = PointCommand.lastAnyHostile ? HuntTargets.HOSTILE : selected != null && selected.isMob() ? selected.name : null;
+      if (mob != null) {
+         int count = this.huntCount();
+         PointCommand.lastHuntCount = count;
+         CommandDispatch.runOrQueue(PointCommand.huntLine(mob, count, PointCommand.lastHuntRadius, PointCommand.lastCollectDrops), queueMode);
       }
    }
 
@@ -444,6 +528,7 @@ public class CommandScreen extends Screen {
          : "Selected: " + selected.name + (selected.isMob() ? " (mob)" : "");
       g.text(this.font, this.font.plainSubstrByWidth(sel, this.gridCols * CELL), this.gridX, below, 0xFFE0E0E0);
       g.text(this.font, "Qty", MARGIN, below + 16, 0xFFA0A0A0);
+      g.text(this.font, "Hunt", MARGIN, below + 17 + 22, 0xFFA0A0A0);
       g.text(this.font, "Goto", MARGIN + 82, below + 16, 0xFFA0A0A0);
       if (this.rightW >= 60) {
          this.extractRightPanel(g);
@@ -464,6 +549,8 @@ public class CommandScreen extends Screen {
          Task task = mod.getUserTaskChain().getCurrentTask();
          if (mod.isPaused()) {
             status = "Paused";
+         } else if (task instanceof HuntEntitiesTask hunt) {
+            status = hunt.statusLine();
          } else if (task != null) {
             status = task.toString();
          }

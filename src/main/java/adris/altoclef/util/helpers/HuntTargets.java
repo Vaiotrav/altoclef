@@ -14,6 +14,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 
@@ -23,7 +24,37 @@ import net.minecraft.world.entity.player.Player;
  * features (e.g. a future farm builder) can reuse it.
  */
 public final class HuntTargets {
+   /** Pseudo mob type for "any hostile mob": {@code @hunt hostile}. */
+   public static final String HOSTILE = "hostile";
+
    private HuntTargets() {
+   }
+
+   /**
+    * Hostile types that "hostile" mode leaves alone unless asked for by name: neutral mobs that turn a whole group
+    * against the player (endermen, zombified piglins, piglins) and bosses / the warden.
+    */
+   public static boolean isSkippedInHostileMode(EntityType<?> type) {
+      return type == EntityTypes.ENDERMAN
+         || type == EntityTypes.ZOMBIFIED_PIGLIN
+         || type == EntityTypes.PIGLIN
+         || type == EntityTypes.WARDEN
+         || type == EntityTypes.WITHER
+         || type == EntityTypes.ENDER_DRAGON;
+   }
+
+   /** Matcher for "hostile" mode: any {@link Enemy} that is not protected and not {@link #isSkippedInHostileMode skipped}. */
+   public static boolean isHuntableHostile(Entity entity) {
+      return entity instanceof Enemy && !isSkippedInHostileMode(entity.getType()) && !isProtected(entity);
+   }
+
+   public static boolean isHostileKeyword(String raw) {
+      if (raw == null) {
+         return false;
+      }
+
+      String s = raw.strip().toLowerCase(Locale.ROOT);
+      return s.equals(HOSTILE) || s.equals("hostiles") || s.equals("monster") || s.equals("monsters");
    }
 
    /** Entity types that can never be hunted, whatever the instance. */

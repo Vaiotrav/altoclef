@@ -7,7 +7,7 @@ import adris.altoclef.commandsystem.exception.CommandNotFinishedException;
 import adris.altoclef.util.helpers.HuntTargets;
 import java.util.stream.Stream;
 
-/** A huntable mob type name such as "zombie" or "minecraft:creeper". Protected mobs are rejected. */
+/** A huntable mob type name such as "zombie" or "minecraft:creeper", or "hostile" for any hostile mob. Protected mobs are rejected. */
 public class EntityTypeArg extends Arg<String> {
    public EntityTypeArg(String name) {
       super(name);
@@ -15,7 +15,7 @@ public class EntityTypeArg extends Arg<String> {
 
    public static String parse(StringReader reader) throws CommandException {
       String value = reader.next();
-      if (HuntTargets.parseHuntableType(value).isPresent()) {
+      if (HuntTargets.isHostileKeyword(value) || HuntTargets.parseHuntableType(value).isPresent()) {
          return value;
       }
 
@@ -31,7 +31,7 @@ public class EntityTypeArg extends Arg<String> {
    }
 
    public static Stream<String> listSuggestions() {
-      return HuntTargets.huntableTypes().stream().map(HuntTargets::typeName);
+      return Stream.concat(Stream.of(HuntTargets.HOSTILE), HuntTargets.huntableTypes().stream().map(HuntTargets::typeName));
    }
 
    @Override
@@ -51,6 +51,6 @@ public class EntityTypeArg extends Arg<String> {
 
    @Override
    public String getTypeName() {
-      return "Mob type";
+      return "Mob type or 'hostile'";
    }
 }

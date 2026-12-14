@@ -34,7 +34,8 @@ import org.joml.Vector3fc;
  * Point-to-command (default key J). Casts a ray from the <b>camera</b> (not the player's eyes), so it follows the
  * crosshair in third person and with Shoulder Surfing.
  * <ul>
- *   <li>Mob: count popup, then {@code @hunt <type> N}. Protected mobs (players, villagers, golems, pets) are refused.</li>
+ *   <li>Mob: hunt popup (count 1/3/5/10/All, radius 16-64, "Collect drops", "Any hostile"), then
+ *       {@code @hunt <type|hostile> <count|all> <radius>}. Protected mobs (players, villagers, golems, pets) are refused.</li>
  *   <li>Block the bot can get: quantity popup, then {@code @get <item> N} (or queue it, or "Go here").</li>
  *   <li>Anything else (or Shift held): {@code @goto} that spot.</li>
  * </ul>
@@ -42,6 +43,14 @@ import org.joml.Vector3fc;
 public final class PointCommand {
    public static final double BLOCK_RANGE = 256.0;
    public static final double ENTITY_RANGE = 96.0;
+   public static final int[] HUNT_RADII = new int[]{16, 32, 48, 64};
+   public static final String TOGGLE_DROPS = "drops";
+   public static final String TOGGLE_HOSTILE = "hostile";
+   // Hunt popup choices, remembered between openings (also used by the command screen).
+   public static int lastHuntCount = 1;
+   public static int lastHuntRadius = 48;
+   public static boolean lastCollectDrops = true;
+   public static boolean lastAnyHostile = false;
    private static final Map<Block, String> ORE_DROPS = new LinkedHashMap<>();
 
    static {
@@ -120,15 +129,35 @@ public final class PointCommand {
       open(
          new QuantityPromptScreen(
             Component.literal("Hunt " + name),
-            "How many to kill? Mob defense stays on.",
+            "Count \"all\" kills every one in the radius, then stops. Mob defense stays on.",
             icon,
-            1,
+            lastHuntCount,
             List.of(
-               new QuantityPromptScreen.Action("Hunt", n -> CommandDispatch.run("hunt " + name + " " + n)),
-               new QuantityPromptScreen.Action("Queue hunt", n -> CommandDispatch.enqueue("hunt " + name + " " + n))
+               new QuantityPromptScreen.Action("Hunt", r -> CommandDispatch.run(huntLine(name, r))),
+               new QuantityPromptScreen.Action("Queue hunt", r -> CommandDispatch.enqueue(huntLine(name, r)))
             )
          )
+            .amountLabel("Count")
+            .presets(1, 3, 5, 10, QuantityPromptScreen.ALL)
+            .radiusPresets(lastHuntRadius, HUNT_RADII)
+            .toggle(TOGGLE_DROPS, "Collect drops", lastCollectDrops, "Pick up what each kill drops (within 8 blocks)")
+            .toggle(TOGGLE_HOSTILE, "Any hostile", lastAnyHostile, "Hunt any hostile mob, not just " + name
+               + ". Skips endermen, zombified piglins, piglins, the warden and bosses.")
       );
+   }
+
+   /** The @hunt line for a popup result; also remembers the choices for next time. */
+   public static String huntLine(String mobName, QuantityPromptScreen.Result r) {
+      lastHuntCount = r.amount();
+      lastHuntRadius = r.radius();
+      lastCollectDrops = r.toggle(TOGGLE_DROPS);
+      lastAnyHostile = r.toggle(TOGGLE_HOSTILE);
+      return huntLine(lastAnyHostile ? HuntTargets.HOSTILE : mobName, r.amount(), r.radius(), lastCollectDrops);
+   }
+
+   /** {@code hunt <mob|hostile> <count|all> <radius> [nodrops]}, shared with the command screen. */
+   public static String huntLine(String mob, int count, int radius, boolean collectDrops) {
+      return "hunt " + mob + " " + (count == QuantityPromptScreen.ALL ? "all" : Integer.toString(count)) + " " + radius + (collectDrops ? "" : " nodrops");
    }
 
    private static void onBlock(BlockHitResult hit, boolean shift) {
@@ -152,9 +181,9 @@ public final class PointCommand {
             icon,
             16,
             List.of(
-               new QuantityPromptScreen.Action("Get", n -> CommandDispatch.run("get " + item + " " + n)),
-               new QuantityPromptScreen.Action("Queue get", n -> CommandDispatch.enqueue("get " + item + " " + n)),
-               new QuantityPromptScreen.Action("Go here", n -> CommandDispatch.run(gotoLine))
+               QuantityPromptScreen.Action.ofAmount("Get", n -> CommandDispatch.run("get " + item + " " + n)),
+               QuantityPromptScreen.Action.ofAmount("Queue get", n -> CommandDispatch.enqueue("get " + item + " " + n)),
+               QuantityPromptScreen.Action.ofAmount("Go here", n -> CommandDispatch.run(gotoLine))
             )
          )
       );

@@ -67,16 +67,35 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 ### Quick-command additions
 
 ```text
-@hunt <mob_type> [count]          @hunt zombie 5   @hunt creeper 3   @hunt cow
+@hunt <mob|hostile> [count|all] [radius] [drops|nodrops]
+                                  @hunt zombie 5   @hunt creeper 3 32   @hunt cow all
+                                  @hunt hostile all 48   @hunt skeleton 10 64 nodrops
 @queue <cmd> ; <cmd> ...          @queue get oak_log 16 ; get crafting_table ; hunt cow 3
 @queue list | clear | skip
 @armor <leather|iron|gold|diamond|netherite>     @armor diamond
 ```
 
-- `@hunt` kills N mobs of one type near the bot, closest first. Mob defense stays on. It never targets
-  players, villagers, wandering traders, iron/snow/copper golems, tamed or owned pets, or name-tagged mobs.
-  When any creeper within 7 blocks starts to fuse, the bot backs off to 8 blocks before re-engaging. Only
-  kills seen within 12 blocks count; despawns and creeper explosions do not.
+- `@hunt` kills mobs around the spot where the hunt starts, closest reachable first.
+  - **count** is exact: it stops at N kills. A kill counts when a mob of that type dies after the player
+    damaged it (the bot's swings, your own hits and Meteor KillAura all count), so it cannot stall or skip.
+  - **all** (or no count) kills every matching mob inside the radius when the hunt starts, then stops. Mobs
+    that spawn later are not added, so it always ends.
+  - **radius** defaults to 48 blocks (4-256).
+  - **hostile** hunts any hostile mob instead of one type. It skips endermen, zombified piglins, piglins, the
+    warden and bosses; name them explicitly to hunt them.
+  - **nodrops** turns off picking up the drops (within 8 blocks of each kill), which is on by default.
+  - It gives up when no target is visible for 20 s ("No more creeper nearby (killed 2/5)"), skips a target it
+    can't get closer to or hurt within 5 s (in water, up a cliff, behind walls) for the rest of the hunt, and
+    gives up after 2 minutes without a kill.
+  - It re-picks the closest target every half second, attacks anything valid in reach at once, sprints while
+    chasing and does not wander while it has a target.
+  - Progress shows on the action bar ("Hunting creeper 2/5 · radius 48") and in the command screen. A toast
+    and a chat line say when it is done or gave up.
+  - Mob defense stays on. When any creeper within 7 blocks starts to fuse, the bot backs off to 8 blocks
+    before re-engaging. While hunting the bot eats only when hunger is 12 or lower (or health is very low),
+    eats just enough, and does not leave to collect food.
+  - It never targets players, villagers, wandering traders, iron/snow/copper golems, tamed or owned pets, or
+    name-tagged mobs.
 - `@queue` runs commands one after another. An entry is done when its task finishes (or fails to parse, or
   the bot goes idle). `@stop` stops the bot and clears the queue; `@queue skip` stops only the current entry.
 - `@armor` gets any missing pieces of the set (crafting/smithing as needed) and wears all four.
@@ -88,19 +107,28 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 | `H` | Open the command screen |
 | `J` | Point-to-command (camera ray, works in third person / Shoulder Surfing) |
 | `Shift` + `J` | Go to the block you point at instead of getting/hunting it |
-| `Ctrl` + `K` | Stop all tasks (unchanged) |
+| `` ` `` (backtick) | Stop bot: same as `@stop` (stops every task and clears the queue), shows "Bot stopped" |
 | unbound | Show key hints (Shoulder Surfing) again for 6 s |
 
-**Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
-scroll wheel scrolls), quantity box, goto box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Equip, Hunt,
-Goto, Stop, Pause/Resume, and a free-form command line (Enter runs it). "Queue: ON" makes every action add to
-the queue instead of replacing the current task. The right side shows what the bot is doing, the last 10
-commands (click to re-run) and the queue (`x` removes an entry, Skip, Clear).
+The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
+another key.
 
-**Point-to-command (J):** looking at a mob opens a count popup and hunts that mob type; looking at a block
-AltoClef can get opens a quantity popup for `@get` (ores map to their drops, e.g. diamond ore -> `diamond`,
-stone -> `cobblestone`), with "Queue get" and "Go here" buttons; anything else runs `@goto` to that spot.
-Each action is confirmed in chat and with a toast.
+**Command screen (H):** search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
+box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
+command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the
+radius); with "Any hostile" ticked it hunts hostile mobs and needs no selection. The Stop button turns red and
+shows its key while the bot is busy. "Queue: ON" makes every action add to the queue instead of replacing the
+current task. The right side shows what the bot is doing (for a hunt: "Hunting creeper 2/5 · radius 48"), the
+last 10 commands (click to re-run) and the queue (`x` removes an entry, Skip, Clear).
+
+**Point-to-command (J):** looking at a mob opens the hunt popup: count (type it, or 1 / 3 / 5 / 10 / All),
+radius 16 / 32 / 48 / 64, "Collect drops" and "Any hostile" checkboxes, and Hunt / Queue hunt / Cancel. The
+choices are remembered and shared with the command screen. Looking at a block AltoClef can get opens a
+quantity popup for `@get` (ores map to their drops, e.g. diamond ore -> `diamond`, stone -> `cobblestone`),
+with "Queue get" and "Go here" buttons; anything else runs `@goto` to that spot. Enter runs the first button,
+Esc cancels, and while the bot is busy the popup also shows a red "Stop bot" button. Each action is confirmed
+in chat and with a toast.
 
 ### Shoulder Surfing key hints
 

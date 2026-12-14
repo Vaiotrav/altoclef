@@ -6,6 +6,7 @@ import adris.altoclef.commandsystem.CommandQueue;
 import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.ClientTickEvent;
 import adris.altoclef.eventbus.events.SendChatEvent;
+import adris.altoclef.trackers.PlayerHitTracker;
 import adris.altoclef.ui.screen.CommandScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -19,18 +20,27 @@ import com.mojang.blaze3d.platform.InputConstants;
  * <ul>
  *   <li>Open command screen: H</li>
  *   <li>Point-to-command: J (Shift+J = go to the spot instead of get/hunt)</li>
+ *   <li>Stop bot: ` (backtick / grave accent); same as {@code @stop}, also clears the queue</li>
  *   <li>Show key hints (Shoulder Surfing): unbound; see {@link KeyHintsHud}</li>
  * </ul>
  */
 public class AltoClefClientInit implements ClientModInitializer {
+   /** The Stop keybind, so screens can show its current key. */
+   public static KeyMapping stopKey() {
+      return stopKey;
+   }
+
    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("altoclef", "main"));
    private static KeyMapping openScreenKey;
    private static KeyMapping pointKey;
+   private static KeyMapping stopKey;
 
    @Override
    public void onInitializeClient() {
       openScreenKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.command_screen", InputConstants.KEY_H, CATEGORY));
       pointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.point_command", InputConstants.KEY_J, CATEGORY));
+      stopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.stop", InputConstants.KEY_GRAVE, CATEGORY));
+      PlayerHitTracker.init();
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
       EventBus.subscribe(ClientTickEvent.class, evt -> onTick());
@@ -45,6 +55,10 @@ public class AltoClefClientInit implements ClientModInitializer {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player == null || AltoClef.getInstance() == null || AltoClef.getCommandExecutor() == null) {
          return;
+      }
+
+      while (stopKey.consumeClick()) {
+         CommandDispatch.stopBot();
       }
 
       while (openScreenKey.consumeClick()) {
