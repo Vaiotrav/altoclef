@@ -2,6 +2,7 @@ package adris.altoclef;
 
 import adris.altoclef.commands.CoordsCommand;
 import adris.altoclef.commands.DepositCommand;
+import adris.altoclef.commands.DepotCommand;
 import adris.altoclef.commands.EquipCommand;
 import adris.altoclef.commands.FollowCommand;
 import adris.altoclef.commands.FoodCommand;
@@ -74,6 +75,7 @@ public class AltoClefCommands {
             new FurnacesCommand(),
             new SmeltCommand(),
             new FarmCommand(),
+            new DepotCommand(),
             new adris.altoclef.autopilot.AutopilotCommand() // autopilot
          );
    }

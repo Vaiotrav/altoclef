@@ -2,15 +2,17 @@ package adris.altoclef.commands;
 
 import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
-import adris.altoclef.bank.BankStorageTask;
 import adris.altoclef.bank.FurnaceBank;
 import adris.altoclef.commandsystem.CommandQueue;
 import adris.altoclef.commandsystem.RawLineCommand;
+import adris.altoclef.depot.StorageSources;
 import adris.altoclef.farm.CreeperFarmDesign;
 import adris.altoclef.farm.FarmBuildTask;
 import adris.altoclef.farm.FarmSite;
 import adris.altoclef.farm.MeteorFlight;
+import adris.altoclef.tasksystem.Task;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,21 +64,21 @@ public class FarmCommand extends RawLineCommand {
             mod.runUserTask(new FarmBuildTask(), this::done);
          }
          case "stash" -> {
-            if (!FurnaceBank.get().exists()) {
-               mod.log("No furnace bank to stash into (" + p + "furnaces build first).");
+            List<Item> items = new ArrayList<>();
+            for (String m : STORED) {
+               items.addAll(Arrays.asList(TaskCatalogue.getItemMatches(m)));
+            }
+
+            items.add(Items.BUCKET);
+            Task store = StorageSources.storeTask(mod, items.toArray(Item[]::new));
+            if (store == null) {
+               mod.log("Nowhere to stash the farm materials here: " + p + "depot set (among your chests) or " + p + "furnaces build first.");
                this.done();
                return;
             }
 
-            Map<Item, Integer> keep = new LinkedHashMap<>();
-            for (String m : STORED) {
-               for (Item item : TaskCatalogue.getItemMatches(m)) {
-                  keep.put(item, 0);
-               }
-            }
-
-            keep.put(Items.BUCKET, 0);
-            mod.runUserTask(new BankStorageTask(BankStorageTask.Mode.STORE, keep), this::done);
+            mod.log("Stashing farm materials in " + StorageSources.storeName(mod) + ".");
+            mod.runUserTask(store, this::done);
          }
          case "options" -> {
             this.options(mod, words);
@@ -204,14 +206,14 @@ public class FarmCommand extends RawLineCommand {
 
    private static int have(AltoClef mod, String material) {
       Item[] items = material.equals("bucket") ? new Item[]{Items.BUCKET, Items.WATER_BUCKET} : TaskCatalogue.getItemMatches(material);
-      return mod.getItemStorage().getItemCountInventoryOnly(items) + FurnaceBank.get().chestCount(mod, items);
+      return mod.getItemStorage().getItemCountInventoryOnly(items) + StorageSources.count(mod, items);
    }
 
    private void materials(AltoClef mod) {
       FarmSite.Site site = FarmSite.get();
       CreeperFarmDesign d = site.design();
       Map<String, Integer> bom = d.billOfMaterials();
-      mod.log("Creeper farm, " + site.floors + " floors - bill of materials (have = inventory + bank chests):");
+      mod.log("Creeper farm, " + site.floors + " floors - bill of materials (have = inventory + depot + bank chests):");
       int total = 0;
       for (Map.Entry<String, Integer> e : bom.entrySet()) {
          String note = switch (e.getKey()) {
@@ -248,7 +250,7 @@ public class FarmCommand extends RawLineCommand {
             missing.add(m + " " + (n - h));
          }
       });
-      mod.log(missing.isEmpty() ? "  Materials: all there (inventory + bank)." : "  Missing: " + String.join(", ", missing) + " (" + p + "farm gather).");
+      mod.log(missing.isEmpty() ? "  Materials: all there (inventory + depot + bank)." : "  Missing: " + String.join(", ", missing) + " (" + p + "farm gather).");
       mod.log("  Flight assist " + (site.flightAssist ? "on" : "off") + (MeteorFlight.available() ? "" : " (Meteor not found)") + ".");
    }
 
@@ -269,7 +271,7 @@ public class FarmCommand extends RawLineCommand {
          }
       });
       if (missing.isEmpty()) {
-         mod.log("Nothing to gather: inventory + bank chests already hold the farm's materials. Next: " + p + "farm build.");
+         mod.log("Nothing to gather: inventory, depot and bank chests already hold the farm's materials. Next: " + p + "farm build.");
          return;
       }
 
@@ -279,7 +281,7 @@ public class FarmCommand extends RawLineCommand {
       int buckets = missing.getOrDefault("bucket", 0);
       int iron = 5 * hoppers + 3 * buckets;
       int fuelItems = glass + iron;
-      int haveFuel = mod.getItemStorage().getItemCountInventoryOnly(Items.COAL, Items.CHARCOAL) + FurnaceBank.get().chestCount(mod, Items.COAL, Items.CHARCOAL);
+      int haveFuel = mod.getItemStorage().getItemCountInventoryOnly(Items.COAL, Items.CHARCOAL) + StorageSources.count(mod, Items.COAL, Items.CHARCOAL);
       int charcoal = Math.max(0, (fuelItems + 7) / 8 - haveFuel);
       if (charcoal > 0) {
          q.add("smelt charcoal " + charcoal);
@@ -291,11 +293,11 @@ public class FarmCommand extends RawLineCommand {
 
       // Hoppers and buckets: iron is smelted at the bank automatically (bank routing).
       if (hoppers > 0) {
-         q.add("get hopper " + hoppers);
+         q.add("get hopper " + hoppers + " nodepot");
       }
 
       if (buckets > 0) {
-         q.add("get bucket " + buckets);
+         q.add("get bucket " + buckets + " nodepot");
       }
 
       if (!q.isEmpty()) {
@@ -306,7 +308,7 @@ public class FarmCommand extends RawLineCommand {
       for (String m : new String[]{"ladder", "fence", "torch", "chest"}) {
          int n = missing.getOrDefault(m, 0);
          if (n > 0) {
-            q.add("get " + m + " " + n);
+            q.add("get " + m + " " + n + " nodepot");
             small = true;
          }
       }
@@ -321,13 +323,13 @@ public class FarmCommand extends RawLineCommand {
       q.add("farm status");
       CommandQueue.getInstance().addAll(q);
       mod.log("Queued " + q.size() + " commands for the farm materials (" + String.join(", ", missing.entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).toList()) + ").");
-      mod.log("Everything goes into the bank chests. After " + p + "stop, run " + p + "farm gather again to queue only what is still missing.");
+      mod.log("Everything goes into " + (StorageSources.storeName(mod) == null ? "the bank chests" : StorageSources.storeName(mod)) + ". After " + p + "stop, run " + p + "farm gather again to queue only what is still missing.");
    }
 
    private static void batches(List<String> q, String item, int count, int batch) {
       while (count > 0) {
          int n = Math.min(batch, count);
-         q.add("get " + item + " " + n);
+         q.add("get " + item + " " + n + " nodepot");
          q.add("farm stash");
          count -= n;
       }

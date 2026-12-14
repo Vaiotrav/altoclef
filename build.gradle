@@ -46,13 +46,12 @@ dependencies {
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.3.5")))
 
-    // autopilot: unit tests for the Minecraft-free logic (planner, watchdog, catalog, layout)
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Unit tests for the pure-logic parts (planners, generators, schematic maths); they use no Minecraft classes.
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-// autopilot: JUnit 5
 test {
     useJUnitPlatform()
     testLogging {

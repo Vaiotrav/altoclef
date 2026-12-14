@@ -7,7 +7,7 @@ import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.ClientTickEvent;
 import adris.altoclef.eventbus.events.SendChatEvent;
 import adris.altoclef.trackers.PlayerHitTracker;
-import adris.altoclef.ui.screen.CommandScreen;
+import adris.altoclef.ui.screen.ScreenTabs;
 import adris.altoclef.journal.JobJournal;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -48,6 +48,7 @@ public class AltoClefClientInit implements ClientModInitializer {
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
       JobJournal.get().init();
+      adris.altoclef.depot.Depot.get().init();
       adris.altoclef.autopilot.AutopilotHooks.onClientInit(); // autopilot
       // "/altoclef <command>" runs an AltoClef command; the clickable chat buttons ([Resume], [Dismiss], ...) use it.
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
@@ -76,7 +77,7 @@ public class AltoClefClientInit implements ClientModInitializer {
 
       while (openScreenKey.consumeClick()) {
          if (mc.gui.screen() == null) {
-            mc.gui.setScreen(new CommandScreen());
+            mc.gui.setScreen(ScreenTabs.openLast());
          }
       }
 

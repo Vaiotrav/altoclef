@@ -64,7 +64,7 @@ final class StepRunner {
       BlockPos home = ws.home == null ? null : new BlockPos(ws.home.x, ws.home.y, ws.home.z);
       BlockPos here = mod.getPlayer().blockPosition();
       return switch (spec.kind) {
-         case GET -> Prepared.run(getTask(spec, snap));
+         case GET -> Prepared.run(getTask(spec, snap, ap.depot()));
          case GATHER -> {
             Map.Entry<String, Integer> e = spec.items.entrySet().iterator().next();
             yield Prepared.run(new GatherTask(e.getKey(), e.getValue(), spec.intArg("batchSlots", 24), ap.depot(), () -> KeepRules.keep(ws.plan)));
@@ -74,8 +74,8 @@ final class StepRunner {
          case PLACE_BED -> Prepared.run(home != null ? new AtHomeTask(home, new PlaceBedAndSetSpawnTask()) : new PlaceBedAndSetSpawnTask());
          case SLEEP -> Prepared.run(new SleepThroughNightTask());
          case DEPOT_SETUP -> {
-            Task t = ap.depot().setUp();
-            yield t == null ? Prepared.cannot("The " + ap.depot().name() + " can't be set up by Autopilot yet.") : Prepared.run(t);
+            Task t = ap.depot().setUp(home);
+            yield t == null ? Prepared.cannot("The " + ap.depot().name() + " can't be set up by Autopilot.") : Prepared.run(t);
          }
          case FURNACE_BANK -> Prepared.run(new AtHomeTask(home, new BuildFurnaceBankTask(spec.intArg("furnaces", 8))));
          case CRAFTING_CORNER -> Prepared.run(new CraftingCornerTask(home != null ? home : here));
@@ -128,7 +128,7 @@ final class StepRunner {
       };
    }
 
-   private static Task getTask(StepSpec spec, Snapshot snap) {
+   private static Task getTask(StepSpec spec, Snapshot snap, adris.altoclef.autopilot.bridge.DepotAccess depot) {
       List<ItemTarget> targets = new ArrayList<>();
       for (Map.Entry<String, Integer> e : spec.items.entrySet()) {
          if (StepCheck.have(e.getKey(), snap, false) < e.getValue()) {
@@ -140,7 +140,9 @@ final class StepRunner {
          return null;
       }
 
-      return targets.size() == 1 ? TaskCatalogue.getItemTask(targets.get(0)) : TaskCatalogue.getSquashedItemTask(targets.toArray(ItemTarget[]::new));
+      ItemTarget[] all = targets.toArray(ItemTarget[]::new);
+      Task gather = targets.size() == 1 ? TaskCatalogue.getItemTask(targets.get(0)) : TaskCatalogue.getSquashedItemTask(all);
+      return depot.wrapGet(all, gather);
    }
 
    private static Task armorTask(StepSpec spec, Snapshot snap) {

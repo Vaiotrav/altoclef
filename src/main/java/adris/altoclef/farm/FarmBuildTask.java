@@ -3,8 +3,8 @@ package adris.altoclef.farm;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
-import adris.altoclef.bank.BankStorageTask;
-import adris.altoclef.bank.FurnaceBank;
+import adris.altoclef.depot.StorageSources;
+import adris.altoclef.depot.plan.RefillPlanner;
 import adris.altoclef.farm.CreeperFarmDesign.Cell;
 import adris.altoclef.farm.CreeperFarmDesign.Stage;
 import adris.altoclef.farm.CreeperFarmDesign.StageKind;
@@ -65,7 +65,7 @@ public class FarmBuildTask extends Task {
    private int cachedIncorrect = -1;
    private Map<String, Integer> cachedNeeds = Map.of();
    private long lastLoadMs;
-   private BankStorageTask loadTask;
+   private Task loadTask;
    private int overlayTicks;
    // flight ascent
    private boolean flightFailed;
@@ -354,9 +354,10 @@ public class FarmBuildTask extends Task {
       return mod.getItemStorage().getItemCountInventoryOnly(TaskCatalogue.getItemMatches(material));
    }
 
-   private int bank(String material) {
+   /** Stored in the depot and the furnace bank's chests (see {@link StorageSources}). */
+   private int stored(String material) {
       Item[] items = material.equals("bucket") ? new Item[]{Items.BUCKET, Items.WATER_BUCKET} : TaskCatalogue.getItemMatches(material);
-      return FurnaceBank.get().chestCount(this.mod(), items);
+      return StorageSources.count(this.mod(), items);
    }
 
    // ------------------------------------------------------------ materials
@@ -382,15 +383,15 @@ public class FarmBuildTask extends Task {
 
       String blocker = null;
       int blockerShort = 0;
-      boolean bankCanHelp = false;
+      boolean storageCanHelp = false;
       for (Map.Entry<String, Integer> e : needs.entrySet()) {
          int have = this.inv(e.getKey());
          if (have >= e.getValue()) {
             continue;
          }
 
-         if (this.bank(e.getKey()) > 0) {
-            bankCanHelp = true;
+         if (this.stored(e.getKey()) > 0) {
+            storageCanHelp = true;
          } else if (have == 0 && !e.getKey().equals("dirt")) {
             blocker = e.getKey();
             blockerShort = e.getValue();
@@ -399,17 +400,17 @@ public class FarmBuildTask extends Task {
 
       // Inventory full right after a load: build with what we carry before fetching again.
       boolean justLoadedFull = System.currentTimeMillis() - this.lastLoadMs < 90_000L && this.freeSlots() < 2;
-      if (bankCanHelp && FurnaceBank.get().exists() && FurnaceBank.get().inBankDimension() && !justLoadedFull) {
+      if (storageCanHelp && StorageSources.any(this.mod()) && !justLoadedFull) {
          Map<Item, Integer> take = this.planLoad();
          if (!take.isEmpty()) {
-            this.setDebugState("Fetching farm materials from the bank");
-            this.loadTask = new BankStorageTask(BankStorageTask.Mode.TAKE, take);
+            this.setDebugState("Fetching farm materials from storage");
+            this.loadTask = StorageSources.takeTask(take);
             return this.loadTask;
          }
       }
 
       if (blocker != null) {
-         this.stopWith("out of " + blocker + " (" + blockerShort + " needed for " + stage.label() + ", none in the bank). Run "
+         this.stopWith("out of " + blocker + " (" + blockerShort + " needed for " + stage.label() + ", none in the depot or bank). Run "
             + this.mod().getModSettings().getCommandPrefix() + "farm gather, then " + this.mod().getModSettings().getCommandPrefix() + "farm build again.");
       }
 
@@ -427,52 +428,42 @@ public class FarmBuildTask extends Task {
       return free;
    }
 
-   /** What to take from the bank: needs of the remaining stages, in order, as far as inventory slots allow. */
+   /**
+    * What to take from storage (depot, then bank): the needs of the remaining stages in order, as much as the free
+    * inventory slots allow (2 kept free), with 64 dirt and 8 buckets always carried ({@link RefillPlanner}).
+    */
    private Map<Item, Integer> planLoad() {
       AltoClef mod = this.mod();
-      int budget = this.freeSlots() - 2;
-      for (String m : MATERIALS) {
-         for (Item item : m.equals("bucket") ? new Item[]{Items.BUCKET} : TaskCatalogue.getItemMatches(m)) {
-            int c = mod.getItemStorage().getItemCountInventoryOnly(item);
-            budget += (c + item.getDefaultMaxStackSize() - 1) / item.getDefaultMaxStackSize();
-         }
-      }
-
-      Map<String, Integer> wanted = new LinkedHashMap<>();
-      wanted.put("dirt", 64);
-      wanted.put("bucket", 8);
+      List<Map<String, Integer>> stageNeeds = new ArrayList<>();
       for (int i = this.site.stage; i < this.stages.size(); i++) {
-         this.fullNeeds(this.stages.get(i)).forEach((k, v) -> wanted.merge(k, v, Integer::sum));
-         if (stacks(wanted) > budget) {
-            break;
-         }
+         stageNeeds.add(this.fullNeeds(this.stages.get(i)));
       }
 
-      // Trim the last additions to fit, cobblestone last.
-      while (stacks(wanted) > budget && wanted.getOrDefault("cobblestone", 0) > 64) {
-         wanted.merge("cobblestone", -64, Integer::sum);
+      Map<String, Integer> carry = new LinkedHashMap<>();
+      carry.put("dirt", 64);
+      carry.put("bucket", 8);
+      Map<String, Integer> inventory = new LinkedHashMap<>();
+      Map<String, Integer> storage = new LinkedHashMap<>();
+      for (String m : MATERIALS) {
+         inventory.put(m, this.inv(m));
+         storage.put(m, this.stored(m));
       }
 
+      RefillPlanner.Plan plan = RefillPlanner.plan(stageNeeds, carry, inventory, storage, this.freeSlots(), 2, m -> m.equals("bucket") ? 16 : 64);
       Map<Item, Integer> take = new LinkedHashMap<>();
-      for (Map.Entry<String, Integer> e : wanted.entrySet()) {
+      for (Map.Entry<String, Integer> e : plan.take().entrySet()) {
          String m = e.getKey();
-         int want = e.getValue();
-         int have = this.inv(m);
-         if (want <= have || this.bank(m) <= 0) {
-            continue;
-         }
-
-         // Split over item kinds by what the bank holds (e.g. oak and spruce trapdoors).
+         // Split over item kinds by what storage holds (e.g. oak and spruce trapdoors).
          Item[] items = m.equals("bucket") ? new Item[]{Items.BUCKET} : TaskCatalogue.getItemMatches(m);
-         int missing = want - have;
+         int missing = e.getValue();
          for (Item item : items) {
             if (missing <= 0) {
                break;
             }
 
-            int inBank = FurnaceBank.get().chestCount(mod, item);
-            if (inBank > 0) {
-               int n = Math.min(inBank, missing);
+            int inStore = StorageSources.count(mod, item);
+            if (inStore > 0) {
+               int n = Math.min(inStore, missing);
                take.put(item, mod.getItemStorage().getItemCountInventoryOnly(item) + n);
                missing -= n;
             }
@@ -480,16 +471,6 @@ public class FarmBuildTask extends Task {
       }
 
       return take;
-   }
-
-   private static int stacks(Map<String, Integer> wanted) {
-      int total = 0;
-      for (Map.Entry<String, Integer> e : wanted.entrySet()) {
-         int size = e.getKey().equals("bucket") ? 16 : 64;
-         total += (e.getValue() + size - 1) / size;
-      }
-
-      return total;
    }
 
    // ------------------------------------------------------------ travel + ascent

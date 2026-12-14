@@ -5,6 +5,9 @@ import adris.altoclef.TaskCatalogue;
 import adris.altoclef.bank.BankSmeltTask;
 import adris.altoclef.bank.FurnaceBank;
 import adris.altoclef.commandsystem.RawLineCommand;
+import adris.altoclef.depot.Depot;
+import adris.altoclef.depot.StoreAfterTask;
+import adris.altoclef.tasksystem.Task;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -64,7 +67,7 @@ public class SmeltCommand extends RawLineCommand {
             return;
          }
 
-         mod.runUserTask(new BankSmeltTask(job, true), this::done);
+         mod.runUserTask(smeltJob(mod, job), this::done);
          return;
       }
 
@@ -87,8 +90,19 @@ public class SmeltCommand extends RawLineCommand {
 
       FurnaceBank.SmeltJob job = new FurnaceBank.SmeltJob(r.name(), r.outputs(), r.materials(), materialItems(r), count);
       FurnaceBank.get().setJob(job);
-      mod.log("Smelting " + count + " " + r.name() + " at the furnace bank (" + FurnaceBank.get().furnaces().size() + " furnaces).");
-      mod.runUserTask(new BankSmeltTask(job, true), this::done);
+      mod.log("Smelting " + count + " " + r.name() + " at the furnace bank (" + FurnaceBank.get().furnaces().size() + " furnaces)"
+         + (mod.getModSettings().isDepotStoreSmelted() && Depot.get().usable() ? "; the result goes to the depot." : "."));
+      mod.runUserTask(smeltJob(mod, job), this::done);
+   }
+
+   /** The bank smelt job; when it finishes, what it made goes to the depot (setting depotStoreSmelted). */
+   private static Task smeltJob(AltoClef mod, FurnaceBank.SmeltJob job) {
+      Task smelt = new BankSmeltTask(job, true);
+      if (!mod.getModSettings().isDepotStoreSmelted()) {
+         return smelt;
+      }
+
+      return new StoreAfterTask(smelt, job::done, job.name.replace('_', ' '), job.outputs);
    }
 
    /** {@code @smelt resume} is saved as the remaining amount, so a restart (which loses the in-memory job) still continues. */

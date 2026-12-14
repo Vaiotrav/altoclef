@@ -4,7 +4,7 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.autopilot.bridge.DepotAccess;
-import adris.altoclef.autopilot.bridge.FurnaceBankDepot;
+import adris.altoclef.autopilot.bridge.AltoClefDepot;
 import adris.altoclef.autopilot.bridge.LocalProjects;
 import adris.altoclef.autopilot.bridge.ProjectAccess;
 import adris.altoclef.autopilot.core.AutopilotSettings;
@@ -88,7 +88,7 @@ public final class Autopilot {
    private AutopilotSettings settings = new AutopilotSettings();
    private boolean initialized;
 
-   private final DepotAccess depot = new FurnaceBankDepot();
+   private final DepotAccess depot = new AltoClefDepot();
    private final ProjectAccess projects = new LocalProjects(this::world, this::markDirty);
    private final Snapshots snapshots = new Snapshots();
 
@@ -1429,7 +1429,7 @@ public final class Autopilot {
       f.max = new Pos(c.getX() + radius, c.getY() + radius, c.getZ() + radius);
       for (BlockPos b : BlockPos.betweenClosed(c.offset(-radius, -radius, -radius), c.offset(radius, radius, radius))) {
          if (mod.getWorld().isLoaded(b) && CollectFarmTask.isOutputContainer(mod.getWorld().getBlockState(b).getBlock())
-            && !FurnaceBank.get().isProtected(b)) {
+            && !FurnaceBank.get().isProtected(b) && !adris.altoclef.depot.Depot.get().isProtected(b)) {
             f.containers.add(new Pos(b.getX(), b.getY(), b.getZ()));
          }
       }

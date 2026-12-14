@@ -115,7 +115,7 @@ public class CommandScreen extends Screen {
       this.leftW = leftW;
       this.rightX = MARGIN * 2 + leftW;
       this.rightW = this.width - this.rightX - MARGIN;
-      int y = MARGIN;
+      int y = ScreenTabs.addRow(this::addRenderableWidget, ScreenTabs.Tab.COMMANDS, MARGIN, MARGIN, leftW);
       // Banner: an unfinished job from before a disconnect/restart (altoclef/jobs.json).
       this.bannerShown = JobJournal.get().canResume();
       if (this.bannerShown) {
