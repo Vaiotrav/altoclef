@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 /** The tab row at the top of the H screen. The H key reopens the tab used last. */
 public final class ScreenTabs {
    public enum Tab {
+      AUTOPILOT("Autopilot", "Autopilot: goals, plan, catalog and farms (U)", adris.altoclef.ui.autopilot.AutopilotScreen::new), // autopilot
       COMMANDS("Commands", "Items, mobs, goto and the command queue", CommandScreen::new),
       DEPOT("Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new);
 

@@ -226,3 +226,66 @@ links).
   "untested".
 - Version warning: farms made for another version get a strong warning (mechanics change between versions); builds
   a mild one (a few blocks may have changed); entries without a version warn only for farms.
+
+## The Autopilot screen (Part 3)
+
+### Code layout
+
+- `adris.altoclef.ui.autopilot.layout`: the whole screen as plain layout code, with no Minecraft classes.
+  `AutopilotLayout.build(model, view, measure, width, height)` returns a `Scene`: a list of elements (fills, text,
+  buttons with an action and a tooltip, list rows, progress bars, items, icons, pictures, scroll areas). One view
+  class per tab (`HomeView`, `PlanView`, `CatalogView`, `FarmsView`, `HistoryView`) plus `TutorialView`. `UiModel` is
+  what the screen shows; `ViewState` is what the player picked (tab, filters, search, selection, scroll positions,
+  two-click confirmations) and handles the actions that only change the view.
+- `adris.altoclef.ui.autopilot`: the game side. `AutopilotScreen` draws the scene with `GuiGraphicsExtractor` and runs
+  the actions. `ScreenModel` fills `UiModel` from `Autopilot`, `Catalog` and `GetIt` (at most every 250 ms, or at
+  once when one of them changes). `PreviewTextures` turns catalog previews into textures. `AutopilotKeys` registers
+  the U key.
+- The same layout code draws the mockups in `docs/autopilot/screens/` with Java2D (`MockupRenderer` in the tests).
+  `MockFont` reads Minecraft's own font from the game jar, so text is measured exactly as in the game. `LayoutTest`
+  builds every tab in every state at GUI scales 2, 3 and 4 on 2560×1440 and checks that everything is inside the
+  panel, every button has a tooltip and its label fits, no text, button, item or picture overlaps another, clickable
+  things never overlap, and scrolling stays in range.
+- Hooks in shared files, each marked `// autopilot`:
+  - `ScreenTabs.Tab.AUTOPILOT`: the H screen gets an "Autopilot" tab. It is the first constant, so no existing line
+    changed (the Projects and Generate tabs planned on `26.4` merge in after Depot). As with Depot, H reopens the tab
+    used last.
+  - The U key is registered from the existing `AutopilotHooks.onClientInit()`; no new hook.
+  - `en_us.json` gets `key.altoclef.autopilot` (JSON has no comments).
+
+### Choices
+
+- **Own drawing instead of vanilla buttons.** One layout serves the game and the mockups, so the pictures show what
+  the game draws. Vanilla buttons have no icons, colours per kind, or two-click confirmation. Only the search box is
+  a vanilla `EditBox` (typing, cursor, selection, clipboard); it is moved to the layout's search field every frame.
+- **The game keeps running** while the screen is open (`isPauseScreen` false, like the H screen), so Autopilot keeps
+  working while you look.
+- **Buttons use Autopilot's own commands** where one exists (`@autopilot start|pause|resume|stop|skip|unskip|up|done`),
+  through AltoClef's command executor: the same path as typing them, so the job journal and history record them.
+  Farm, catalog and Get it buttons call `Autopilot`, `Catalog` and `GetIt` directly and confirm in chat plus a toast.
+- **Two clicks** for what is hard to undo: Stop (ends the goal; Pause keeps it), Remove farm, and switching to another
+  goal while one runs. The first click turns the button into "Sure?" for 4 seconds.
+- **Keys.** U was free (taken: AltoClef H, J, Shift+J, backtick; Shoulder Surfing Z, Left Alt, N, J, F5; Meteor Right
+  Shift). It is in the "AltoClef" key category and can be changed there. Inside the screen U closes it, the Stop key
+  pauses (exactly as in the game: `@stop`, which Autopilot treats as a pause) and H opens AltoClef's command screen.
+  While the search box has focus these keys type letters instead.
+- **First run.** The 5-page tour opens the first time the screen opens (once per game start, until it is finished or
+  skipped; then `firstRunDone` is saved in `autopilot_settings.json`). Help in the top bar shows it again, and the
+  empty Home card offers "Take the tour".
+- **Preview pictures.** The catalog's PNG previews are loaded through the catalog's cache and handed to the texture
+  manager with `Base64TextureProvider2d` (26.4 has no `DynamicTexture`). A file must be a PNG of at most 4096 pixels a
+  side; at most 24 pictures are kept and older ones are released. A picture that can't load shows why in its place.
+- **Placing a build.** The arrows in the Get it bar move the white box relative to where you look (left, right,
+  farther, closer), Up and Down move it a block (`Placement.nudge`, tested). While the box waits for Build here and no
+  screen is open, the action bar says every 4 seconds: "The white box shows where X goes. Press U to build it there
+  or to cancel."
+- **Size.** The panel is at most 820×480 GUI pixels, centred. At GUI scale 4 on 2560×1440 (640×360) it fills the
+  screen minus a margin; at scale 2 it sits in the middle. Lists scroll with the wheel or by dragging their bar. Long
+  names are cut with "..." and the whole text is in the tooltip.
+
+### Not checked in the game
+
+The screen has been checked by unit tests and the mockups only. Drawing, clicks and keys use 26.4 methods checked
+with javap (`GuiGraphicsExtractor.fill/outline/fillGradient/text/item/blit/enableScissor`, `setTooltipForNextFrame`,
+`requestCursor`, `EditBox`, `ConfirmLinkScreen.confirmLinkNow`, `SimpleSoundInstance.forUI`), but nobody has
+opened it in a real game yet.

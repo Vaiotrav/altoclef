@@ -3,5 +3,6 @@
   "key.altoclef.command_screen": "Open command screen",
   "key.altoclef.point_command": "Point-to-command (Shift: go there)",
   "key.altoclef.show_key_hints": "Show key hints",
-  "key.altoclef.stop": "Stop bot (same as @stop)"
+  "key.altoclef.stop": "Stop bot (same as @stop)",
+  "key.altoclef.autopilot": "Open Autopilot"
 }

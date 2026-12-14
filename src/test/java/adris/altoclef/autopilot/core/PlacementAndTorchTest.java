@@ -83,4 +83,22 @@ class PlacementAndTorchTest {
       assertTrue(TorchPlanner.plan(List.of(), 0, 64, 0, 11).isEmpty());
       assertEquals(1, TorchPlanner.plan(List.of(new int[]{5, 70, 5}), 0, 64, 0, 11).size());
    }
+
+   @Test
+   void nudgeFollowsWhereThePlayerLooks() {
+      // Looking south (+z): farther is +z, right is west (-x).
+      assertArrayEquals(new int[]{0, 0, 1}, Placement.nudge(Placement.Facing.SOUTH, "farther"));
+      assertArrayEquals(new int[]{0, 0, -1}, Placement.nudge(Placement.Facing.SOUTH, "closer"));
+      assertArrayEquals(new int[]{-1, 0, 0}, Placement.nudge(Placement.Facing.SOUTH, "right"));
+      assertArrayEquals(new int[]{1, 0, 0}, Placement.nudge(Placement.Facing.SOUTH, "left"));
+      // Looking north (-z): right is east (+x).
+      assertArrayEquals(new int[]{1, 0, 0}, Placement.nudge(Placement.Facing.NORTH, "right"));
+      // Looking east (+x): right is south (+z); looking west: right is north.
+      assertArrayEquals(new int[]{0, 0, 1}, Placement.nudge(Placement.Facing.EAST, "right"));
+      assertArrayEquals(new int[]{0, 0, -1}, Placement.nudge(Placement.Facing.WEST, "right"));
+      assertArrayEquals(new int[]{-1, 0, 0}, Placement.nudge(Placement.Facing.WEST, "farther"));
+      assertArrayEquals(new int[]{0, 1, 0}, Placement.nudge(Placement.Facing.EAST, "up"));
+      assertArrayEquals(new int[]{0, -1, 0}, Placement.nudge(Placement.Facing.EAST, "down"));
+      assertArrayEquals(new int[]{0, 0, 0}, Placement.nudge(Placement.Facing.EAST, "sideways"));
+   }
 }

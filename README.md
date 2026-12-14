@@ -257,6 +257,7 @@ pillar, or let `@farm build` take you.
 | `Shift` + `J` | Go to the block you point at instead of getting/hunting it |
 | `` ` `` (backtick) | Stop bot: same as `@stop` (stops every task and clears the queue), shows "Bot stopped" |
 | unbound | Show key hints (Shoulder Surfing) again for 6 s |
+| `U` | Open the Autopilot screen (see [Autopilot](#autopilot)) |
 
 The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
 another key.
@@ -293,6 +294,28 @@ Autopilot plays for you: pick a goal and it works out the steps, does them one b
 you what it is doing and why. It eats, sleeps at night and runs away when hurt, fixes itself when it gets stuck, and
 carries on by itself after a disconnect. It plays legit: no flying, no cheats, and it never switches Meteor modules
 (KillAura and NoFall keep working next to it).
+
+### The Autopilot screen (U)
+
+Press **U**, or the **Autopilot** tab at the top of the H screen. Everything works with the mouse, and every button
+says what it does when you point at it. The game keeps running while the screen is open.
+
+| Tab | What you do there |
+| --- | --- |
+| **Home** | Pick a goal and press **Start**. The top card shows what Autopilot is doing and why, with a progress bar, the time left, and **Pause**, **Resume** and **Stop**. |
+| **Plan** | Every step of the goal and how it went. **Skip** a step, move one **up**, press **I did it** when a step waits for you, or **Bring back** a skipped step. |
+| **Catalog** | Search farms and builds, and filter by kind, size, difficulty or "Tested only". Each one shows a picture, the materials (green: you have enough, red: missing), the author, the license and a link to its page. **Get it** downloads it and puts a white box where it would go: move the box with the arrow buttons, then press **Build here**. |
+| **Farms** | Your farms: what they make and when they were last emptied. **Collect now**, **Collect all**, and **Add farm here** (stand next to the farm's chests first). |
+| **History** | What happened, in plain sentences (also saved in `altoclef/autopilot.log`). |
+
+- **Stop**, **Remove**, and switching to another goal while one runs need two clicks, so a slip of the mouse does
+  nothing.
+- The first time, a 5-page tour explains the screen; **Help** shows it again.
+- Inside the screen, **U** closes it, the Stop key (`` ` ``) pauses Autopilot, and **H** goes to AltoClef's own
+  screen. All three can be changed in Options > Controls > Key Binds > "AltoClef".
+- Pictures of every tab: [docs/autopilot](docs/autopilot/).
+
+Everything below can also be typed as a command.
 
 ### Start a goal
 

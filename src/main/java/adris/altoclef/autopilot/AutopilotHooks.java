@@ -23,6 +23,12 @@ public final class AutopilotHooks {
       } catch (Throwable t) {
          Debug.logWarning("Autopilot catalog failed to start: " + t);
       }
+
+      try {
+         adris.altoclef.ui.autopilot.AutopilotKeys.init();
+      } catch (Throwable t) {
+         Debug.logWarning("Autopilot screen key failed to register: " + t);
+      }
    }
 
    /** From {@code AltoClef.stopTasks()} (Stop key, {@code @stop}, Stop button), before the tasks are stopped. */

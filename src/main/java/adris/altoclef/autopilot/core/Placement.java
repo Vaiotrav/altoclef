@@ -28,6 +28,27 @@ public final class Placement {
       };
    }
 
+   /**
+    * One block of movement for the placement box, seen from a player looking {@code facing}: "left", "right", "farther",
+    * "closer", "up" or "down". Returns {dx, dy, dz} (all 0 for an unknown word).
+    */
+   public static int[] nudge(Facing facing, String direction) {
+      int fx = facing == Facing.EAST ? 1 : facing == Facing.WEST ? -1 : 0;
+      int fz = facing == Facing.SOUTH ? 1 : facing == Facing.NORTH ? -1 : 0;
+      // The player's right hand: looking south (+z) it points west (-x); looking east (+x) it points south (+z).
+      int rx = -fz;
+      int rz = fx;
+      return switch (direction == null ? "" : direction) {
+         case "farther" -> new int[]{fx, 0, fz};
+         case "closer" -> new int[]{-fx, 0, -fz};
+         case "right" -> new int[]{rx, 0, rz};
+         case "left" -> new int[]{-rx, 0, -rz};
+         case "up" -> new int[]{0, 1, 0};
+         case "down" -> new int[]{0, -1, 0};
+         default -> new int[]{0, 0, 0};
+      };
+   }
+
    /** Yaw in degrees (Minecraft: 0 = south, 90 = west, 180 = north, 270 = east) to the facing it is closest to. */
    public static Facing fromYaw(float yaw) {
       int q = Math.floorMod(Math.round(yaw / 90.0F), 4);
