@@ -18,8 +18,13 @@ public final class ActivityRows {
    public static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
    public enum Kind {
+      /** First row of an entry: time + headline. */
       HEAD,
+      /** More lines of the message. */
       BODY,
+      /** Stack trace lines of an expanded error. */
+      DETAILS,
+      /** "+3 more lines - click to show" / "Click to show less". */
       MORE
    }
 
@@ -57,15 +62,16 @@ public final class ActivityRows {
 
          boolean open = expanded.contains(e.id());
          boolean hasDetails = e.details() != null;
+         List<String> details = new ArrayList<>();
          if (open && hasDetails) {
             String[] detail = e.details().split("\n");
             int n = Math.min(detail.length, ActivityLayout.MAX_DETAIL_LINES);
             for (int i = 0; i < n; i++) {
-               wrapped.addAll(ToastText.wrap("  " + detail[i], textWidth, width));
+               details.addAll(ToastText.wrap("  " + detail[i], textWidth, width));
             }
 
             if (detail.length > n) {
-               wrapped.add("  ... " + (detail.length - n) + " more (full text in logs/latest.log)");
+               details.add("  ... " + (detail.length - n) + " more (full text in logs/latest.log)");
             }
          }
 
@@ -75,6 +81,10 @@ public final class ActivityRows {
             addRows(rows, e, wrapped, time);
          } else if (open) {
             addRows(rows, e, wrapped, time);
+            for (String line : details) {
+               rows.add(new Row(e, Kind.DETAILS, line, null));
+            }
+
             rows.add(new Row(e, Kind.MORE, "Click to show less", null));
          } else if (wrapped.size() > ActivityLayout.COLLAPSE_AFTER) {
             int keep = ActivityLayout.COLLAPSE_AFTER - 1;

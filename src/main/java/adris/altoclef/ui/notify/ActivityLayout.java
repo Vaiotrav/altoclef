@@ -66,7 +66,8 @@ public final class ActivityLayout {
       this.filterX = this.clearX - GAP - FILTER_W;
       this.searchW = this.filterX - GAP - MARGIN;
       this.listX = MARGIN;
-      this.listY = this.toolbarY + BUTTON_H + 4;
+      // Same rhythm as the Commands tab: tabs, then the search row, then the list.
+      this.listY = this.toolbarY + 22;
       this.listW = this.leftW;
       int bottom = height - MARGIN - FOOTER_H;
       this.visibleRows = Math.max(3, (bottom - this.listY - PAD * 2) / LINE_H);

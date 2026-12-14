@@ -15,7 +15,9 @@ public final class ScreenTabs {
       COMMANDS("Commands", "Cmds", "Items, mobs, goto and the command queue", CommandScreen::new),
       DEPOT("Depot", "Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new),
       PROJECTS("Projects", "Projs", "Build projects and schematic files: place, gather, build, materials", ProjectsScreen::new),
-      GENERATE("Generate", "Make", "Make original walls, houses, towers, castles and skin statues", GenerateScreen::new);
+      GENERATE("Generate", "Make", "Make original walls, houses, towers, castles and skin statues", GenerateScreen::new),
+      // quiet-ui: everything AltoClef says, instead of chat.
+      ACTIVITY("Activity", "Log", "Everything AltoClef said: replies, finished tasks, warnings and errors (instead of chat)", ActivityScreen::new);
 
       final String label;
       final String shortLabel;
@@ -37,6 +39,15 @@ public final class ScreenTabs {
 
    /** The screen of the tab used last (what the H key opens). */
    public static Screen openLast() {
+      // quiet-ui: toasts say "Press H to resume" (the banner is on Commands) and "See Activity on the H screen".
+      if (adris.altoclef.journal.JobJournal.get().canResume()) {
+         return Tab.COMMANDS.factory.get();
+      }
+
+      if (ActivityScreen.hasUnseenErrors()) {
+         return Tab.ACTIVITY.factory.get();
+      }
+
       return last.factory.get();
    }
 
