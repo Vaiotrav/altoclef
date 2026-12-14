@@ -25,7 +25,8 @@ import java.util.Map;
  */
 public final class AutopilotCommand extends Command {
    private static final String USAGE = "start <goal> | pause | resume | stop | status | plan | skip [step] | unskip <step> | up <step> | done [step] "
-      + "| history [n] | goals | farms | farm add <name> [radius] | farm remove <id> | collect [farm|all] | projects | home | settings";
+      + "| history [n] | goals | farms | farm add <name> [radius] | farm remove <id> | collect [farm|all] | projects | home | settings | "
+      + adris.altoclef.catalog.CatalogCommands.USAGE;
 
    public AutopilotCommand() {
       super(List.of("autopilot", "ap"), "Autopilot: picks and does the next useful thing for a goal (progress, base, farms, build, busy). "
@@ -133,6 +134,10 @@ public final class AutopilotCommand extends Command {
          }
          case "goals" -> {
             this.listGoals(mod);
+            finish.run();
+         }
+         case "catalog", "cat" -> {
+            adris.altoclef.catalog.CatalogCommands.handle(mod, words.subList(1, words.size()));
             finish.run();
          }
          case "farms" -> {

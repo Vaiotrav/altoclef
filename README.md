@@ -331,6 +331,33 @@ carries on by itself after a disconnect. It plays legit: no flying, no cheats, a
 - **Farms you built yourself:** stand next to the farm's output chests and run `@autopilot farm add <name>`;
   Farms and Keep busy then empty them on a schedule (`@autopilot collect <farm>` does it now).
 
+### Catalog: farms and builds to get
+
+The catalog lists farms, builds and decorations from three places: the **built-in library** (inside AltoClef,
+checked online for new entries), **your own lists**, and **community GitHub collections** that have an open license
+(right now Scorpio's technical farms and Greaby's circle guides, both public domain, CC0). Every entry shows who made
+it, its license and a link to its page.
+
+```text
+@ap catalog                     list everything (add words to search: @ap catalog iron farm small tested)
+@ap catalog show 2              details: size, materials (and how many you have), what it needs, author, license, link
+@ap catalog get 2               download it, count materials, show a white box where it would go
+@ap catalog build               build it there: Autopilot gathers what is missing, then builds it
+@ap catalog here                move the box in front of where you stand now
+@ap catalog cancel              forget it
+@ap catalog refresh             look online for new entries now
+@ap catalog sources             where the entries come from, and whether each one loaded
+```
+
+- Search words: `farm`, `build`, `decoration`, `utility`, `small`, `large`, `tested`, or any word from the name,
+  description or tags. Numbers refer to the last list.
+- "Untested" means nobody built it in a test world for AltoClef yet: big technical farms may need fixing by hand.
+  A warning appears when an entry was made for another Minecraft version.
+- Downloaded files go to `schematics/altoclef-catalog/` (Litematica and Baritone can use them too).
+- **Your own lists:** copy `altoclef/catalog-example/index.json`, change it, and add its path (or an https link to
+  it) under `lists` in `altoclef/catalog-sources.json`, then `@ap catalog refresh`. Set `enabled` to `false` there to
+  hide a source. `"checkCatalogUpdates": false` in `autopilot_settings.json` keeps the catalog offline.
+
 ### Settings
 
 `altoclef/autopilot_settings.json` (created on first start; `@autopilot settings` reloads it):
@@ -344,6 +371,7 @@ carries on by itself after a disconnect. It plays legit: no flying, no cheats, a
 | `farmCollectMinutes`, `farmAfkMinutes` | `60`, `10` | how often farms are emptied, how long to stay near one |
 | `lightRadius`, `baseFurnaces`, `foodUnits` | `16`, `8`, `20` | size of the lit area, furnace bank, food to carry |
 | `showActionBar` | `true` | show the current step above the hotbar |
+| `checkCatalogUpdates` | `true` | let the catalog look online for new entries |
 
 ## Layout
 

@@ -221,14 +221,14 @@ public final class Autopilot {
    // ================================================================ history and messages
 
    /** A plain line for the history (and the log). */
-   void history(HistoryEntry.Kind kind, String text) {
+   public void history(HistoryEntry.Kind kind, String text) {
       History.add(this.ws.history, System.currentTimeMillis(), kind, text);
       this.log.write(System.currentTimeMillis(), kind.name(), "[" + (this.worldKey == null ? "-" : this.worldKey) + "] " + text);
       this.markDirty();
    }
 
    /** An info line for the history that the player also sees in chat. */
-   void note(String text) {
+   public void note(String text) {
       this.history(HistoryEntry.Kind.INFO, text);
       Debug.logMessage("Autopilot: " + text);
    }

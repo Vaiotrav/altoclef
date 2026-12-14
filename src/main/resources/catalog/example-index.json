@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "about": [
+    "An example catalog list for AltoClef Autopilot. Copy this file, change it, and add its path or https link to",
+    "altoclef/catalog-sources.json under 'lists'. Paths in 'files' and 'previews' are relative to this file, or full https links.",
+    "Fields AltoClef does not know (like this one) are ignored. The files below are downloaded from their author's GitHub when you press Get it."
+  ],
+  "entries": [
+    {
+      "id": "stone-ring-9",
+      "name": "Stone ring 9x9",
+      "category": "decoration",
+      "tags": [
+        "circle",
+        "ring",
+        "guide",
+        "tower",
+        "round"
+      ],
+      "description": "A one-block ring of 24 stone, 9 blocks across: the outline for a small round tower or a well. Build it, then stack walls on it.",
+      "files": {
+        "litematic": "https://raw.githubusercontent.com/Greaby/minecraft-circles-schematics/main/schematics/circle-9x9.litematic"
+      },
+      "size": [
+        9,
+        1,
+        9
+      ],
+      "materials": {
+        "minecraft:stone": 24
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "design-only",
+      "author": "Greaby",
+      "license": "CC0-1.0",
+      "minecraft": "1.16",
+      "sourceUrl": "https://github.com/Greaby/minecraft-circles-schematics"
+    },
+    {
+      "id": "stone-ring-15",
+      "name": "Stone ring 15x15",
+      "category": "decoration",
+      "tags": [
+        "circle",
+        "ring",
+        "guide",
+        "tower",
+        "round"
+      ],
+      "description": "A one-block ring of 40 stone, 15 blocks across: the outline for a round tower. Build it, then stack walls on it.",
+      "files": {
+        "litematic": "https://raw.githubusercontent.com/Greaby/minecraft-circles-schematics/main/schematics/circle-15x15.litematic"
+      },
+      "size": [
+        15,
+        1,
+        15
+      ],
+      "materials": {
+        "minecraft:stone": 40
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "design-only",
+      "author": "Greaby",
+      "license": "CC0-1.0",
+      "minecraft": "1.16",
+      "sourceUrl": "https://github.com/Greaby/minecraft-circles-schematics"
+    },
+    {
+      "id": "stone-ring-21",
+      "name": "Stone ring 21x21",
+      "category": "decoration",
+      "tags": [
+        "circle",
+        "ring",
+        "guide",
+        "tower",
+        "round"
+      ],
+      "description": "A one-block ring of 56 stone, 21 blocks across: the outline for a wide tower or a small dome. Build it, then stack walls on it.",
+      "files": {
+        "litematic": "https://raw.githubusercontent.com/Greaby/minecraft-circles-schematics/main/schematics/circle-21x21.litematic"
+      },
+      "size": [
+        21,
+        1,
+        21
+      ],
+      "materials": {
+        "minecraft:stone": 56
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "design-only",
+      "author": "Greaby",
+      "license": "CC0-1.0",
+      "minecraft": "1.16",
+      "sourceUrl": "https://github.com/Greaby/minecraft-circles-schematics"
+    },
+    {
+      "id": "stone-ring-31",
+      "name": "Stone ring 31x31",
+      "category": "decoration",
+      "tags": [
+        "circle",
+        "ring",
+        "guide",
+        "tower",
+        "round"
+      ],
+      "description": "A one-block ring of 84 stone, 31 blocks across: the outline for a big dome, a round wall or an arena. Build it, then stack walls on it.",
+      "files": {
+        "litematic": "https://raw.githubusercontent.com/Greaby/minecraft-circles-schematics/main/schematics/circle-31x31.litematic"
+      },
+      "size": [
+        31,
+        1,
+        31
+      ],
+      "materials": {
+        "minecraft:stone": 84
+      },
+      "requirements": [],
+      "difficulty": "easy",
+      "verified": "design-only",
+      "author": "Greaby",
+      "license": "CC0-1.0",
+      "minecraft": "1.16",
+      "sourceUrl": "https://github.com/Greaby/minecraft-circles-schematics"
+    }
+  ]
+}

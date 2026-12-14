@@ -79,3 +79,11 @@ processResources {
                 "mcVersion": "26.4"
     }
 }
+
+// autopilot: bundle the built-in catalog library (folder library/, from branch library) into the jar as catalog/library/
+processResources {
+    from('library') {
+        into 'catalog/library'
+        include '**/*.json', '**/*.litematic', '**/*.schem', '**/*.schematic', '**/*.png', '**/*.md', '**/*.txt'
+    }
+}

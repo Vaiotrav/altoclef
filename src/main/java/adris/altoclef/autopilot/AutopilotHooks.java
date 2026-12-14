@@ -10,12 +10,18 @@ public final class AutopilotHooks {
    private AutopilotHooks() {
    }
 
-   /** From the client entrypoint: load settings and saved plans, listen to ticks. */
+   /** From the client entrypoint: load settings and saved plans, listen to ticks; load the catalog in the background. */
    public static void onClientInit() {
       try {
          Autopilot.get().init();
       } catch (Throwable t) {
          Debug.logWarning("Autopilot failed to start: " + t);
+      }
+
+      try {
+         adris.altoclef.catalog.Catalog.get().init();
+      } catch (Throwable t) {
+         Debug.logWarning("Autopilot catalog failed to start: " + t);
       }
    }
 

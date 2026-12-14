@@ -114,3 +114,115 @@ sections are added at the end of each part.
 
 - A project without a position is built in front of the player: 2 free blocks between the player and the build,
   centred on the line of sight, at feet level. The chosen corner is written to the history.
+
+## Catalog (Part 2)
+
+### Code layout
+
+- `adris.altoclef.catalog.core`: no Minecraft classes. Index parsing (`IndexParser`, format 1, unknown fields
+  ignored), where files may come from (`Locations`), search and filters (`CatalogQuery`), materials against inventory
+  and depot (`MaterialsCheck`), version warnings (`VersionCheck`), open licenses (`Licenses`), turning a GitHub file
+  list into entries (`GitHubListing`), `catalog-sources.json` (`SourcesConfig`) and merging sources (`Merge`). Tested
+  in `src/test/java/adris/altoclef/catalog/core`.
+- `adris.altoclef.catalog`: `Catalog` (sources, background loading, downloads), `CatalogHttp` (https, saved copies),
+  `GetIt` (download -> materials -> placement box -> project -> Build goal) and `CatalogCommands` (`@ap catalog`).
+- No new hooks in shared AltoClef files: the catalog starts from the existing `AutopilotHooks.onClientInit()` and
+  its commands are `@autopilot catalog ...`. The only shared-file change is a `processResources` block in
+  `build.gradle` marked `// autopilot` that copies folder `library/` (from branch `library`) into the jar as
+  `catalog/library/`.
+
+### Sources, in order
+
+1. **Built-in library** (branch `library`, `library/index.json`): bundled in the jar by the build. Its online index
+   (`https://raw.githubusercontent.com/Vaiotrav/altoclef/library/library/index.json`) is checked for updates (at most
+   every 6 hours); when it loads and has entries it is used, otherwise the jar's copy. A library file that can't be
+   downloaded falls back to the jar's copy of the same entry. Branch `library` did not exist yet when Part 2 was
+   pushed: the source then says "Not in this AltoClef build yet" and the next build after the merge bundles it.
+2. **Lists** in `altoclef/catalog-sources.json` (`lists`): `index.json` files in the same format, from an https link
+   or a path on this computer. One example ships in the jar and is written to `altoclef/catalog-example/index.json`:
+   four stone rings by Greaby (CC0-1.0), pointing at their files on GitHub. Their size and stone count were read
+   from the files themselves; they were saved by Minecraft 1.16 (data version 2580), which the list says.
+3. **Community GitHub repositories** (`github` in the same file).
+
+When two sources list the same file, the earlier source's entry is kept (so a list can describe community files
+better). Entries are never mixed between sources.
+
+Where files may be: a list from the internet may only point at `https` files. Only the jar's own library may use
+files inside the jar (`resource:/catalog/...`), and only lists on this computer may use files on this computer.
+Plain `http` is never used.
+
+### Online sources chosen, and why
+
+The brief allows sites with programmatic access allowed by their terms: a public API, direct-download links, or
+GitHub repositories under open licenses. Chosen:
+
+- **GitHub's REST API** (`api.github.com`, documented and public; unauthenticated use is allowed at 60 requests an
+  hour) to read a repository's license and file list, and **raw.githubusercontent.com** for the files (direct
+  links). A repository is used only while GitHub reports an open license for it (CC0, MIT, Apache, BSD, ISC, Zlib,
+  Unlicense, 0BSD, CC-BY(-SA) 3.0/4.0, MPL, (L)GPL-3.0, WTFPL); this is checked again on every refresh, so a
+  repository that drops its license disappears from the catalog.
+- `DuskScorpio/Scorpio-File-Downloads` (CC0-1.0): about 85 Litematica files of technical farms by Scorpio (folder
+  `Need Testing/` left out). Files whose names end in "by <name>" are credited to that person ("shared by
+  DuskScorpio"). Cages, TNT dupers, mob switches, loaders, sorters and piston retracts are filed as utility, the
+  rest as farms.
+- `Greaby/minecraft-circles-schematics` (CC0-1.0): 64 flat circle guides, 1x1 to 64x64.
+
+Every entry shows author, license and a link to the page that gets the credit. Files are downloaded from where
+they are published when the player presses Get it; nothing third-party is in the jar (the example list holds only
+links).
+
+### Online sources rejected
+
+- Schematic websites without an API whose terms do not allow automated downloading or scraping, or that need an
+  account to download: Planet Minecraft, GrabCraft, minecraft-schematics.com, 9minecraft, ResourcePack.net,
+  minecraftmaps.com, shulkr.com, mineschematic.com.
+- CreateMod.com: schematics for the Create mod, not readable by Baritone, and no public API.
+- BuiltByBit (and sellers there): paid marketplace.
+- CurseForge: its API needs a personal key and its terms restrict passing files on.
+- Modrinth: no schematic project type (and `modrinth.com` was blocked in this build session).
+- Storage Tech 2 archive: its sites (`storage-tech-2.github.io`, `storage-tech-2-github-io.pages.dev`) were blocked
+  in this build session, so terms and per-design licenses could not be checked. It can be added later as a list or
+  a GitHub source if its license allows.
+- GitHub collections without a license (no license means all rights reserved): BavouilleDev, eternum, DaPiCu,
+  jacob124373, IfNullThenVoid, DevRedOWL, cornernote and similar; JahelCuadrado/schematic-vault; the rom1504 dataset
+  (collected from other sites, so the files' own terms are unknown).
+
+### Network
+
+- `HttpURLConnection` (part of every Java runtime), https only, following redirects only within https. The
+  User-Agent is generic (`AltoClef-Autopilot-Catalog/1`); nothing about the player is sent.
+- Every answer is saved in `altoclef/catalog-cache/http/` and asked for again with its ETag, so unchanged lists cost
+  almost nothing (GitHub does not count those answers against its hourly limit). Saved copies are used for: library
+  6 hours, lists 1 hour, GitHub file lists 12 hours, schematic files 1 day, preview images 1 week.
+- Game start loads only what needs no internet (the jar's library, lists on this computer, saved copies). The
+  catalog looks online when it is opened (at most every 10 minutes) and when Refresh is pressed.
+- When a site says "too many requests" (GitHub's 403 or 429 with its limit headers), the catalog waits as long as it
+  asks (at most 2 hours) and shows the saved copy meanwhile. After a failed download a normal check waits 30 minutes
+  before trying again; Refresh tries at once.
+- Index files up to 4 MB, GitHub file lists up to 16 MB, schematics up to 16 MB, images up to 4 MB.
+- `checkCatalogUpdates: false` in `autopilot_settings.json` turns off all online checks (saved copies stay).
+  Get it still downloads the file you asked for.
+
+### Get it
+
+- Download (or copy) the file to `schematics/altoclef-catalog/<source>/<entry id>.<litematic|schem|schematic>`,
+  next to Baritone's and Litematica's own schematics, then read it with Baritone's own readers. The file decides the
+  size and the materials (one item per block, two for double slabs); items only the index lists (water or lava
+  buckets, spawn eggs) are kept. What a file holds is remembered by its SHA-256 in
+  `altoclef/catalog-cache/details.json`.
+- Materials are compared with the inventory plus the depot. Items AltoClef can't get by itself are marked "bring
+  these yourself".
+- The placement preview is a Baritone selection box (Baritone draws selections by default, through blocks): in front
+  of the player with 2 free blocks between, centred on the line of sight, at feet level. "Here" places it again in
+  front of where you stand.
+- Build here adds a project (with that corner, the file, materials, requirements, output, author, license, link) and
+  starts `@autopilot start build <project>`, so the job journal records it like any other goal: Autopilot gathers
+  what is missing (from the depot first) and builds it. Farms are then added to the farm list.
+- One Get it at a time. Leaving the world or the dimension cancels it and removes the box.
+
+### Shown to the player
+
+- Verified status in words: "tested" (game test), "checked design", "untested". Community files are always
+  "untested".
+- Version warning: farms made for another version get a strong warning (mechanics change between versions); builds
+  a mild one (a few blocks may have changed); entries without a version warn only for farms.
