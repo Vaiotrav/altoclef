@@ -171,17 +171,151 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   **Scan**, **Sort**, **Expand +1** and **Set depot here**; the right side shows the sections with free slots and the
   keep-list.
 
+### Projects and schematic files
+
+```text
+@schem list [filter]                         files in .minecraft/schematics with size and block count
+@schem materials [name|#id]                  bill of materials: need, on you, in storage, missing
+@schem place <name> [rotate 90|180|270] [mirror x|z]
+                                             put a design where you look (outline preview, not built yet)
+@schem nudge <dx> <dy> <dz>                  move it; or by direction: @schem nudge forward 2 / back / left / right / up / down / north ...
+@schem rotate [90|180|270|left|right]        turn it in place (default 90 clockwise)
+@schem mirror x|z                            mirror it east-west (x) or north-south (z)
+@schem here                                  move it to where you look now
+@schem confirm                               make it a project
+@schem cancel                                drop it
+@schem substitute <from> <to|skip|reset>     build another block instead, leave it out, or undo
+@schem gather | build [#id]                  same as @project <id> gather | build
+@schem options [#id] flight on|off           fly up to high layers with Meteor's flight module (off by default)
+@schem options [#id] terrain keep|clear      where the design has air: clear what is there (default) or keep it
+@schem save [#id|pending] [name] [schem]     write the design as placed into the schematics folder (.litematic unless schem)
+@schem preview [#id]                         show or hide a project's outline for 2 minutes
+@projects                                    projects in this world with progress
+@project <id> build | gather | materials | preview | pause | remove | select | options ...
+```
+
+Example, with a file `keep.litematic` in `.minecraft/schematics`:
+
+```text
+@depot set               (once, standing among your chests)
+@schem place keep        (look at the ground where it should go)
+@schem confirm
+@project 1 gather
+@project 1 build
+```
+
+- **Files:** Litematica `.litematic` (all regions merged), Sponge/WorldEdit `.schem` (versions 1-3), MCEdit/old
+  WorldEdit `.schematic` (old number ids converted) and vanilla structure-block `.nbt` (cells the structure leaves out
+  are left alone). Subfolders are listed as `folder/name`; a unique start of the name is enough. Files are read on a
+  background thread, and empty space around the design is trimmed.
+- **Placing:** the design starts at the block you look at (up to 96 blocks away; grass, flowers, snow and water are
+  built over) or 2 blocks in front of you, runs away from you, centred sideways, with its front (the file's north side)
+  toward you. The box and the bottom layer are outlined in yellow, with an arrow pointing out of the front (particles if
+  the outline can't be drawn). Turning keeps the near edge where you aimed, so turning four times puts it back.
+  Nothing is built until `@schem confirm`; one placement at a time per world.
+- **Materials:** doors, beds and tall plants count once; double slabs count 2; candles, sea pickles, turtle eggs, snow
+  layers and petals by their number; waterlogged blocks and water need water (buckets, refilled); wall torches, signs,
+  banners and heads use their item; crops need seeds; potted plants a flower pot plus the plant; farmland and paths are
+  placed as dirt. Air and structure void are left out. Blocks nobody can gather in survival (bedrock, spawners, command
+  and structure blocks, barriers, light, portals, reinforced deepslate, budding amethyst, infested blocks, ...) are
+  listed separately and skipped unless you swap them: `@schem substitute bedrock stone`.
+- **Projects** are saved per world in `altoclef/projects.json`, with each design in
+  `altoclef/projects/<world>/<id>.schem` (turning and swaps are applied when building, the file stays as loaded).
+  The creeper farm site shows up as a project too; its build, gather and materials run the `@farm` commands.
+- **Gather** collects what the layers not yet built need, minus what you carry and what the depot and furnace-bank
+  chests hold, in inventory-sized batches with AltoClef's normal recipes (smelting goes to the furnace bank when there
+  is one), and stores each batch in the depot. What AltoClef can't get is listed at the end.
+- **Build** goes layer by layer from the bottom with Baritone's builder. Before each layer it takes from the depot (or
+  bank chests) what this layer needs plus as many following layers as fit (3 slots kept free), and stops with a message
+  naming the item when neither has it. Where the design has air it clears what is there (`terrain keep` leaves it).
+  After Baritone it finishes the details itself: second slabs, extra candles/pickles/eggs/snow layers/petals,
+  waterlogging, and water/lava sources from buckets. Blocks that still can't be placed after several tries are skipped
+  and counted; build a finished project again to check every layer and retry them. Dug-up junk goes into the depot;
+  scaffold blocks come from storage (64 cobblestone or dirt) or are mined. Baritone settings it changes are restored
+  when it stops.
+- **Progress** shows in the action bar (`Project #1 keep: layer 5/14 - 1200/3400 blocks (35%)`), is saved at every
+  layer and every 30 s, and `@project <id> build` / `gather` resume after a disconnect like other long jobs.
+- **Save:** `@schem save` writes the design turned as placed, with swaps applied, to the schematics folder
+  (never over an existing file), so Litematica or WorldEdit can use it.
+- **H screen, Projects tab:** projects with progress bars and status; for the selected one a materials checklist
+  (need, on you, stored, missing; missing first) and **Gather**, **Build**, **Pause**, **Preview**, **Remove** (click
+  twice), **Materials**, **Flight** and **Terrain**. **Schematic files** lists the files with sizes: **Place where I
+  look** (or double-click), **Materials in chat**, **Refresh**. While a design is being placed: **Rotate**,
+  **Mirror X/Z**, **Forward/Back/Left/Right/Up/Down**, **Move here**, **Confirm**, **Cancel**.
+
+### Generators (original designs)
+
+`@gen` makes a design from your numbers and a seed, the same words always giving the same design, and puts it where
+you look like `@schem place` does: a yellow outline with its front toward you, nothing built until you confirm.
+Every design is made here, block by block; none is copied from a published build.
+[Pictures of every style with two seeds](docs/previews/index.md).
+
+```text
+@gen wall <length> <height> [style] [seed]           curtain wall, length 5-256, height 6-48 (default 24 12 stone)
+@gen house <width> <depth> [floors] [style] [seed]   timber-framed house, 5-31 x 5-25, 1-4 floors (default 9 7 2 oak)
+@gen tower <radius> <height> [style] [seed]          round tower, radius 3-16, 8-64 high to the eaves (default 5 20)
+@gen castle [size] [style] [seed]                    walls, 4 corner towers, gatehouse, keep; 28-96 or small/medium/large (32/40/56)
+@gen statue <skin> [scale] [palette] [pose]          a player skin in blocks: scale 0.5-3 (1 = 32 tall), stand or wave
+@gen confirm | cancel                                make it a project / drop it
+@gen again                                           same design with another seed, in the same spot
+@gen preview                                         where it is, what it is and its biggest needs
+@gen nudge | rotate | mirror | here | materials ...  same as @schem nudge / rotate / mirror / here / materials
+@gen styles                                          the styles, palettes and poses
+```
+
+Styles: walls, towers and castles `stone`, `sand`, `deepslate`, `overgrown`; houses `oak`, `spruce`, `dark_oak`,
+`birch`. Without a seed a random one is picked and shown, so a design you like can be made again (`@gen wall 24 12
+stone 4821`); `@gen again` keeps the numbers and style and tries another seed. Walls take `nolanterns` too.
+
+Example, from nothing to a built wall:
+
+```text
+@depot set                 (once, standing among your chests)
+@gen wall 24 12 overgrown  (look at the ground where it should go)
+@gen confirm
+@project 1 gather
+@project 1 build
+```
+
+- **What you get:** walls with a stepped foot, pilasters and buttresses, sunk panels, a moulding at mid height,
+  corbels and machicolations under a crenellated parapet, arrow slits, and on the inner side a walkway with a railing,
+  lanterns and a ladder up (`overgrown` adds vines, bushes and crumbled leafy merlons; stones are weathered and mossy
+  by noise); houses with a stone ground floor, timber-framed upper floors jettied out over brackets, white infill,
+  shuttered windows, a steep stair roof with a cornice, a brick chimney with a smoking campfire, and furnished rooms
+  joined by a ladder; towers with plank floors every 5 blocks, a lantern under each, a ladder, slits, an arched door
+  and a cone roof; castles with curtain walls between four corner towers (entered from the wall walk), an arched gate
+  between two small towers (the raised portcullis shows as an iron bar in the arch), a keep with corner turrets, and a
+  path from the gate to the keep. Hidden insides are cobblestone, and a foundation goes under the whole footprint.
+- **Statues:** head 8x8x8, body 8x12x4, arms and legs 4x12x4 pixels (slim arms 3 wide), one block per pixel at
+  scale 1, on a stone-brick pedestal; the hat layer counts where it is drawn. Each block's colour is the average of
+  its texture from the game's own resource packs, matched in OKLab. Add `dither` to mix two blocks for in-between
+  colours, `slim` or `wide` to override the arm width.
+  - **Skin:** `me` (yours), the name of a PNG in `.minecraft/altoclef/statues/` (64x64 or old 64x32, HD skins too),
+    a player online on the server, or any player name (looked up from Mojang; downloaded skins are saved in that folder).
+  - **Palettes:** `natural` (stone, wood, sandstone and wool the bot can gather; default), `terracotta`, `wool`,
+    `concrete`, `all`. The bot can't dye blocks itself (except wool from sheep of that colour), so with terracotta and
+    concrete put the coloured blocks in the depot, or swap them: `@schem substitute white_concrete white_wool`.
+- **H screen, Generate tab:** pick wall/house/tower/castle/statue, set the numbers with **-** / **+** buttons, cycle
+  style, skin, palette and pose, **New seed**, then **Place where I look**. While it's placed the right side shows a
+  picture of it (front or from above) and its biggest needs, with **Confirm**, **Cancel**, **Rotate**, **Up/Down**,
+  **Forward/Back/Left/Right**, **Here** and **New seed**.
+- Designs are made on a background thread; colour matching and skin downloads never stall the game.
+
 ### Creeper sky farm
 
 ```text
 @farm site                 save your current X/Z (stand or boat over deep ocean) as the farm centre
-@farm status               site, build stage, missing materials
-@farm materials            exact bill of materials from the design (have = inventory + bank chests)
-@farm gather               queue everything still missing; it all ends up in the bank chests
-@farm build                build it (resumes at the saved stage after @stop)
-@farm stash                put farm materials from the inventory into the bank chests
+@farm status               site, build stage, ladder from the sea, missing materials
+@farm materials            exact bill of materials from the design (have = inventory + depot + bank chests)
+@farm gather               queue everything still missing; it all ends up in the depot (or the bank chests)
+@farm build                build it (resumes at the saved stage after @stop); also repairs the ladder from the sea
+@farm collect              empty the farm chests into the depot: up the ladder from the sea and back
+@farm afk [minutes|off]    stand on the AFK platform so the farm runs; with minutes, auto-collect that often
+@farm stash                put farm materials from the inventory into the depot (or the bank chests)
 @farm options floors <n>   default 4
 @farm options flight on|off
+@farm options access ladder|none      the ladder from the sea up to the farm (default ladder)
+@farm options collect <minutes>|off   auto-collect while AFK, 5-600 minutes (default off)
 ```
 
 The farm is code (`farm/CreeperFarmDesign.java`), fed to Baritone's builder as an `ISchematic`, no schematic file.
@@ -199,30 +333,59 @@ Default: bottom floor at Y=200, 4 floors stacked every 3 blocks.
 - A cobblestone pillar with a ladder goes from the collection room (corridor on the east side) up to the AFK platform:
   5x5 glass with a fence edge, 30 blocks above the roof (Y=242 with 4 floors), straight above the hole. From there
   every pad is 24-128 blocks away and the ocean floor is more than 128 blocks below.
-- 4 floors need: 3109 cobblestone, 1024 wooden trapdoors, 112 glass, 71 ladders, 15 fences, 10 torches, 4 chests,
-  4 hoppers, 8 buckets, plus 192 dirt for scaffold (removed at the end). `@farm materials` prints it for any floor count.
+- **Ladder from the sea** (`@farm options access ladder`, the default): a second cobblestone pillar with a ladder on
+  its west side, from the sea surface up to the corridor floor (Y=62 to Y=171 with the default height), on the farm's
+  east side 10 blocks east and 1 block south of the centre (`@farm status` shows where its foot is). A cobblestone step
+  at the water line lets you climb out of the sea onto it, and the corridor floor over it becomes a ladder too (the
+  hatch), so one ladder runs from the water to the AFK platform. Fall down it and the rungs catch you.
+- 4 floors need: 3219 cobblestone, 1024 wooden trapdoors, 181 ladders, 112 glass, 15 fences, 10 torches, 4 chests,
+  4 hoppers, 8 buckets, plus 192 dirt for scaffold (removed at the end). 110 of the cobblestone and 110 of the ladders
+  are the ladder from the sea (one is used twice: it holds the top of the column until the room's floor replaces it);
+  with `access none` it is 3109 cobblestone and 71 ladders. `@farm materials` prints it for any floor count.
 
-`@farm gather` needs a furnace bank. It queues (via the command queue) `smelt charcoal`, `smelt glass`, `get hopper`,
-`get bucket` (iron is smelted at the bank automatically), the small parts, and then trapdoors, dirt and cobblestone in
-inventory-sized batches, each followed by `@farm stash`. Full bank chests get another chest added to the end of the
-row. After `@stop`, run `@farm gather` again: it re-queues only what is still missing (inventory + bank chests).
+`@farm gather` needs a depot (or a furnace bank) to store into. It queues (via the command queue) `smelt charcoal`,
+`smelt glass`, `get hopper`, `get bucket` (smelting at the furnace bank when there is one, otherwise with a single
+furnace), the small parts, and then trapdoors, dirt and cobblestone in inventory-sized batches, each followed by
+`@farm stash`. A full depot grows by itself (`depotAutoExpand`). After `@stop`, run `@farm gather` again: it re-queues
+only what is still missing (inventory + depot + bank chests).
 
-`@farm build` works stage by stage: collection room/shaft/ladder, hoppers (checked to face down), water basin, then per
-floor the blocks and its 8 water sources, then trapdoors/roof/AFK platform, then scaffold removal. Before each stage it
-checks the inventory and fetches materials from the bank chests if needed (it stops and asks for `@farm gather` when
-the bank has none). It gets to the site with Baritone, fills buckets in the ocean, and goes up either with Meteor's
-**flight** module (see below) or by letting Baritone pillar up with dirt. Water comes from buckets: first from the
-ocean, then refilled at the room's basin. Baritone settings it changes while building (`buildInLayers`,
-`buildIgnoreProperties`, `acceptableThrowawayItems` = dirt, `allowPlace`, `breakFromAbove`, `buildIgnoreExisting`) are
-restored when it stops. Progress is in the action bar and saved in `altoclef/creeper_farm.json`.
+`@farm build` works stage by stage: first the ladder from the sea, then collection room/shaft/ladder, the hatch into
+the corridor, hoppers (checked to face down), water basin, then per floor the blocks and its 8 water sources, then
+trapdoors/roof/AFK platform, then scaffold removal. Before each stage it loads materials from the depot first, then the
+furnace bank chest (it stops and asks for `@farm gather` when neither has them). It gets to the site with Baritone and
+fills buckets in the ocean. Water comes from buckets: first from the ocean, then refilled at the room's basin.
+Baritone settings it changes while building (`buildInLayers`, `buildIgnoreProperties`, `acceptableThrowawayItems` =
+dirt, `allowPlace`, `breakFromAbove`, `buildIgnoreExisting`) are restored when it stops. Progress is in the action
+bar and saved in `altoclef/creeper_farm.json`.
 
-Flight assist: if Meteor Client is installed and `@farm options flight` is on (default), `@farm build` switches
-Meteor's `flight` module on (by reflection) only to fly straight up beside the access pillar, places the first pillar
-block if there is none, and switches flight off again on landing (also on `@stop`). It is not used for anything else;
-NoFall is never touched. Without Meteor it pillars up instead.
+- **Building the ladder from the sea:** the bot swims to the column's foot, puts down the step, and then climbs as it
+  builds, the way a player would: a cobblestone block on the pillar, a ladder on its west face, up one rung, and so on
+  up to the room's height (digging out kelp or stray blocks in the way), then steps off on top of the pillar. It works
+  from what is already there, so after a disconnect it carries on from the last rung. If it gets stuck (something in
+  the way, out of cobblestone or ladders, no safe way down), it stops and says what is wrong and what to do.
+- **Getting up and down:** once the ladder and its hatch are built, every trip up to the farm and back down to the
+  depot (materials, `@farm collect`, `@farm afk`) is by that ladder: it climbs up and lets itself drop down the rungs.
+  Meanwhile Baritone may not break or place blocks in the farm or the column, so nothing gets dug through.
+- **Repairs:** each `@farm build` run checks the column once it is close enough to see it; missing blocks or a lost
+  hatch ladder are put back first. Run `@farm build` near a finished farm to check it this way.
+- **Without the ladder** (`@farm options access none`, or before it is built), `@farm build` goes up either with
+  Meteor's **flight** module (below) or by letting Baritone pillar up with dirt. `@farm afk` and `@farm collect` then
+  only start from inside the farm (go up yourself first); `@farm collect` fills your inventory and leaves the way down
+  to you, and auto-collect is skipped (it says so and AFK carries on).
 
-The ladder starts in the collection room, so there is no way up from the sea once the scaffold is removed: fly up,
-pillar, or let `@farm build` take you.
+`@farm collect` goes up to the collection room, shift-clicks the farm chests into the inventory (one slot kept free),
+comes down and stores it all in the depot (or the furnace bank's chest), and goes again while the chests still had
+more. `@farm afk` goes up to the AFK platform and stands there until `@stop`; with auto-collect (`@farm afk 30`, or
+`@farm options collect 30`) it empties the chests every 30 minutes and climbs back. Both resume after a disconnect.
+
+Flight assist: if Meteor Client is installed and `@farm options flight` is on (default), and there is no finished
+ladder from the sea, `@farm build` switches Meteor's `flight` module on (by reflection) only to fly straight up beside
+the farm's pillar, places the first pillar block if there is none, and switches flight off again on landing (also on
+`@stop`). It is not used for anything else; NoFall is never touched. Without Meteor it pillars up instead.
+
+**H screen, Projects tab:** the farm is listed as a project (its **Gather**, **Build** and **Materials** run the
+`@farm` commands). With it selected there are also **Collect**, **AFK**, **Auto** (cycles auto-collect off / 15 / 30 /
+60 / 120 minutes), **Flight** and **Access** (ladder / none).
 
 ### Resume after a disconnect (job journal)
 
@@ -233,8 +396,9 @@ pillar, or let `@farm build` take you.
 @resume status             show what is saved
 ```
 
-- The running job (`@get`, `@smelt`, `@farm build`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and
-  the commands still in the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
+- The running job (`@get`, `@smelt`, `@farm build`, `@farm afk`, `@farm collect`, `@project 1 build`,
+  `@project 1 gather`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and the commands still in
+  the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
   changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
 - Join the same world or server in the same dimension while nothing runs, and chat shows
   `Unfinished job: @farm build - stage 3/9: ... [Resume] [Dismiss]` (click one). The H screen shows the same as a
@@ -261,7 +425,7 @@ pillar, or let `@farm build` take you.
 The old hard-wired `Ctrl` + `K` stop is gone (it also toggled Iris shaders); rebind "Stop bot" if you want
 another key.
 
-**Command screen (H):** tabs at the top (Commands, Depot); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
+**Command screen (H):** tabs at the top (Commands, Depot, Projects, Generate; short names on narrow screens); H reopens the tab used last. Commands tab: search box and item/mob grid (click to select, double- or right-click to Get/Hunt,
 scroll wheel scrolls), quantity box, a hunt row (Radius 16/32/48/64, "Any hostile", "Collect drops"), goto
 box (`x y z`, `x z`, `y`, or a dimension), buttons Get, Smelt, Equip, Hunt, Goto, Stop, Pause/Resume, and a free-form
 command line (Enter runs it). Hunt uses the quantity box as the count (`all` or empty = every one in the

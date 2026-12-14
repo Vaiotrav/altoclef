@@ -32,6 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +46,11 @@ import net.minecraft.world.phys.Vec3;
  * block by block. Water stages place sources with buckets, refilling at the room's infinite basin (or the ocean
  * before the basin exists). The last stage removes dirt scaffold around the farm. Progress is saved per stage in
  * {@code altoclef/creeper_farm.json}, so {@code @farm build} resumes after {@code @stop}.</p>
+ *
+ * <p>With the access option, the ladder from the sea up to the collection room ({@link AccessLadderTask}) is built
+ * before anything else (on a farm built earlier, too), climbing it as it goes. Once the base stage has laid the
+ * corridor floor, the hatch over the ladder is opened into a ladder ({@link OpenHatchTask}); from then on the bot gets
+ * back up to the farm by that ladder ({@link FarmLadderTask}) instead of flying or pillaring.</p>
  */
 public class FarmBuildTask extends Task {
    private static final int SEA_Y = 62;
@@ -71,6 +77,11 @@ public class FarmBuildTask extends Task {
    private boolean flightFailed;
    private long ascendStartMs;
    private int airPlaceWait;
+   // access ladder from the sea
+   private AccessLadderTask accessTask;
+   private OpenHatchTask hatchTask;
+   private FarmLadderTask ladderTrip;
+   private boolean accessChecked;
 
    public FarmBuildTask() {
    }
@@ -105,6 +116,10 @@ public class FarmBuildTask extends Task {
       this.builderFor = null;
       this.loadTask = null;
       this.ascendStartMs = 0;
+      this.accessTask = null;
+      this.hatchTask = null;
+      this.ladderTrip = null;
+      this.accessChecked = false;
    }
 
    @Override
@@ -184,8 +199,11 @@ public class FarmBuildTask extends Task {
       }
 
       AltoClef mod = this.mod();
-      if (this.site.stage >= this.stages.size()) {
-         this.stopWith("finished. AFK spot: " + this.design.afkSpot().toShortString() + " (ladder from the collection room).");
+      this.checkAccess();
+      Stage stage = this.currentStage();
+      if (stage == null) {
+         this.stopWith("finished. AFK spot: " + this.design.afkSpot().toShortString() + " (ladder from the collection room"
+            + (this.design.access ? ", which a ladder from the sea at " + this.design.accessFoot().getX() + " " + this.design.accessFoot().getZ() + " reaches" : "") + ").");
          return null;
       }
 
@@ -194,9 +212,10 @@ public class FarmBuildTask extends Task {
          return null;
       }
 
-      Stage stage = this.stages.get(this.site.stage);
       this.showOverlay(stage);
-      boolean onSite = this.onSite();
+      boolean access = stage.kind() == StageKind.ACCESS;
+      // The access column is checked wherever it is loaded (it starts at the sea); the farm only once there.
+      boolean onSite = access ? mod.getChunkTracker().isChunkLoaded(this.design.accessFoot()) : this.onSite();
       if (onSite && ++this.scanTicks % 20 == 1) {
          this.rescan(stage);
       }
@@ -212,6 +231,13 @@ public class FarmBuildTask extends Task {
          return null;
       }
 
+      if (access) {
+         // It gets there and climbs by itself.
+         this.stopBuilder();
+         MeteorFlight.releaseIfOurs();
+         return this.accessTick(stage);
+      }
+
       // 2) Get there.
       if (!onSite) {
          this.stopBuilder();
@@ -225,19 +251,137 @@ public class FarmBuildTask extends Task {
          case BUILD -> this.buildTick(stage);
          case WATER -> this.waterTick(stage);
          case CLEANUP -> this.cleanupTick(stage);
+         case ACCESS -> this.accessTick(stage);
+         case HATCH -> this.hatchTick(stage);
       };
+   }
+
+   /**
+    * What to work on: the access column before anything else (it is the way up without flying); the hatch into the
+    * corridor as soon as the base stage (which lays the corridor floor) is done; the numbered stages; null when all done.
+    */
+   private Stage currentStage() {
+      boolean access = this.design.access;
+      if (access && !this.site.accessBuilt) {
+         return this.design.accessStage();
+      }
+
+      if (access && !this.site.hatchOpen && this.site.stage >= 1) {
+         return this.design.hatchStage();
+      }
+
+      if (this.site.stage < this.stages.size()) {
+         return this.stages.get(this.site.stage);
+      }
+
+      return null;
+   }
+
+   /**
+    * Once a run, as soon as the access column is loaded: if blocks of it are gone (or its hatch ladder), it is marked
+    * unbuilt again, so this run puts it right before anything else.
+    */
+   private void checkAccess() {
+      if (this.accessChecked || !this.design.access || !this.site.accessBuilt) {
+         return;
+      }
+
+      AltoClef mod = this.mod();
+      if (!mod.getChunkTracker().isChunkLoaded(this.design.accessFoot())) {
+         return;
+      }
+
+      this.accessChecked = true;
+      int missing = 0;
+      for (CreeperFarmDesign.AccessCell c : this.design.accessCells()) {
+         if (!FarmSchematic.isCorrect(c.cell(), mod.getWorld().getBlockState(c.pos()), mod.getWorld(), c.pos())) {
+            missing++;
+         }
+      }
+
+      boolean hatchGone = this.site.hatchOpen && !(mod.getWorld().getBlockState(this.design.hatch()).getBlock() instanceof LadderBlock);
+      if (missing == 0 && !hatchGone) {
+         return;
+      }
+
+      if (missing > 0) {
+         this.site.accessBuilt = false;
+      }
+
+      if (hatchGone) {
+         this.site.hatchOpen = false;
+      }
+
+      FarmSite.save();
+      Debug.logMessage("Farm build: the ladder from the sea " + (missing > 0 ? "is missing " + missing + " block" + (missing == 1 ? "" : "s") : "has lost its hatch ladder")
+         + "; putting it right first.");
+   }
+
+   /** The access column, built by climbing it; done marks it built, a failure stops the farm build with its reason. */
+   private Task accessTick(Stage stage) {
+      if (this.accessTask == null) {
+         this.accessTask = new AccessLadderTask(this.design);
+      }
+
+      if (this.accessTask.isFinished()) {
+         String failure = this.accessTask.failure();
+         this.accessTask = null;
+         if (failure != null) {
+            this.stopWith(failure);
+         } else {
+            this.advance(stage);
+         }
+
+         return null;
+      }
+
+      return this.accessTask;
+   }
+
+   /** The hatch over the access ladder, opened from the corridor once its floor is laid. */
+   private Task hatchTick(Stage stage) {
+      if (this.hatchTask == null) {
+         this.hatchTask = new OpenHatchTask(this.design, true);
+      }
+
+      if (this.hatchTask.isFinished()) {
+         String failure = this.hatchTask.failure();
+         this.hatchTask = null;
+         if (failure != null) {
+            this.stopWith(failure);
+         } else {
+            this.advance(stage);
+         }
+
+         return null;
+      }
+
+      return this.hatchTask;
    }
 
    private void advance(Stage stage) {
       this.stopBuilder();
-      this.site.stage++;
+      if (stage.kind() == StageKind.ACCESS) {
+         this.site.accessBuilt = true;
+         // Built onto a farm whose corridor floor was already laid, the column's last step opened the hatch for good.
+         this.site.hatchOpen = this.site.stage >= 1 && this.mod().getWorld().getBlockState(this.design.hatch()).getBlock() instanceof LadderBlock;
+      } else if (stage.kind() == StageKind.HATCH) {
+         this.site.hatchOpen = true;
+      } else {
+         this.site.stage++;
+      }
+
       FarmSite.save();
       this.restarts = 0;
       this.lastIncorrect = Integer.MAX_VALUE;
       this.cachedIncorrect = -1;
       this.scanTicks = 0;
       this.lastProgressMs = System.currentTimeMillis();
-      Debug.logMessage("Farm build: " + stage.label() + " done (" + this.site.stage + "/" + this.stages.size() + ").");
+      Debug.logMessage("Farm build: " + stage.label() + " done" + (this.numbered(stage) ? " (" + this.site.stage + "/" + this.stages.size() + ")" : "") + ".");
+   }
+
+   private boolean numbered(Stage stage) {
+      return stage.kind() != StageKind.ACCESS && stage.kind() != StageKind.HATCH;
    }
 
    private boolean onSite() {
@@ -258,6 +402,32 @@ public class FarmBuildTask extends Task {
 
    private List<BlockPos> stagePositions(Stage stage, List<Cell> cellsOut) {
       List<BlockPos> out = new ArrayList<>();
+      if (stage.kind() == StageKind.ACCESS) {
+         for (CreeperFarmDesign.AccessCell c : this.design.accessCells()) {
+            out.add(c.pos());
+            if (cellsOut != null) {
+               cellsOut.add(c.cell());
+            }
+         }
+
+         // And the ladder in the hatch at the top (the way off the column).
+         out.add(this.design.hatch());
+         if (cellsOut != null) {
+            cellsOut.add(Cell.LADDER);
+         }
+
+         return out;
+      }
+
+      if (stage.kind() == StageKind.HATCH) {
+         out.add(this.design.hatch());
+         if (cellsOut != null) {
+            cellsOut.add(Cell.LADDER);
+         }
+
+         return out;
+      }
+
       for (int dy = stage.dyMin(); dy <= stage.dyMax(); dy++) {
          int y = dy + CreeperFarmDesign.BELOW;
          for (int x = 0; x < CreeperFarmDesign.WIDTH_X; x++) {
@@ -435,6 +605,11 @@ public class FarmBuildTask extends Task {
    private Map<Item, Integer> planLoad() {
       AltoClef mod = this.mod();
       List<Map<String, Integer>> stageNeeds = new ArrayList<>();
+      Stage current = this.currentStage();
+      if (current != null && !this.numbered(current)) {
+         stageNeeds.add(current.kind() == StageKind.ACCESS && this.cachedIncorrect >= 0 ? new LinkedHashMap<>(this.cachedNeeds) : this.fullNeeds(current));
+      }
+
       for (int i = this.site.stage; i < this.stages.size(); i++) {
          stageNeeds.add(this.fullNeeds(this.stages.get(i)));
       }
@@ -493,7 +668,9 @@ public class FarmBuildTask extends Task {
 
    private Task travelTask(Stage stage) {
       AltoClef mod = this.mod();
-      BlockPos approach = this.design.worldAtDy(24, 0, 11);
+      // With the access ladder and its hatch done, the way up is that ladder.
+      boolean ladder = this.design.access && this.site.accessBuilt && this.site.hatchOpen;
+      BlockPos approach = ladder ? this.design.accessFoot() : this.design.worldAtDy(24, 0, 11);
       double dx = mod.getPlayer().getX() - (approach.getX() + 0.5);
       double dz = mod.getPlayer().getZ() - (approach.getZ() + 0.5);
       boolean nearColumn = dx * dx + dz * dz < 16.0;
@@ -512,6 +689,21 @@ public class FarmBuildTask extends Task {
 
       if (!mod.getChunkTracker().isChunkLoaded(this.design.pillarColumn(-29))) {
          return new GetToXZTask(approach.getX(), approach.getZ());
+      }
+
+      if (ladder) {
+         if (this.ladderTrip == null || this.ladderTrip.isFinished() && this.ladderTrip.failure() == null) {
+            this.ladderTrip = new FarmLadderTask(this.design, FarmLadderTask.Exit.ROOM);
+         }
+
+         if (this.ladderTrip.isFinished()) {
+            this.stopWith(this.ladderTrip.failure());
+            this.ladderTrip = null;
+            return null;
+         }
+
+         this.setDebugState("Climbing the access ladder up to the farm");
+         return this.ladderTrip;
       }
 
       BlockPos top = this.pillarTop();
@@ -819,15 +1011,14 @@ public class FarmBuildTask extends Task {
       }
 
       String detail = switch (stage.kind()) {
-         case BUILD -> this.cachedIncorrect >= 0 ? this.cachedIncorrect + " blocks left" : "";
+         case BUILD, HATCH, ACCESS -> this.cachedIncorrect >= 0 ? this.cachedIncorrect + " blocks left" : "";
          case WATER -> "water";
          case CLEANUP -> this.cleanupLeft >= 0 ? this.cleanupLeft + " scaffold left" : "";
       };
-      adris.altoclef.journal.JobJournal.get().progress("stage " + (this.site.stage + 1) + "/" + this.stages.size() + ": " + stage.label(), detail);
+      String step = this.numbered(stage) ? (this.site.stage + 1) + "/" + this.stages.size() + ": " + stage.label() : stage.label();
+      adris.altoclef.journal.JobJournal.get().progress("stage " + step, detail);
       try {
-         this.mod().getPlayer().sendOverlayMessage(Component.literal(
-            "Farm build " + (this.site.stage + 1) + "/" + this.stages.size() + ": " + stage.label() + (detail.isEmpty() ? "" : " - " + detail)
-         ));
+         this.mod().getPlayer().sendOverlayMessage(Component.literal("Farm build " + step + (detail.isEmpty() ? "" : " - " + detail)));
       } catch (Exception e) {
          Debug.logInternal("overlay: " + e.getMessage());
       }

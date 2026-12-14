@@ -12,15 +12,19 @@ import net.minecraft.network.chat.Component;
 /** The tab row at the top of the H screen. The H key reopens the tab used last. */
 public final class ScreenTabs {
    public enum Tab {
-      COMMANDS("Commands", "Items, mobs, goto and the command queue", CommandScreen::new),
-      DEPOT("Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new);
+      COMMANDS("Commands", "Cmds", "Items, mobs, goto and the command queue", CommandScreen::new),
+      DEPOT("Depot", "Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new),
+      PROJECTS("Projects", "Projs", "Build projects and schematic files: place, gather, build, materials", ProjectsScreen::new),
+      GENERATE("Generate", "Make", "Make original walls, houses, towers, castles and skin statues", GenerateScreen::new);
 
       final String label;
+      final String shortLabel;
       final String tooltip;
       final Supplier<Screen> factory;
 
-      Tab(String label, String tooltip, Supplier<Screen> factory) {
+      Tab(String label, String shortLabel, String tooltip, Supplier<Screen> factory) {
          this.label = label;
+         this.shortLabel = shortLabel;
          this.tooltip = tooltip;
          this.factory = factory;
       }
@@ -43,10 +47,15 @@ public final class ScreenTabs {
    public static int addRow(Function<AbstractWidget, AbstractWidget> add, Tab current, int x, int y, int width) {
       last = current;
       Tab[] tabs = Tab.values();
-      int w = Math.max(40, (width - (tabs.length - 1) * 2) / tabs.length);
+      int w = Math.max(36, (width - (tabs.length - 1) * 2) / tabs.length);
       for (int i = 0; i < tabs.length; i++) {
          Tab tab = tabs[i];
-         Button b = Button.builder(Component.literal(tab == current ? "[" + tab.label + "]" : tab.label), btn -> {
+         String text = tab == current ? "[" + tab.label + "]" : tab.label;
+         if (Minecraft.getInstance().font.width(text) + 8 > w) {
+            text = tab == current ? "[" + tab.shortLabel + "]" : tab.shortLabel;
+         }
+
+         Button b = Button.builder(Component.literal(text), btn -> {
                if (tab != current) {
                   last = tab;
                   Minecraft.getInstance().gui.setScreen(tab.factory.get());

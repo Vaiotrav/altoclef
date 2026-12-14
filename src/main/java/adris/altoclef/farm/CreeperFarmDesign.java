@@ -1,7 +1,9 @@
 package adris.altoclef.farm;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -23,7 +25,10 @@ import net.minecraft.core.Vec3i;
  *  Shaft: 2x2 hole down to dy -26, 4x4 cobble tube from dy -25 to -1 (fall from dy 0 to the hoppers is 26 blocks).
  *  Collection room (x,z 6..13): floor dy -29, hoppers dy -27 over chests dy -28, glass ceiling dy -26, torches,
  *    a 2x2 infinite water basin in the floor (7..8, 7..8). Corridor east along z=11 to the access column.
- *  Access: pillar x=21,z=11 and ladder x=20,z=11 from the room (dy -29/-28) up to the AFK platform.
+ *  Access: pillar x=21,z=11 and ladder x=20,z=11 from the room (dy -29/-28) up to the AFK platform. With the access
+ *    option the pillar and ladder also run down to the sea, entered through a hatch in the corridor floor
+ *    ({@link FarmAccessPlan}); they are built outside the numbered stages (see {@link #accessStage()}): the column
+ *    first, the hatch once the base stage has laid the corridor floor.
  *  AFK platform: 5x5 glass at dy 3n+30 (x,z 8..12) with a fence edge, glass walkway z=11 from x=13 to the ladder.
  * </pre>
  */
@@ -56,12 +61,19 @@ public final class CreeperFarmDesign {
    public final int baseY;
    public final int siteX;
    public final int siteZ;
+   /** With the ladder from the sea up to the collection room ({@link FarmAccessPlan}). */
+   public final boolean access;
 
    public CreeperFarmDesign(int siteX, int siteZ, int floors, int baseY) {
+      this(siteX, siteZ, floors, baseY, false);
+   }
+
+   public CreeperFarmDesign(int siteX, int siteZ, int floors, int baseY, boolean access) {
       this.siteX = siteX;
       this.siteZ = siteZ;
       this.floors = Math.max(1, floors);
       this.baseY = baseY;
+      this.access = access && FarmAccessPlan.possible(baseY);
    }
 
    // ---------------------------------------------------------------- geometry
@@ -102,6 +114,86 @@ public final class CreeperFarmDesign {
 
    public BlockPos afkSpot() {
       return this.worldAtDy(10, this.platformDy() + 1, 10);
+   }
+
+   /** Where to stand in the collection room: beside the chests. */
+   public BlockPos roomSpot() {
+      return this.worldAtDy(11, -28, 11);
+   }
+
+   /** The chests under the hoppers (two double chests). */
+   public List<BlockPos> chests() {
+      List<BlockPos> out = new ArrayList<>();
+      for (int x = 9; x <= 10; x++) {
+         for (int z = 9; z <= 10; z++) {
+            out.add(this.worldAtDy(x, -28, z));
+         }
+      }
+
+      return out;
+   }
+
+   // ---------------------------------------------------------------- access ladder from the sea
+
+   /** One block of the access column. */
+   public record AccessCell(BlockPos pos, Cell cell, int dy) {
+   }
+
+   /** The access column from the sea up, level by level, the pillar before the step or ladder; empty without access. */
+   public List<AccessCell> accessCells() {
+      List<AccessCell> out = new ArrayList<>();
+      if (!this.access) {
+         return out;
+      }
+
+      for (int dy = FarmAccessPlan.bottomDy(this.baseY); dy <= FarmAccessPlan.TOP_DY; dy++) {
+         for (int x : new int[]{FarmAccessPlan.PILLAR_X, FarmAccessPlan.LADDER_X}) {
+            Cell cell = switch (FarmAccessPlan.kindAt(x, dy, FarmAccessPlan.Z, this.baseY)) {
+               case PILLAR -> Cell.ANY_SOLID;
+               case STEP -> Cell.ANY_SOLID;
+               case LADDER -> Cell.LADDER;
+               case NONE -> null;
+            };
+            if (cell != null) {
+               out.add(new AccessCell(this.worldAtDy(x, dy, FarmAccessPlan.Z), cell, dy));
+            }
+         }
+      }
+
+      return out;
+   }
+
+   /** The corridor floor over the access ladder, opened into a ladder once the farm is built. */
+   public BlockPos hatch() {
+      return this.worldAtDy(FarmAccessPlan.LADDER_X, FarmAccessPlan.HATCH_DY, FarmAccessPlan.Z);
+   }
+
+   /** Whether a world position is in the farm's box or its access column (kept from Baritone's picks and scaffold on trips). */
+   public boolean contains(BlockPos world) {
+      BlockPos o = this.origin();
+      int x = world.getX() - o.getX();
+      int y = world.getY() - o.getY();
+      int z = world.getZ() - o.getZ();
+      if (x >= 0 && x < WIDTH_X && z >= 0 && z < LENGTH_Z && y >= 0 && y < this.heightY()) {
+         return true;
+      }
+
+      return this.access && FarmAccessPlan.kindAt(x, y - BELOW, z, this.baseY) != FarmAccessPlan.Kind.NONE;
+   }
+
+   /** In the water two blocks west of the ladder, where the climb starts. */
+   public BlockPos accessFoot() {
+      return this.worldAtDy(FarmAccessPlan.LADDER_X - 2, FarmAccessPlan.bottomDy(this.baseY), FarmAccessPlan.Z);
+   }
+
+   /** Building the access column: not one of {@link #stages()} (their numbers stay as saved), done before or after them. */
+   public Stage accessStage() {
+      return new Stage("access", "access ladder from the sea", StageKind.ACCESS, FarmAccessPlan.bottomDy(this.baseY), FarmAccessPlan.TOP_DY, false);
+   }
+
+   /** Opening the corridor floor over the access ladder, once the farm is built. */
+   public Stage hatchStage() {
+      return new Stage("hatch", "hatch from the access ladder into the room", StageKind.HATCH, FarmAccessPlan.HATCH_DY, FarmAccessPlan.HATCH_DY, false);
    }
 
    private static boolean in(int v, int lo, int hi) {
@@ -350,7 +442,11 @@ public final class CreeperFarmDesign {
    public enum StageKind {
       BUILD,
       WATER,
-      CLEANUP
+      CLEANUP,
+      /** The access column, built by climbing it ({@link AccessLadderTask}). */
+      ACCESS,
+      /** The hatch: one ladder in place of the corridor floor block. */
+      HATCH
    }
 
    /** One step of the build: a y-slice (dy, inclusive) of the design. Hopper stage is only the hoppers, with strict facing. */
@@ -362,6 +458,11 @@ public final class CreeperFarmDesign {
 
          if (this.kind == StageKind.WATER) {
             return cell == Cell.WATER_SOURCE;
+         }
+
+         if (this.kind == StageKind.ACCESS || this.kind == StageKind.HATCH) {
+            // Their blocks are listed by accessCells() and hatch(), not found in the grid.
+            return false;
          }
 
          if (cell == Cell.DONT_CARE || cell == Cell.WATER_SOURCE || cell == Cell.WATER_FLOW) {
@@ -412,6 +513,11 @@ public final class CreeperFarmDesign {
       bom.put("hopper", c.getOrDefault(Cell.HOPPER, 0));
       bom.put("bucket", 8);
       bom.put("dirt", this.scaffoldEstimate());
+      if (this.access) {
+         bom.merge("cobblestone", FarmAccessPlan.cobblestone(this.baseY), Integer::sum);
+         bom.merge("ladder", FarmAccessPlan.ladders(this.baseY), Integer::sum);
+      }
+
       return bom;
    }
 
