@@ -842,6 +842,7 @@ public class FarmBuildTask extends Task {
          case WATER -> "water";
          case CLEANUP -> this.cleanupLeft >= 0 ? this.cleanupLeft + " scaffold left" : "";
       };
+      adris.altoclef.journal.JobJournal.get().progress("stage " + (this.site.stage + 1) + "/" + this.stages.size() + ": " + stage.label(), detail);
       try {
          this.mod().getPlayer().sendOverlayMessage(Component.literal(
             "Farm build " + (this.site.stage + 1) + "/" + this.stages.size() + ": " + stage.label() + (detail.isEmpty() ? "" : " - " + detail)

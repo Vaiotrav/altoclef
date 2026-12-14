@@ -137,4 +137,23 @@ public abstract class Command {
    public boolean takesWholeLine() {
       return false;
    }
+
+   /**
+    * The line to save in the job journal (altoclef/jobs.json) so this job can be resumed after a disconnect, or null
+    * if this run of the command is not a resumable job. {@code line} is the command as run, without prefix.
+    */
+   public String journalLine(String line) {
+      return null;
+   }
+
+   /** True if this run replaces the running task with something that can't be resumed (ends the journaled job). */
+   public boolean endsJob(String line) {
+      return false;
+   }
+
+   /** First word after the command name, lower case ("" if none): handy for sub-command based journalLine. */
+   protected static String subCommand(String line) {
+      String[] parts = line == null ? new String[0] : line.strip().split("\\s+");
+      return parts.length > 1 ? parts[1].toLowerCase(java.util.Locale.ROOT) : "";
+   }
 }

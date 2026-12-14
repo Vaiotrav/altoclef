@@ -14,4 +14,9 @@ public class GamerCommand extends Command {
    protected void call(AltoClef mod, ArgParser parser) {
       mod.runUserTask(new BeatMinecraftTask(mod), () -> this.finish());
    }
+
+   @Override
+   public String journalLine(String line) {
+      return line;
+   }
 }

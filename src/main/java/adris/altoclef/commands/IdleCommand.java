@@ -14,4 +14,9 @@ public class IdleCommand extends Command {
    protected void call(AltoClef mod, ArgParser parser) {
       mod.runUserTask(new IdleTask(), () -> this.finish());
    }
+
+   @Override
+   public boolean endsJob(String line) {
+      return true;
+   }
 }

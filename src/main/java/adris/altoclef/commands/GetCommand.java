@@ -41,4 +41,9 @@ public class GetCommand extends Command {
       List<ItemTarget> items = parser.get(List.class);
       this.getItems(mod, items);
    }
+
+   @Override
+   public String journalLine(String line) {
+      return line;
+   }
 }

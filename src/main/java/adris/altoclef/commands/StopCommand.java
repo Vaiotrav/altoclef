@@ -13,6 +13,7 @@ public class StopCommand extends Command {
    @Override
    protected void call(AltoClef mod, ArgParser parser) {
       mod.stopTasks();
+      adris.altoclef.journal.JobJournal.get().clear("stopped");
       this.finish();
    }
 }

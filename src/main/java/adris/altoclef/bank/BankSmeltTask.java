@@ -414,6 +414,14 @@ public class BankSmeltTask extends Task {
             this.ticksSinceClick = 0;
             if (this.job != null && this.isOutput(output.getItem())) {
                this.job.collected += output.getCount();
+               // Keep the job journal's resume line at what is still left, so a restart continues, not starts over.
+               adris.altoclef.journal.JobJournal journal = adris.altoclef.journal.JobJournal.get();
+               String saved = journal.currentCommand();
+               if (saved != null && saved.startsWith("smelt ") && !this.job.done()) {
+                  journal.updateCommand(saved, "smelt " + this.job.name + " " + (this.job.target - this.job.collected));
+               }
+
+               journal.progress("smelting", this.job.collected + "/" + this.job.target);
             }
          }
 

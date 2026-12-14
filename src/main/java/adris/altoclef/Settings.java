@@ -38,6 +38,8 @@ public class Settings implements IFailableConfigFile {
    private String chatLogPrefix = "[Alto Clef] ";
    private boolean showTimer = true;
    private boolean showKeyHints = true;
+   /** Seconds after joining before an unfinished job (altoclef/jobs.json) resumes by itself; 0 = ask with [Resume]. */
+   private int autoResumeSeconds = 0;
    private float containerItemMoveDelay = 0.2F;
    private boolean useCraftingBookToCraft = true;
    private float resourcePickupDropRange = -1.0F;
@@ -149,6 +151,10 @@ public class Settings implements IFailableConfigFile {
 
    public String getLogLevel() {
       return this.logLevel;
+   }
+
+   public int getAutoResumeSeconds() {
+      return Math.max(0, this.autoResumeSeconds);
    }
 
    public String getCommandPrefix() {

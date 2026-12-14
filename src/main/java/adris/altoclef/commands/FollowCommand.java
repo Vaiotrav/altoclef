@@ -27,4 +27,9 @@ public class FollowCommand extends Command {
 
       mod.runUserTask(new FollowPlayerTask(username), () -> this.finish());
    }
+
+   @Override
+   public boolean endsJob(String line) {
+      return true;
+   }
 }

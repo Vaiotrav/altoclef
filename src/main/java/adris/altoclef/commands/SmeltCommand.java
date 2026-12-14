@@ -90,4 +90,20 @@ public class SmeltCommand extends RawLineCommand {
       mod.log("Smelting " + count + " " + r.name() + " at the furnace bank (" + FurnaceBank.get().furnaces().size() + " furnaces).");
       mod.runUserTask(new BankSmeltTask(job, true), this::done);
    }
+
+   /** {@code @smelt resume} is saved as the remaining amount, so a restart (which loses the in-memory job) still continues. */
+   @Override
+   public String journalLine(String line) {
+      String sub = subCommand(line);
+      if (sub.isEmpty() || sub.equals("status")) {
+         return null;
+      }
+
+      if (sub.equals("resume")) {
+         FurnaceBank.SmeltJob job = FurnaceBank.get().job();
+         return job == null || job.done() ? null : "smelt " + job.name + " " + Math.max(1, job.target - job.collected);
+      }
+
+      return line;
+   }
 }

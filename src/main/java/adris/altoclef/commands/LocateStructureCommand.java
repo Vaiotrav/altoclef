@@ -29,4 +29,9 @@ public class LocateStructureCommand extends Command {
       DESERT_TEMPLE,
       STRONGHOLD;
    }
+
+   @Override
+   public boolean endsJob(String line) {
+      return true;
+   }
 }

@@ -59,6 +59,7 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 @gamer
 @pause
 @unpause
+@resume
 @stop
 @gamma 1.0
 @reload_settings
@@ -175,6 +176,30 @@ NoFall is never touched. Without Meteor it pillars up instead.
 
 The ladder starts in the collection room, so there is no way up from the sea once the scaffold is removed: fly up,
 pillar, or let `@farm build` take you.
+
+### Resume after a disconnect (job journal)
+
+```text
+@resume                    continue the unfinished job, and the queue that was waiting behind it
+@resume anyway             start it here although it was running in another dimension
+@resume dismiss            forget it
+@resume status             show what is saved
+```
+
+- The running job (`@get`, `@smelt`, `@farm build`, `@hunt`, `@armor`, `@furnaces build`, `@goto`, `@food`, ...) and
+  the commands still in the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
+  changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
+- Join the same world or server in the same dimension while nothing runs, and chat shows
+  `Unfinished job: @farm build - stage 3/9: ... [Resume] [Dismiss]` (click one). The H screen shows the same as a
+  banner with **Resume** / **Dismiss** buttons. In another dimension it says which one the job was last running in
+  and offers **[Resume here]**.
+- `"autoResumeSeconds": 30` in `altoclef/altoclef_settings.json` resumes by itself 30 s after joining (0, the
+  default, asks).
+- A disconnect or a death keeps the job (the queue waits instead of skipping ahead). A real finish, Stop (key, button,
+  `@stop`) or Dismiss clears it. `@smelt` saves what is left (`@smelt iron_ingot 96` after 96 of 192 are done);
+  `@farm build` continues at its saved stage.
+- `@resume` still unpauses the bot after `@pause` (`@unpause` does too).
+- `/altoclef <command>` runs any AltoClef command as a slash command; the clickable chat buttons use it.
 
 ### Keybinds (Options > Controls > Key Binds > "AltoClef", rebindable)
 

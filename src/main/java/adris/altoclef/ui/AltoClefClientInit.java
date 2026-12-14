@@ -8,7 +8,11 @@ import adris.altoclef.eventbus.events.ClientTickEvent;
 import adris.altoclef.eventbus.events.SendChatEvent;
 import adris.altoclef.trackers.PlayerHitTracker;
 import adris.altoclef.ui.screen.CommandScreen;
+import adris.altoclef.journal.JobJournal;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -43,6 +47,14 @@ public class AltoClefClientInit implements ClientModInitializer {
       PlayerHitTracker.init();
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
+      JobJournal.get().init();
+      // "/altoclef <command>" runs an AltoClef command; the clickable chat buttons ([Resume], [Dismiss], ...) use it.
+      ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
+         ClientCommands.literal("altoclef").then(ClientCommands.argument("command", StringArgumentType.greedyString()).executes(c -> {
+            CommandDispatch.run(StringArgumentType.getString(c, "command"));
+            return 1;
+         }))
+      ));
       EventBus.subscribe(ClientTickEvent.class, evt -> onTick());
       EventBus.subscribe(SendChatEvent.class, evt -> {
          if (AltoClef.getCommandExecutor() != null && AltoClef.getCommandExecutor().isClientCommand(evt.message)) {

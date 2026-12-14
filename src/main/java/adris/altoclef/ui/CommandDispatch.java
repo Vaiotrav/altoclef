@@ -58,6 +58,7 @@ public final class CommandDispatch {
       }
 
       mod.stopTasks();
+      adris.altoclef.journal.JobJournal.get().clear("stopped");
       confirm("Bot stopped");
    }
 

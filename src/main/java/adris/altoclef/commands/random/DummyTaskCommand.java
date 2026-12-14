@@ -40,4 +40,9 @@ public class DummyTaskCommand extends Command {
          return null;
       }
    }
+
+   @Override
+   public boolean endsJob(String line) {
+      return true;
+   }
 }

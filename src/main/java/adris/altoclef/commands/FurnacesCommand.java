@@ -70,4 +70,9 @@ public class FurnacesCommand extends RawLineCommand {
          mod.log("  Smelt job: " + job.name + " " + job.collected + "/" + job.target);
       }
    }
+
+   @Override
+   public String journalLine(String line) {
+      return subCommand(line).equals("build") ? line : null;
+   }
 }

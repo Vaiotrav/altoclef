@@ -69,4 +69,9 @@ public class HuntCommand extends Command {
          this.finish();
       });
    }
+
+   @Override
+   public String journalLine(String line) {
+      return line;
+   }
 }

@@ -48,7 +48,12 @@ public class CommandExecutor {
                getException.accept(new RuntimeCommandException("Invalid command:" + part));
                this.executeRecursive(commands, parts, index + 1, onFinish, getException);
             } else {
-               command.run(this.mod, part.strip(), () -> this.executeRecursive(commands, parts, index + 1, onFinish, getException));
+               String stripped = part.strip();
+               adris.altoclef.journal.JobJournal.get().onCommandStart(command, stripped);
+               command.run(this.mod, stripped, () -> {
+                  adris.altoclef.journal.JobJournal.get().onCommandFinished(command, stripped);
+                  this.executeRecursive(commands, parts, index + 1, onFinish, getException);
+               });
             }
          } catch (CommandException var11) {
             CommandException ae = var11;

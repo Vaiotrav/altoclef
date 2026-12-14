@@ -4,6 +4,7 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.commandsystem.CommandHistory;
 import adris.altoclef.commandsystem.CommandQueue;
+import adris.altoclef.journal.JobJournal;
 import adris.altoclef.tasks.entity.HuntEntitiesTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.ui.AltoClefClientInit;
@@ -78,6 +79,10 @@ public class CommandScreen extends Screen {
    private int seenHistoryVersion = -1;
    private int queueListY;
    private int recentListY;
+   private int leftW;
+   /** Whether the "unfinished job" banner (job journal) is shown; the screen rebuilds when that changes. */
+   private boolean bannerShown;
+   private int bannerY;
 
    public CommandScreen() {
       super(Component.literal("AltoClef"));
@@ -107,9 +112,26 @@ public class CommandScreen extends Screen {
    @Override
    protected void init() {
       int leftW = Math.max(200, Math.min((int)(this.width * 0.62), this.width - 170));
+      this.leftW = leftW;
       this.rightX = MARGIN * 2 + leftW;
       this.rightW = this.width - this.rightX - MARGIN;
       int y = MARGIN;
+      // Banner: an unfinished job from before a disconnect/restart (altoclef/jobs.json).
+      this.bannerShown = JobJournal.get().canResume();
+      if (this.bannerShown) {
+         this.bannerY = y;
+         int bw = 52;
+         this.addRenderableWidget(Button.builder(Component.literal("Resume").withStyle(ChatFormatting.GREEN), b -> CommandDispatch.run("resume"))
+            .bounds(MARGIN + leftW - bw * 2 - 2, y, bw, 18)
+            .tooltip(Component.literal("Continue the unfinished job where it stopped (@resume)"))
+            .build());
+         this.addRenderableWidget(Button.builder(Component.literal("Dismiss"), b -> CommandDispatch.run("resume dismiss"))
+            .bounds(MARGIN + leftW - bw, y, bw, 18)
+            .tooltip(Component.literal("Forget the unfinished job (@resume dismiss)"))
+            .build());
+         y += 22;
+      }
+
       // Row 1: search, filter, queue mode.
       this.searchBox = new EditBox(this.font, MARGIN, y, leftW - 128, 18, Component.literal("Search"));
       this.searchBox.setHint(Component.literal("Search items / mobs..."));
@@ -402,7 +424,7 @@ public class CommandScreen extends Screen {
       super.tick();
       int qv = CommandQueue.getInstance().getVersion();
       int hv = CommandHistory.getVersion();
-      if (qv != this.seenQueueVersion || hv != this.seenHistoryVersion) {
+      if (qv != this.seenQueueVersion || hv != this.seenHistoryVersion || JobJournal.get().canResume() != this.bannerShown) {
          this.rebuildKeepingFocus();
       }
 
@@ -496,6 +518,18 @@ public class CommandScreen extends Screen {
    public void extractRenderState(GuiGraphicsExtractor g) {
       int mx = g.mouseX();
       int my = g.mouseY();
+      if (this.bannerShown) {
+         JobJournal.Job job = JobJournal.get().job();
+         int textW = this.leftW - 52 * 2 - 10;
+         g.fill(MARGIN - 1, this.bannerY - 1, MARGIN + this.leftW + 1, this.bannerY + 19, 0xC0302000);
+         g.outline(MARGIN - 1, this.bannerY - 1, this.leftW + 2, 20, 0xFFE0A040);
+         String label = "Unfinished job: " + (job == null ? "-" : job.label());
+         g.text(this.font, this.font.plainSubstrByWidth(label, textW), MARGIN + 3, this.bannerY + 5, 0xFFFFE080);
+         if (job != null && mx >= MARGIN && mx < MARGIN + textW && my >= this.bannerY && my < this.bannerY + 18) {
+            g.setTooltipForNextFrame(this.font, Component.literal(label), mx, my);
+         }
+      }
+
       // Grid background.
       g.fill(this.gridX - 1, this.gridY - 1, this.gridX + this.gridCols * CELL + 1, this.gridY + this.gridRows * CELL + 1, 0x90000000);
       int first = this.scrollRow * this.gridCols;

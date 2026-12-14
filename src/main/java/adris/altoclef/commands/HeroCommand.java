@@ -15,4 +15,9 @@ public class HeroCommand extends Command {
    protected void call(AltoClef mod, ArgParser parser) throws CommandException {
       mod.runUserTask(new HeroTask(), () -> this.finish());
    }
+
+   @Override
+   public boolean endsJob(String line) {
+      return true;
+   }
 }

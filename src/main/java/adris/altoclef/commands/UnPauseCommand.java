@@ -8,11 +8,17 @@ import java.util.List;
 
 public class UnPauseCommand extends Command {
    public UnPauseCommand() {
-      super(List.of("unpause", "resume"), "Unpauses the bot");
+      // "resume" belongs to ResumeCommand, which also unpauses when the bot is paused.
+      super(List.of("unpause"), "Unpauses the bot");
    }
 
    @Override
    protected void call(AltoClef mod, ArgParser parser) {
+      unpause(mod);
+      this.finish();
+   }
+
+   public static void unpause(AltoClef mod) {
       if (!mod.isPaused()) {
          mod.log("Bot isn't paused");
       } else {
@@ -26,7 +32,5 @@ public class UnPauseCommand extends Command {
 
          mod.setPaused(false);
       }
-
-      this.finish();
    }
 }

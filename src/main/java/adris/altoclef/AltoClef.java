@@ -376,8 +376,9 @@ public class AltoClef implements ModInitializer {
       this.userTaskChain.runTask(this, task, onFinish);
    }
 
+   /** AltoClef-internal cancel (disconnect, death screen): the job journal keeps the job so it can be resumed. */
    public void cancelUserTask() {
-      this.userTaskChain.cancel(this);
+      adris.altoclef.journal.JobJournal.get().runCancelling(() -> this.userTaskChain.cancel(this));
    }
 
    public FoodChain getFoodChain() {

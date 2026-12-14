@@ -332,4 +332,10 @@ public class FarmCommand extends RawLineCommand {
          count -= n;
       }
    }
+
+   /** {@code @farm build} is a long job: the journal resumes it (the build itself resumes at its saved stage). */
+   @Override
+   public String journalLine(String line) {
+      return subCommand(line).equals("build") ? "farm build" : null;
+   }
 }

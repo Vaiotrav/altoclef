@@ -16,4 +16,9 @@ public class MeatCommand extends Command {
    protected void call(AltoClef mod, ArgParser parser) throws CommandException {
       mod.runUserTask(new CollectMeatTask(parser.get(Integer.class).intValue()), () -> this.finish());
    }
+
+   @Override
+   public String journalLine(String line) {
+      return line;
+   }
 }

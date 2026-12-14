@@ -39,4 +39,9 @@ public class ArmorCommand extends Command {
       diamond,
       netherite
    }
+
+   @Override
+   public String journalLine(String line) {
+      return line;
+   }
 }

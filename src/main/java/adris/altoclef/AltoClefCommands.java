@@ -25,6 +25,7 @@ import adris.altoclef.commands.StatusCommand;
 import adris.altoclef.commands.StopCommand;
 import adris.altoclef.commands.TestCommand;
 import adris.altoclef.commands.UnPauseCommand;
+import adris.altoclef.commands.ResumeCommand;
 import adris.altoclef.commands.ArmorCommand;
 import adris.altoclef.commands.HuntCommand;
 import adris.altoclef.commands.QueueCommand;
@@ -55,6 +56,7 @@ public class AltoClefCommands {
             new StopCommand(),
             new PauseCommand(),
             new UnPauseCommand(),
+            new ResumeCommand(),
             new SetGammaCommand(),
             new TestCommand(),
             new FoodCommand(),
