@@ -171,6 +171,78 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
   **Scan**, **Sort**, **Expand +1** and **Set depot here**; the right side shows the sections with free slots and the
   keep-list.
 
+### Projects and schematic files
+
+```text
+@schem list [filter]                         files in .minecraft/schematics with size and block count
+@schem materials [name|#id]                  bill of materials: need, on you, in storage, missing
+@schem place <name> [rotate 90|180|270] [mirror x|z]
+                                             put a design where you look (outline preview, not built yet)
+@schem nudge <dx> <dy> <dz>                  move it; or by direction: @schem nudge forward 2 / back / left / right / up / down / north ...
+@schem rotate [90|180|270|left|right]        turn it in place (default 90 clockwise)
+@schem mirror x|z                            mirror it east-west (x) or north-south (z)
+@schem here                                  move it to where you look now
+@schem confirm                               make it a project
+@schem cancel                                drop it
+@schem substitute <from> <to|skip|reset>     build another block instead, leave it out, or undo
+@schem gather | build [#id]                  same as @project <id> gather | build
+@schem options [#id] flight on|off           fly up to high layers with Meteor's flight module (off by default)
+@schem options [#id] terrain keep|clear      where the design has air: clear what is there (default) or keep it
+@schem save [#id|pending] [name] [schem]     write the design as placed into the schematics folder (.litematic unless schem)
+@schem preview [#id]                         show or hide a project's outline for 2 minutes
+@projects                                    projects in this world with progress
+@project <id> build | gather | materials | preview | pause | remove | select | options ...
+```
+
+Example, with a file `keep.litematic` in `.minecraft/schematics`:
+
+```text
+@depot set               (once, standing among your chests)
+@schem place keep        (look at the ground where it should go)
+@schem confirm
+@project 1 gather
+@project 1 build
+```
+
+- **Files:** Litematica `.litematic` (all regions merged), Sponge/WorldEdit `.schem` (versions 1-3), MCEdit/old
+  WorldEdit `.schematic` (old number ids converted) and vanilla structure-block `.nbt` (cells the structure leaves out
+  are left alone). Subfolders are listed as `folder/name`; a unique start of the name is enough. Files are read on a
+  background thread, and empty space around the design is trimmed.
+- **Placing:** the design starts at the block you look at (up to 96 blocks away; grass, flowers, snow and water are
+  built over) or 2 blocks in front of you, runs away from you, centred sideways, with its front (the file's north side)
+  toward you. The box and the bottom layer are outlined in yellow, with an arrow pointing out of the front (particles if
+  the outline can't be drawn). Turning keeps the near edge where you aimed, so turning four times puts it back.
+  Nothing is built until `@schem confirm`; one placement at a time per world.
+- **Materials:** doors, beds and tall plants count once; double slabs count 2; candles, sea pickles, turtle eggs, snow
+  layers and petals by their number; waterlogged blocks and water need water (buckets, refilled); wall torches, signs,
+  banners and heads use their item; crops need seeds; potted plants a flower pot plus the plant; farmland and paths are
+  placed as dirt. Air and structure void are left out. Blocks nobody can gather in survival (bedrock, spawners, command
+  and structure blocks, barriers, light, portals, reinforced deepslate, budding amethyst, infested blocks, ...) are
+  listed separately and skipped unless you swap them: `@schem substitute bedrock stone`.
+- **Projects** are saved per world in `altoclef/projects.json`, with each design in
+  `altoclef/projects/<world>/<id>.schem` (turning and swaps are applied when building, the file stays as loaded).
+  The creeper farm site shows up as a project too; its build, gather and materials run the `@farm` commands.
+- **Gather** collects what the layers not yet built need, minus what you carry and what the depot and furnace-bank
+  chests hold, in inventory-sized batches with AltoClef's normal recipes (smelting goes to the furnace bank when there
+  is one), and stores each batch in the depot. What AltoClef can't get is listed at the end.
+- **Build** goes layer by layer from the bottom with Baritone's builder. Before each layer it takes from the depot (or
+  bank chests) what this layer needs plus as many following layers as fit (3 slots kept free), and stops with a message
+  naming the item when neither has it. Where the design has air it clears what is there (`terrain keep` leaves it).
+  After Baritone it finishes the details itself: second slabs, extra candles/pickles/eggs/snow layers/petals,
+  waterlogging, and water/lava sources from buckets. Blocks that still can't be placed after several tries are skipped
+  and counted; build a finished project again to check every layer and retry them. Dug-up junk goes into the depot;
+  scaffold blocks come from storage (64 cobblestone or dirt) or are mined. Baritone settings it changes are restored
+  when it stops.
+- **Progress** shows in the action bar (`Project #1 keep: layer 5/14 - 1200/3400 blocks (35%)`), is saved at every
+  layer and every 30 s, and `@project <id> build` / `gather` resume after a disconnect like other long jobs.
+- **Save:** `@schem save` writes the design turned as placed, with swaps applied, to the schematics folder
+  (never over an existing file), so Litematica or WorldEdit can use it.
+- **H screen, Projects tab:** projects with progress bars and status; for the selected one a materials checklist
+  (need, on you, stored, missing; missing first) and **Gather**, **Build**, **Pause**, **Preview**, **Remove** (click
+  twice), **Materials**, **Flight** and **Terrain**. **Schematic files** lists the files with sizes: **Place where I
+  look** (or double-click), **Materials in chat**, **Refresh**. While a design is being placed: **Rotate**,
+  **Mirror X/Z**, **Forward/Back/Left/Right/Up/Down**, **Move here**, **Confirm**, **Cancel**.
+
 ### Creeper sky farm
 
 ```text
@@ -233,7 +305,8 @@ pillar, or let `@farm build` take you.
 @resume status             show what is saved
 ```
 
-- The running job (`@get`, `@smelt`, `@farm build`, `@hunt`, `@armor`, `@furnaces build`, `@depot sort`, `@goto`, ...) and
+- The running job (`@get`, `@smelt`, `@farm build`, `@project 1 build`, `@project 1 gather`, `@hunt`, `@armor`,
+  `@furnaces build`, `@depot sort`, `@goto`, ...) and
   the commands still in the queue are saved per world in `altoclef/jobs.json`: at once when the job or its stage
   changes, and every 30 s while it runs (with progress such as `stage 3/9: walls (120 blocks left)`).
 - Join the same world or server in the same dimension while nothing runs, and chat shows

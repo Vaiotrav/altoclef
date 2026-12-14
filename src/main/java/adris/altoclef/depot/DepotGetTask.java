@@ -2,14 +2,12 @@ package adris.altoclef.depot;
 
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
-import adris.altoclef.depot.plan.KeepPlanner;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.util.ItemTarget;
 import adris.altoclef.util.helpers.StorageHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.world.item.Item;
 
 /**
@@ -67,17 +65,7 @@ public class DepotGetTask extends Task {
 
    /** Stacks a deposit would move (not the keep-list, not what we gather). */
    private int storable(AltoClef mod) {
-      List<KeepPlanner.Stack> stacks = InventoryFacts.stacks(mod);
-      Set<Integer> keep = KeepPlanner.keepSlots(stacks, KeepPlanner.parse(mod.getModSettings().getDepotKeep()));
-      List<Item> gathered = Arrays.asList(this.targetItems());
-      int n = 0;
-      for (KeepPlanner.Stack s : stacks) {
-         if (!keep.contains(s.slot()) && !gathered.contains(mod.getPlayer().getInventory().getItem(s.slot()).getItem())) {
-            n++;
-         }
-      }
-
-      return n;
+      return DepotStoreTask.storableStacks(mod, this.targetItems());
    }
 
    @Override

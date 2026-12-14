@@ -14,7 +14,8 @@ public final class ScreenTabs {
    public enum Tab {
       AUTOPILOT("Autopilot", "Autopilot: goals, plan, catalog and farms (U)", adris.altoclef.ui.autopilot.AutopilotScreen::new), // autopilot
       COMMANDS("Commands", "Items, mobs, goto and the command queue", CommandScreen::new),
-      DEPOT("Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new);
+      DEPOT("Depot", "Your storage chests: contents, fetch, deposit, sort", DepotScreen::new),
+      PROJECTS("Projects", "Build projects and schematic files: place, gather, build, materials", ProjectsScreen::new);
 
       final String label;
       final String tooltip;
