@@ -26,6 +26,8 @@ The **front** of every design is the side you walk up to: the door, the gate or 
 | [Melon Farm](#melon-farm) | farm | 17 × 5 × 6 | yes | 281 melon slices |
 | [Kelp Farm](#kelp-farm) | farm | 8 × 6 × 11 | yes | 101 kelp |
 | [Trading Hall](#trading-hall) | useful building | 13 × 15 × 15 | yes |  |
+| [Storage Hall (small)](#storage-hall-small) | useful building | 12 × 10 × 9 | yes |  |
+| [Storage Hall (large)](#storage-hall-large) | useful building | 18 × 13 × 13 | yes |  |
 | [Village Well (small)](#village-well-small) | building | 5 × 6 × 5 | yes |  |
 | [Village Well (large)](#village-well-large) | building | 9 × 10 × 9 | yes |  |
 | [Market Stall](#market-stall) | building | 5 × 6 × 5 | yes |  |
@@ -34,6 +36,15 @@ The **front** of every design is the side you walk up to: the door, the gate or 
 | [Lighthouse](#lighthouse) | building | 9 × 27 × 9 | yes |  |
 | [Small Chapel](#small-chapel) | building | 9 × 14 × 13 | yes |  |
 | [Blacksmith's Forge](#blacksmiths-forge) | building | 13 × 14 × 12 | yes |  |
+| [Stone Arch Bridge (short)](#stone-arch-bridge-short) | building | 7 × 6 × 13 | yes |  |
+| [Stone Arch Bridge (long)](#stone-arch-bridge-long) | building | 7 × 8 × 23 | yes |  |
+| [Wooden Pier (short)](#wooden-pier-short) | building | 5 × 4 × 11 | yes |  |
+| [Wooden Pier (long)](#wooden-pier-long) | building | 11 × 8 × 19 | yes |  |
+| [Gatehouse (small)](#gatehouse-small) | building | 9 × 13 × 9 | yes |  |
+| [Gatehouse (large)](#gatehouse-large) | building | 17 × 16 × 9 | yes |  |
+| [Windmill](#windmill) | building | 13 × 22 × 14 | yes |  |
+| [Stable (small)](#stable-small) | building | 11 × 8 × 10 | yes |  |
+| [Stable (large)](#stable-large) | building | 17 × 14 × 15 | yes |  |
 | [Lamp Post (small)](#lamp-post-small) | decoration | 2 × 5 × 1 | yes |  |
 
 ## Farms
@@ -368,6 +379,120 @@ A long hall with twelve villager stalls, six each side of a lit walkway. Each vi
 - 1 × spruce fence gate
 - 1 × stone stairs
 - 1 × stonecutter
+
+</details>
+
+### Storage Hall (small)
+
+<img src="previews/storage-hall-small-iso.png" width="340" alt="Storage Hall (small) seen from above its front corner"> <img src="previews/storage-hall-small-front.png" width="220" alt="Storage Hall (small) from the front"> <img src="previews/storage-hall-small-top.png" width="220" alt="Storage Hall (small) floor plan">
+
+A small stone storehouse for AltoClef's depot: 10 double chests in five bays, each bay with a sign on top, plus a crafting table and a furnace by the door.
+
+| | |
+|---|---|
+| **Size** | 12 × 10 × 9 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [storage-hall-small.litematic](utility/storage-hall-small.litematic) · [storage-hall-small.schem](utility/storage-hall-small.schem) |
+
+**How to start**
+
+1. Build it where you want your depot, away from other chests.
+2. Step just inside the door and say @depot set. It takes every chest within 8 blocks of you: all the chests in the hall.
+3. Say @depot sort. AltoClef gives each bay a kind of item, moves everything there and writes what each bay holds on its sign.
+
+**Good to know**
+
+- The signs start blank. The depot writes on blank signs, but never on a sign you wrote yourself.
+- Any other chest or barrel within 8 blocks of where you stand joins the depot too.
+
+<details><summary>Materials: 464 items of 28 kinds</summary>
+
+- 114 × spruce stairs
+- 71 × stone bricks
+- 58 × spruce log
+- 42 × spruce planks
+- 27 × cobblestone
+- 27 × mossy cobblestone
+- 20 × chest
+- 18 × spruce slab
+- 12 × cracked stone bricks
+- 12 × mossy stone bricks
+- 12 × polished andesite
+- 10 × stone
+- 6 × glass pane
+- 5 × andesite
+- 5 × spruce sign
+- 5 × vine
+- 4 × stone brick stairs
+- 2 × birch planks
+- 2 × chiseled stone bricks
+- 2 × dirt
+- 2 × lantern
+- 2 × spruce door
+- 1 × crafting table
+- 1 × furnace
+- 1 × mossy stone brick stairs
+- 1 × oak leaves
+- 1 × polished andesite stairs
+- 1 × poppy
+
+</details>
+
+### Storage Hall (large)
+
+<img src="previews/storage-hall-large-iso.png" width="340" alt="Storage Hall (large) seen from above its front corner"> <img src="previews/storage-hall-large-front.png" width="220" alt="Storage Hall (large) from the front"> <img src="previews/storage-hall-large-top.png" width="220" alt="Storage Hall (large) floor plan">
+
+A large stone storehouse for AltoClef's depot: 26 double chests in 13 bays along the back wall, the sides and a double row down the middle, each bay with a sign on top.
+
+| | |
+|---|---|
+| **Size** | 18 × 13 × 13 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [storage-hall-large.litematic](utility/storage-hall-large.litematic) · [storage-hall-large.schem](utility/storage-hall-large.schem) |
+
+**How to start**
+
+1. Build it where you want your depot, away from other chests.
+2. Step just inside the door and say @depot set. It takes every chest within 8 blocks of you: all the chests in the hall.
+3. Say @depot sort. AltoClef gives each bay a kind of item, moves everything there and writes what each bay holds on its sign.
+
+**Good to know**
+
+- The signs start blank. The depot writes on blank signs, but never on a sign you wrote yourself.
+- Any other chest or barrel within 8 blocks of where you stand joins the depot too.
+
+<details><summary>Materials: 979 items of 28 kinds</summary>
+
+- 242 × spruce stairs
+- 141 × stone bricks
+- 128 × spruce planks
+- 114 × spruce log
+- 56 × cobblestone
+- 52 × chest
+- 40 × cracked stone bricks
+- 36 × mossy cobblestone
+- 31 × polished andesite
+- 24 × spruce slab
+- 20 × mossy stone bricks
+- 13 × spruce sign
+- 12 × glass pane
+- 11 × smooth stone
+- 11 × stone
+- 9 × andesite
+- 8 × stone brick stairs
+- 8 × vine
+- 6 × lantern
+- 4 × dirt
+- 3 × oak leaves
+- 2 × birch planks
+- 2 × chiseled stone bricks
+- 2 × spruce door
+- 1 × cornflower
+- 1 × crafting table
+- 1 × furnace
+- 1 × poppy
 
 </details>
 
@@ -781,6 +906,463 @@ A two-storey smithy with a timber-framed upper floor and a big stone chimney. It
 - 1 × smithing table
 - 1 × spruce door
 - 1 × white bed
+
+</details>
+
+### Stone Arch Bridge (short)
+
+<img src="previews/bridge-short-iso.png" width="340" alt="Stone Arch Bridge (short) seen from above its front corner"> <img src="previews/bridge-short-front.png" width="220" alt="Stone Arch Bridge (short) from the front"> <img src="previews/bridge-short-top.png" width="220" alt="Stone Arch Bridge (short) from above">
+
+A small stone bridge with one round arch over a stream up to 5 blocks wide, low walls along the sides and lanterns at both ends.
+
+| | |
+|---|---|
+| **Size** | 7 × 6 × 13 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [bridge-short.litematic](builds/bridge-short.litematic) · [bridge-short.schem](builds/bridge-short.schem) |
+
+**How to start**
+
+1. Stand on one bank facing across the water and aim at the ground at the water's edge: the bridge starts there and runs across.
+2. Check the outline: both ends should rest on land, and the arch (5 blocks wide) over the water. Then build.
+
+**Good to know**
+
+- If the far bank is higher or lower, move the bridge up or down a block (@schem nudge up or down) before you confirm it.
+
+<details><summary>Materials: 228 items of 23 kinds</summary>
+
+- 43 × stone brick stairs
+- 31 × stone bricks
+- 24 × cobblestone
+- 18 × stone brick wall
+- 16 × polished andesite
+- 14 × cobblestone stairs
+- 13 × mossy cobblestone
+- 11 × mossy stone bricks
+- 7 × cracked stone bricks
+- 7 × smooth stone
+- 6 × andesite
+- 6 × lantern
+- 5 × mossy cobblestone stairs
+- 5 × stone brick slab
+- 4 × mossy cobblestone wall
+- 4 × mossy stone brick wall
+- 3 × oak leaves
+- 3 × stone
+- 3 × vine
+- 2 × dirt
+- 1 × coarse dirt
+- 1 × oxeye daisy
+- 1 × poppy
+
+</details>
+
+### Stone Arch Bridge (long)
+
+<img src="previews/bridge-long-iso.png" width="340" alt="Stone Arch Bridge (long) seen from above its front corner"> <img src="previews/bridge-long-front.png" width="220" alt="Stone Arch Bridge (long) from the front"> <img src="previews/bridge-long-top.png" width="220" alt="Stone Arch Bridge (long) from above">
+
+A long stone bridge with one wide arch over a river up to 11 blocks wide, buttresses, a cornice under the walls and lanterns at the ends and at the top.
+
+| | |
+|---|---|
+| **Size** | 7 × 8 × 23 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [bridge-long.litematic](builds/bridge-long.litematic) · [bridge-long.schem](builds/bridge-long.schem) |
+
+**How to start**
+
+1. Stand on one bank facing across the water and aim at the ground at the water's edge: the bridge starts there and runs across.
+2. Check the outline: both ends should rest on land, and the arch (11 blocks wide) over the water. Then build.
+
+**Good to know**
+
+- If the far bank is higher or lower, move the bridge up or down a block (@schem nudge up or down) before you confirm it.
+
+<details><summary>Materials: 477 items of 23 kinds</summary>
+
+- 119 × stone bricks
+- 60 × stone brick stairs
+- 53 × cobblestone
+- 43 × polished andesite
+- 31 × mossy cobblestone
+- 23 × mossy stone bricks
+- 23 × stone brick wall
+- 22 × cracked stone bricks
+- 14 × andesite
+- 14 × cobblestone stairs
+- 14 × mossy stone brick wall
+- 10 × stone
+- 10 × vine
+- 9 × mossy cobblestone wall
+- 6 × lantern
+- 6 × mossy cobblestone stairs
+- 6 × smooth stone
+- 5 × stone brick slab
+- 3 × oak leaves
+- 2 × coarse dirt
+- 2 × dirt
+- 1 × oxeye daisy
+- 1 × poppy
+
+</details>
+
+### Wooden Pier (short)
+
+<img src="previews/dock-short-iso.png" width="340" alt="Wooden Pier (short) seen from above its front corner"> <img src="previews/dock-short-front.png" width="220" alt="Wooden Pier (short) from the front"> <img src="previews/dock-short-top.png" width="220" alt="Wooden Pier (short) from above">
+
+A short wooden pier with a step down to the beach, a rail on one side, mooring posts on the other and lanterns at both ends. Good for boats and fishing.
+
+| | |
+|---|---|
+| **Size** | 5 × 4 × 11 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [dock-short.litematic](builds/dock-short.litematic) · [dock-short.schem](builds/dock-short.schem) |
+
+**How to start**
+
+1. Stand on the shore facing the water and aim at the water right at the edge: the pier starts there and runs out over the water.
+2. Check the outline: the step at the near end should touch the beach. Then build.
+
+**Good to know**
+
+- The posts stand in the top layer of the water; the deck is one block above it.
+- On a higher bank, move the pier up a block (@schem nudge up) so the step meets the ground.
+
+<details><summary>Materials: 91 items of 9 kinds</summary>
+
+- 40 × spruce log
+- 23 × spruce planks
+- 7 × oak planks
+- 6 × spruce fence
+- 5 × spruce stairs
+- 4 × lantern
+- 3 × mossy cobblestone
+- 2 × cobblestone
+- 1 × barrel
+
+</details>
+
+### Wooden Pier (long)
+
+<img src="previews/dock-long-iso.png" width="340" alt="Wooden Pier (long) seen from above its front corner"> <img src="previews/dock-long-front.png" width="220" alt="Wooden Pier (long) from the front"> <img src="previews/dock-long-top.png" width="220" alt="Wooden Pier (long) floor plan">
+
+A long wooden pier with a wide head at the end: a fishing hut, a little crane, barrels and lanterns on posts. Room to moor several boats.
+
+| | |
+|---|---|
+| **Size** | 11 × 8 × 19 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [dock-long.litematic](builds/dock-long.litematic) · [dock-long.schem](builds/dock-long.schem) |
+
+**How to start**
+
+1. Stand on the shore facing the water and aim at the water right at the edge: the pier starts there and runs out over the water.
+2. Check the outline: the step at the near end should touch the beach. Then build.
+
+**Good to know**
+
+- The posts stand in the top layer of the water; the deck is one block above it.
+- On a higher bank, move the pier up a block (@schem nudge up) so the step meets the ground.
+
+<details><summary>Materials: 301 items of 15 kinds</summary>
+
+- 120 × spruce log
+- 76 × spruce planks
+- 49 × spruce stairs
+- 20 × oak planks
+- 10 × birch planks
+- 9 × lantern
+- 4 × barrel
+- 4 × glass pane
+- 3 × cobblestone
+- 1 × andesite
+- 1 × hay block
+- 1 × iron chain
+- 1 × spruce door
+- 1 × spruce slab
+- 1 × stone
+
+</details>
+
+### Gatehouse (small)
+
+<img src="previews/gatehouse-small-iso.png" width="340" alt="Gatehouse (small) seen from above its front corner"> <img src="previews/gatehouse-small-front.png" width="220" alt="Gatehouse (small) from the front"> <img src="previews/gatehouse-small-top.png" width="220" alt="Gatehouse (small) floor plan">
+
+A square stone gate tower with an arched passage, a raised portcullis, a guard room above and battlements on the roof. Put it in a wall or at the start of a road.
+
+| | |
+|---|---|
+| **Size** | 9 × 13 × 9 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [gatehouse-small.litematic](builds/gatehouse-small.litematic) · [gatehouse-small.schem](builds/gatehouse-small.schem) |
+
+**How to start**
+
+1. Aim where the middle of the gateway should be: the passage runs away from you.
+2. Build. The door at the back of the right-hand side leads to a ladder up to the guard room and the roof.
+
+**Good to know**
+
+- The portcullis (iron bars) hangs raised in its slot: carts and horses pass underneath.
+
+<details><summary>Materials: 567 items of 27 kinds</summary>
+
+- 180 × stone bricks
+- 48 × spruce planks
+- 40 × stone brick stairs
+- 39 × cobblestone
+- 38 × cracked stone bricks
+- 36 × mossy stone bricks
+- 30 × polished andesite
+- 28 × mossy cobblestone
+- 26 × andesite
+- 16 × stone brick slab
+- 13 × cobblestone stairs
+- 9 × ladder
+- 9 × stone
+- 9 × vine
+- 7 × glass pane
+- 7 × mossy cobblestone stairs
+- 5 × lantern
+- 5 × smooth stone
+- 4 × mossy stone brick stairs
+- 3 × andesite stairs
+- 3 × coarse dirt
+- 3 × iron bars
+- 3 × stone stairs
+- 2 × chiseled stone bricks
+- 2 × spruce fence
+- 1 × spruce door
+- 1 × spruce trapdoor
+
+</details>
+
+### Gatehouse (large)
+
+<img src="previews/gatehouse-large-iso.png" width="340" alt="Gatehouse (large) seen from above its front corner"> <img src="previews/gatehouse-large-front.png" width="220" alt="Gatehouse (large) from the front"> <img src="previews/gatehouse-large-top.png" width="220" alt="Gatehouse (large) floor plan">
+
+A twin-towered gatehouse: an arched gate with a raised portcullis between two tall square towers, a guard room and a walkway over the gate, and battlements on corbels all round.
+
+| | |
+|---|---|
+| **Size** | 17 × 16 × 9 |
+| **Difficulty** | hard |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [gatehouse-large.litematic](builds/gatehouse-large.litematic) · [gatehouse-large.schem](builds/gatehouse-large.schem) |
+
+**How to start**
+
+1. Aim where the middle of the gateway should be: the passage runs away from you.
+2. Build. Each tower has a door at the back and a ladder up to its roof; the guard room over the gate joins the towers' upper floors.
+
+**Good to know**
+
+- The portcullis (iron bars) hangs raised in its slot: carts and horses pass underneath.
+- The walkway over the gate is reached by a ladder in the guard room.
+
+<details><summary>Materials: 1209 items of 28 kinds</summary>
+
+- 469 × stone bricks
+- 116 × cracked stone bricks
+- 99 × mossy stone bricks
+- 77 × cobblestone
+- 68 × spruce planks
+- 64 × stone brick stairs
+- 54 × mossy cobblestone
+- 50 × polished andesite
+- 32 × stone brick slab
+- 29 × andesite
+- 28 × ladder
+- 17 × cobblestone stairs
+- 16 × stone
+- 13 × mossy cobblestone stairs
+- 12 × glass pane
+- 12 × smooth stone
+- 12 × vine
+- 9 × lantern
+- 7 × mossy stone brick stairs
+- 5 × andesite stairs
+- 3 × coarse dirt
+- 3 × iron bars
+- 3 × oak leaves
+- 3 × stone stairs
+- 2 × chiseled stone bricks
+- 2 × spruce door
+- 2 × spruce fence
+- 2 × spruce trapdoor
+
+</details>
+
+### Windmill
+
+<img src="previews/windmill-iso.png" width="340" alt="Windmill seen from above its front corner"> <img src="previews/windmill-front.png" width="220" alt="Windmill from the front"> <img src="previews/windmill-top.png" width="220" alt="Windmill floor plan">
+
+A stone windmill with a wooden stage halfway up, a timber cap and four white sails. Inside are a millstone, sacks and barrels, and a ladder up to the stage door and into the cap.
+
+| | |
+|---|---|
+| **Size** | 13 × 22 × 14 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [windmill.litematic](builds/windmill.litematic) · [windmill.schem](builds/windmill.schem) |
+
+**How to start**
+
+1. Aim at the ground where the sails should stand: the windmill goes away from you, sails and door facing you.
+2. Build. The sails are white wool, so AltoClef will shear or hunt a few sheep first.
+
+**Good to know**
+
+- The sails are made of wool on fence frames: they look the part but do not turn.
+- Climb the ladder inside: halfway up a door opens onto the stage; at the top you come out in the cap.
+- The lightning rod on the cap keeps lightning from setting the wood and the wool on fire. It takes three copper ingots.
+
+<details><summary>Materials: 865 items of 35 kinds</summary>
+
+- 176 × stone bricks
+- 158 × spruce planks
+- 93 × spruce fence
+- 91 × spruce stairs
+- 47 × mossy stone bricks
+- 46 × cracked stone bricks
+- 43 × polished andesite
+- 40 × white wool
+- 25 × spruce log
+- 24 × cobblestone
+- 14 × ladder
+- 13 × mossy cobblestone
+- 12 × mossy cobblestone stairs
+- 10 × vine
+- 7 × hay block
+- 6 × andesite stairs
+- 6 × glass pane
+- 5 × andesite
+- 5 × cobblestone stairs
+- 5 × smooth stone
+- 5 × stone stairs
+- 5 × stripped spruce log
+- 4 × barrel
+- 4 × dirt
+- 4 × lantern
+- 4 × oak leaves
+- 4 × stone
+- 2 × spruce door
+- 1 × azure bluet
+- 1 × chiseled stone bricks
+- 1 × dandelion
+- 1 × grindstone
+- 1 × lightning rod
+- 1 × oxeye daisy
+- 1 × poppy
+
+</details>
+
+### Stable (small)
+
+<img src="previews/stable-small-iso.png" width="340" alt="Stable (small) seen from above its front corner"> <img src="previews/stable-small-front.png" width="220" alt="Stable (small) from the front"> <img src="previews/stable-small-top.png" width="220" alt="Stable (small) floor plan">
+
+A small timber stable with two stalls that open to the front, each with a double gate, a hay bale and a feed bin. Out front is a rail to tie horses to.
+
+| | |
+|---|---|
+| **Size** | 11 × 8 × 10 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [stable-small.litematic](builds/stable-small.litematic) · [stable-small.schem](builds/stable-small.schem) |
+
+**Good to know**
+
+- Each stall has a double gate: open both halves to lead a horse in or out.
+- Tie a horse to the hitching rail with a lead, or leave it in a stall with the gate shut.
+
+<details><summary>Materials: 332 items of 25 kinds</summary>
+
+- 104 × spruce stairs
+- 62 × spruce log
+- 26 × cobblestone
+- 23 × coarse dirt
+- 17 × mossy cobblestone
+- 16 × birch planks
+- 9 × polished andesite
+- 9 × stone bricks
+- 8 × hay block
+- 8 × spruce fence
+- 7 × dirt
+- 6 × glass pane
+- 6 × spruce slab
+- 4 × spruce fence gate
+- 4 × spruce planks
+- 4 × vine
+- 3 × andesite
+- 3 × lantern
+- 3 × oak leaves
+- 3 × smooth stone
+- 2 × composter
+- 2 × stone
+- 1 × barrel
+- 1 × oxeye daisy
+- 1 × poppy
+
+</details>
+
+### Stable (large)
+
+<img src="previews/stable-large-iso.png" width="340" alt="Stable (large) seen from above its front corner"> <img src="previews/stable-large-front.png" width="220" alt="Stable (large) from the front"> <img src="previews/stable-large-top.png" width="220" alt="Stable (large) floor plan">
+
+A big timber stable with a cobbled aisle through the middle, five stalls with double gates, a tack room with a chest, and a hayloft under the roof with a hoist over its door.
+
+| | |
+|---|---|
+| **Size** | 17 × 14 × 15 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [stable-large.litematic](builds/stable-large.litematic) · [stable-large.schem](builds/stable-large.schem) |
+
+**Good to know**
+
+- Each stall has a double gate: open both halves to lead a horse in or out.
+- The ladder to the hayloft is in the tack room (the door at the back on the right as you walk in).
+
+<details><summary>Materials: 1187 items of 32 kinds</summary>
+
+- 282 × spruce stairs
+- 191 × spruce log
+- 172 × spruce planks
+- 107 × birch planks
+- 88 × coarse dirt
+- 48 × cobblestone
+- 41 × stone bricks
+- 33 × mossy cobblestone
+- 28 × dirt
+- 27 × spruce slab
+- 24 × andesite
+- 22 × spruce fence
+- 19 × hay block
+- 18 × glass pane
+- 16 × spruce fence gate
+- 11 × lantern
+- 10 × polished andesite
+- 8 × stone
+- 6 × cracked stone bricks
+- 6 × oak leaves
+- 6 × vine
+- 5 × composter
+- 5 × ladder
+- 4 × barrel
+- 2 × smooth stone
+- 2 × spruce door
+- 1 × chest
+- 1 × cornflower
+- 1 × crafting table
+- 1 × dandelion
+- 1 × iron chain
+- 1 × poppy
 
 </details>
 

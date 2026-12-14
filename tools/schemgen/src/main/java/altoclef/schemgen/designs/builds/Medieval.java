@@ -77,6 +77,14 @@ public final class Medieval {
      * planks between. Blocks already set there (windows, doors) are left as they are.
      */
     public static void gableTimberX(Kit k, int x, int zN, int zS, int yBase, int yEave) {
+        gableTimberX(k, x, zN, zS, yBase, yEave, true);
+    }
+
+    /**
+     * As above; with {@code beam} false the bottom row is not a log beam (for gables that stand on a wall plate, which
+     * already is one), so small gables do not turn out all logs.
+     */
+    public static void gableTimberX(Kit k, int x, int zN, int zS, int yBase, int yEave, boolean beam) {
         int mid2 = zN + zS; // twice the centre
         for (int y = yBase; ; y++) {
             int step = y - yEave + 1;               // the roof at this height covers zN+step-1 .. ; fill inside it
@@ -88,8 +96,9 @@ public final class Medieval {
             if (a > b) break;
             for (int z = a; z <= b; z++) {
                 if (!k.air(x, y, z)) continue;
-                boolean edge = z == a || z == b || 2 * z == mid2 || y == yBase;
-                k.set(x, y, z, edge ? axis("spruce_log", y == yBase ? "z" : "y") : "birch_planks");
+                boolean base = beam && y == yBase;
+                boolean edge = z == a || z == b || 2 * z == mid2 || base;
+                k.set(x, y, z, edge ? axis("spruce_log", base ? "z" : "y") : "birch_planks");
             }
         }
     }
@@ -153,6 +162,11 @@ public final class Medieval {
 
     /** Same as {@link #gableTimberX} for a roof made by {@link #roofAlongZ}: a timber-framed gable triangle at z. */
     public static void gableTimberZ(Kit k, int z, int xW, int xE, int yBase, int yEave) {
+        gableTimberZ(k, z, xW, xE, yBase, yEave, true);
+    }
+
+    /** As above; with {@code beam} false the bottom row is not a log beam (see {@link #gableTimberX}). */
+    public static void gableTimberZ(Kit k, int z, int xW, int xE, int yBase, int yEave, boolean beam) {
         int mid2 = xW + xE;
         for (int y = yBase; ; y++) {
             int step = y - yEave + 1;
@@ -164,8 +178,9 @@ public final class Medieval {
             if (a > b) break;
             for (int x = a; x <= b; x++) {
                 if (!k.air(x, y, z)) continue;
-                boolean edge = x == a || x == b || 2 * x == mid2 || y == yBase;
-                k.set(x, y, z, edge ? axis("spruce_log", y == yBase ? "x" : "y") : "birch_planks");
+                boolean base = beam && y == yBase;
+                boolean edge = x == a || x == b || 2 * x == mid2 || base;
+                k.set(x, y, z, edge ? axis("spruce_log", base ? "x" : "y") : "birch_planks");
             }
         }
     }
@@ -201,6 +216,16 @@ public final class Medieval {
             int a = y < yEave ? xW + 1 : Math.max(xW + 1, xW + step), b = y < yEave ? xE - 1 : Math.min(xE - 1, xE - step);
             if (a > b) break;
             for (int x = a; x <= b; x++) if (k.air(x, y, z)) k.set(x, y, z, stone(k, x, y, z, yWall0, yWall1));
+        }
+    }
+
+    /** Same as {@link #gableStoneZ} for a roof made by {@link #roofAlongX}: a layered stone gable triangle at x. */
+    public static void gableStoneX(Kit k, int x, int zN, int zS, int yBase, int yEave, int yWall0, int yWall1) {
+        for (int y = yBase; ; y++) {
+            int step = y - yEave + 1;
+            int a = y < yEave ? zN + 1 : Math.max(zN + 1, zN + step), b = y < yEave ? zS - 1 : Math.min(zS - 1, zS - step);
+            if (a > b) break;
+            for (int z = a; z <= b; z++) if (k.air(x, y, z)) k.set(x, y, z, stone(k, x, y, z, yWall0, yWall1));
         }
     }
 

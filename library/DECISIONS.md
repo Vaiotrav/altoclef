@@ -179,9 +179,11 @@ a **trading hall** (as a utility). Left out, and why:
 - **No gravel or sand anywhere.** They fall when the ground under them is missing, and the builder would have to
   chase them; paths use cobblestone, stone bricks, andesite and patches of coarse dirt.
 - **Two sizes where the size changes what it is for**: wells (a small one and a large one with a 3x3 basin), a single
-  market stall and a market square of four, and later the gatehouse, bridge, dock, stable and storage hall. The
-  chapel, watchtower, lighthouse and blacksmith come in one size: a smaller one would lose what makes it useful (the
-  smelter, the lookout, the light room).
+  market stall and a market square of four, the gatehouse (one gate block, or a gate between two towers), the bridge
+  (a 5-block or an 11-block span), the pier (a short jetty, or a long pier with a fishing hut and a crane), the stable
+  (two stalls, or a barn with five stalls, a tack room and a hayloft) and the storage hall (10 or 26 double chests).
+  The chapel, watchtower, lighthouse, blacksmith and windmill come in one size: a smaller one would lose what makes it
+  useful or recognisable (the smelter, the lookout, the light room, the sails).
 - **Tall builds need no flying.** The project builder on `26.4` climbs on throwaway blocks (cobblestone or dirt) for
   anything above reach, as it does for any tall build. Towers also have a ladder inside so the player can get up.
 - **How builds are tested**: each one is placed block by block in a test world in a player's order (solids bottom-up,
@@ -192,3 +194,27 @@ a **trading hall** (as a utility). Left out, and why:
   plain furnaces and not a blast furnace, because a blast furnace jams on anything that is not ore.
 - **Previews of plants**: flowers, grass and other cross-shaped plants are drawn as small stalks the size of the
   coloured part of their texture, so a flower bed does not read as a row of solid blocks.
+- **No banners.** AltoClef's catalogue cannot make banners, so the gatehouses and the chapel are decorated with carved
+  stone, lanterns and ironwork instead.
+- **Storage halls are made for the depot on `26.4`.** Chests stand in bays two high; every double chest is placed as
+  its left and right half, and neighbouring bays are kept apart by a log post, because a chest placed next to another
+  chest facing the same way joins up with it and could pair with the wrong half. Each bay has a blank sign on top,
+  above its left half: that is where `@depot sort` puts the sign naming what the bay holds, and the depot only
+  replaces blank signs or its own, never one the player wrote. `@depot set` takes every chest and barrel within 8
+  blocks, so the instructions say to say it from just inside the door, where every chest of either hall is in reach.
+  The halls have stone gables: a timber gable that small turns out to be all posts.
+- **The bridge is one arch with no pier in the water.** The builder places blocks from where it stands and cannot
+  build footings under water reliably, so the arch springs from the banks: the player aims at the ground at the
+  water's edge, and can nudge the bridge up or down a block to meet a higher or lower far bank.
+- **The piers are aimed at the water.** When the player aims at water, AltoClef puts the bottom layer of the design in
+  the water's top layer. Only whole blocks (posts) go in that layer so nothing gets waterlogged; the deck is one block
+  above the water.
+- **The gatehouse portcullis hangs raised.** A working one needs sticky pistons and timed redstone; the iron bars sit
+  in a slot over the passage, so carts and horses pass underneath. There are no doors across the passage.
+- **The windmill's sails do not turn**: they are white wool on fence frames. Its stage (the wooden gallery) is at the
+  height of the sail tips, as on real stage mills where the miller stands to set the cloth. A lightning rod on top of
+  the cap protects the wooden cap and the wool from lightning fires (it costs three copper ingots).
+- **Stables are made for horses.** A horse is wider than one block, so every stall has a double fence gate; the walls
+  between stalls are a plank with a fence on top, too high for a horse to jump. Hay bales and composters (as feed bins)
+  are decoration: horses eat from the player's hand. There are no water troughs: the builder cannot fill a cauldron,
+  and loose water would run out into the stalls.
