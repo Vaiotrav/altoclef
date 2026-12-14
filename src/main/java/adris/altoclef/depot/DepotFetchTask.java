@@ -20,11 +20,15 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Takes items from the depot until the inventory holds the target counts (as far as the depot has them and they fit).
  * Visits the nearest container the cache says has them; if none does but some containers were never opened, looks in
- * those. Whole stacks are taken, choosing the ones that overshoot least.
+ * those. Takes the stacks that overshoot least; from a stack bigger than what is missing it takes just the missing
+ * amount (1 coal out of 64), putting the rest back.
  */
 public class DepotFetchTask extends DepotVisitTask {
    private final ItemTarget[] targets;
    private boolean quiet;
+   // Taking part of a stack: the stack is on the cursor; what is missing goes into the inventory, the rest back.
+   private Slot partFrom;
+   private ItemTarget partTarget;
 
    public DepotFetchTask(ItemTarget... targets) {
       this.targets = targets;
@@ -56,9 +60,66 @@ public class DepotFetchTask extends DepotVisitTask {
 
    @Override
    protected void onJobStart(AltoClef mod) {
+      this.partFrom = null;
+      this.partTarget = null;
       for (ItemTarget t : this.targets) {
          mod.getBehaviour().addProtectedItems(t.getMatches());
       }
+   }
+
+   @Override
+   protected boolean workingWithCursor() {
+      return this.partFrom != null;
+   }
+
+   /** Picks up a whole stack to take only {@code need} of it; false when there is no room for them. */
+   private boolean startPart(AltoClef mod, ItemTarget t, Slot from, ItemStack stack, int need) {
+      if (mod.getItemStorage().getSlotThatCanFitInPlayerInventory(stack.copyWithCount(need), false).isEmpty()) {
+         return false;
+      }
+
+      this.partFrom = from;
+      this.partTarget = t;
+      this.click(from, 0, ContainerInput.PICKUP);
+      return true;
+   }
+
+   /**
+    * One click of a partial take: drop one item at a time into the inventory until the target is met, then put the rest
+    * back (or, when fewer are left over than wanted, put the extra back one at a time and drop the rest in).
+    */
+   private void continuePart(AltoClef mod) {
+      ItemStack cursor = StorageHelper.getItemStackInCursorSlot();
+      if (cursor.isEmpty() || !this.partTarget.matches(cursor.getItem())) {
+         this.partFrom = null;
+         this.partTarget = null;
+         return;
+      }
+
+      // The inventory count includes the cursor: take it out to see what is still missing from the slots.
+      int still = this.partTarget.getTargetCount() - (this.have(mod, this.partTarget) - cursor.getCount());
+      if (still <= 0) {
+         this.click(this.partFrom, 0, ContainerInput.PICKUP);
+      } else if (cursor.getCount() <= still) {
+         this.click(mod.getItemStorage().getSlotThatCanFitInPlayerInventory(cursor, false).orElse(this.partFrom), 0, ContainerInput.PICKUP);
+      } else if (cursor.getCount() - still < still) {
+         this.click(this.partFrom, 1, ContainerInput.PICKUP);
+      } else {
+         Optional<Slot> one = mod.getItemStorage().getSlotThatCanFitInPlayerInventory(cursor.copyWithCount(1), false);
+         this.click(one.orElse(this.partFrom), one.isPresent() ? 1 : 0, ContainerInput.PICKUP);
+      }
+   }
+
+   @Override
+   protected void beforeClose(AltoClef mod) {
+      // Stopped halfway through taking part of a stack: put the rest back instead of carrying it all off.
+      if (this.partFrom != null && this.isOpen(this.current) && this.partTarget.matches(StorageHelper.getItemStackInCursorSlot().getItem())) {
+         mod.getSlotHandler().forceAllowNextSlotAction();
+         this.click(this.partFrom, 0, ContainerInput.PICKUP);
+      }
+
+      this.partFrom = null;
+      this.partTarget = null;
    }
 
    @Override
@@ -82,6 +143,11 @@ public class DepotFetchTask extends DepotVisitTask {
 
    @Override
    protected boolean workOpen(AltoClef mod, Depot.Box box) {
+      if (this.partFrom != null) {
+         this.continuePart(mod);
+         return false;
+      }
+
       for (ItemTarget t : this.targets) {
          int have = this.have(mod, t);
          if (have >= t.getTargetCount()) {
@@ -96,6 +162,11 @@ public class DepotFetchTask extends DepotVisitTask {
          }
 
          ItemStack stack = StorageHelper.getItemStackInSlot(best.get());
+         int need = t.getTargetCount() - have;
+         if (stack.getCount() > need && this.startPart(mod, t, best.get(), stack, need)) {
+            return false;
+         }
+
          if (mod.getItemStorage().getSlotThatCanFitInPlayerInventory(stack, true).isEmpty()) {
             this.fail("Inventory full: took what fits. Make room (" + mod.getModSettings().getCommandPrefix() + "depot deposit) and fetch again.");
             return true;

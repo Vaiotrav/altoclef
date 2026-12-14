@@ -20,11 +20,14 @@ import adris.altoclef.util.helpers.WorldHelper;
 import adris.altoclef.util.slots.Slot;
 import adris.altoclef.util.slots.SmokerSlot;
 import adris.altoclef.util.time.TimerGame;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -62,9 +65,42 @@ public class CollectFoodTask extends Task {
       new CollectFoodTask.CropTarget(Items.WHEAT, Blocks.WHEAT), new CollectFoodTask.CropTarget(Items.CARROT, Blocks.CARROTS)
    };
    private final double unitsNeeded;
+   /**
+    * Nearby mode (the food chain when starving): only food within this many blocks, never from farms (crops, hay bales and
+    * berry bushes are someone's on a shared server), never a named or leashed animal, and no wandering off. 0 = the old
+    * behaviour: anywhere.
+    */
+   private double range;
+   private boolean nothingNearby;
+   private static final Set<Integer> jockeysTold = new HashSet<>();
    private final TimerGame checkNewOptionsTimer = new TimerGame(10.0);
    private final SmeltInSmokerTask smeltTask = null;
    private Task currentResourceTask = null;
+
+   /** Food within {@code range} blocks only, nothing from farms, no wandering: see {@link #nothingNearby()}. */
+   public static CollectFoodTask nearby(double unitsNeeded, double range) {
+      CollectFoodTask task = new CollectFoodTask(unitsNeeded);
+      task.range = Math.max(1.0, range);
+      return task;
+   }
+
+   /** Nearby mode found nothing to eat within range (it doesn't wander to look further). */
+   public boolean nothingNearby() {
+      return this.nothingNearby;
+   }
+
+   private boolean nearbyOnly() {
+      return this.range > 0.0;
+   }
+
+   private double limit(double maxRange) {
+      return this.nearbyOnly() ? Math.min(maxRange, this.range) : maxRange;
+   }
+
+   /** Someone's animal: named or on a lead. */
+   private static boolean owned(Entity entity) {
+      return entity.hasCustomName() || entity instanceof Leashable leashable && leashable.isLeashed();
+   }
 
    public CollectFoodTask(double unitsNeeded) {
       this.unitsNeeded = unitsNeeded;
@@ -178,7 +214,7 @@ public class CollectFoodTask extends Task {
          }
       } else {
          for (Item item : ITEMS_TO_PICK_UP) {
-            Task t = this.pickupTaskOrNull(mod, item);
+            Task t = this.pickupTaskOrNull(mod, item, this.limit(Double.POSITIVE_INFINITY));
             if (t != null) {
                this.setDebugState("Picking up Food: " + item.getDescriptionId());
                this.currentResourceTask = t;
@@ -187,9 +223,9 @@ public class CollectFoodTask extends Task {
          }
 
          for (CollectFoodTask.CookableFoodTarget cookable : COOKABLE_FOODS) {
-            Task t = this.pickupTaskOrNull(mod, cookable.getRaw(), 20.0);
+            Task t = this.pickupTaskOrNull(mod, cookable.getRaw(), this.limit(20.0));
             if (t == null) {
-               t = this.pickupTaskOrNull(mod, cookable.getCooked(), 40.0);
+               t = this.pickupTaskOrNull(mod, cookable.getCooked(), this.limit(40.0));
             }
 
             if (t != null) {
@@ -199,14 +235,14 @@ public class CollectFoodTask extends Task {
             }
          }
 
-         Task hayTaskBlock = this.pickupBlockTaskOrNull(mod, Blocks.HAY_BLOCK, Items.HAY_BLOCK, 300.0);
+         Task hayTaskBlock = this.nearbyOnly() ? null : this.pickupBlockTaskOrNull(mod, Blocks.HAY_BLOCK, Items.HAY_BLOCK, 300.0);
          if (hayTaskBlock != null) {
             this.setDebugState("Collecting Hay");
             this.currentResourceTask = hayTaskBlock;
             return this.currentResourceTask;
          }
 
-         for (CollectFoodTask.CropTarget target : CROPS) {
+         for (CollectFoodTask.CropTarget target : this.nearbyOnly() ? new CollectFoodTask.CropTarget[0] : CROPS) {
             Task t = this.pickupBlockTaskOrNull(mod, target.cropBlock, target.cropItem, blockPos -> {
                BlockState s = mod.getWorld().getBlockState(blockPos);
                Block b = s.getBlock();
@@ -234,7 +270,10 @@ public class CollectFoodTask extends Task {
          double bestScore = 0.0;
          Entity bestEntity = null;
          Item bestRawFood = null;
-         Predicate<Entity> notBaby = entity -> entity instanceof LivingEntity livingEntity && !livingEntity.isBaby();
+         Predicate<Entity> grownUp = entity -> entity instanceof LivingEntity livingEntity && !livingEntity.isBaby();
+         Predicate<Entity> notBaby = !this.nearbyOnly()
+            ? grownUp
+            : grownUp.and(entity -> !owned(entity) && entity.distanceTo(mod.getPlayer()) <= this.range);
 
          for (CollectFoodTask.CookableFoodTarget cookable : COOKABLE_FOODS) {
             if (mod.getEntityTracker().entityFound(cookable.mobToKill)) {
@@ -262,12 +301,19 @@ public class CollectFoodTask extends Task {
             return this.currentResourceTask;
          }
 
-         Task berryPickup = this.pickupBlockTaskOrNull(mod, Blocks.SWEET_BERRY_BUSH, Items.SWEET_BERRIES, 96.0);
+         Task berryPickup = this.nearbyOnly() ? null : this.pickupBlockTaskOrNull(mod, Blocks.SWEET_BERRY_BUSH, Items.SWEET_BERRIES, 96.0);
          if (berryPickup != null) {
             this.setDebugState("Getting sweet berries (no better foods are present)");
             this.currentResourceTask = berryPickup;
             return this.currentResourceTask;
          }
+      }
+
+      if (this.nearbyOnly()) {
+         // Nothing within range: don't wander off looking (the food chain says so and tries again later).
+         this.nothingNearby = true;
+         this.setDebugState("No food within " + (int)this.range + " blocks");
+         return null;
       }
 
       this.setDebugState("Searching...");
@@ -281,8 +327,16 @@ public class CollectFoodTask extends Task {
             for (Entity entity : mod.getWorld().entitiesForRendering()) {
                if ((entity instanceof Monster || entity instanceof Slime)
                   && chickens.get().hasPassenger(entity)
-                  && mod.getEntityTracker().isEntityReachable(entity)) {
-                  Debug.logMessage("Blacklisting chicken jockey.");
+                  && mod.getEntityTracker().isEntityReachable(chickens.get())) {
+                  // Said once per chicken (it used to say it every tick while the jockey was around).
+                  if (jockeysTold.size() > 256) {
+                     jockeysTold.clear();
+                  }
+
+                  if (jockeysTold.add(chickens.get().getId())) {
+                     Debug.logMessage("Blacklisting chicken jockey.");
+                  }
+
                   mod.getEntityTracker().requestEntityUnreachable(chickens.get());
                }
             }

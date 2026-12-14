@@ -5,6 +5,7 @@ import adris.altoclef.Debug;
 import adris.altoclef.multiversion.ToolMaterialVer;
 import adris.altoclef.multiversion.item.ItemHelper;
 import adris.altoclef.multiversion.blockpos.BlockPosVer;
+import adris.altoclef.smartget.WorkArea;
 import adris.altoclef.tasks.AbstractDoToClosestObjectTask;
 import adris.altoclef.tasks.ResourceTask;
 import adris.altoclef.tasks.construction.DestroyBlockTask;
@@ -171,7 +172,7 @@ public class MineAndCollectTask extends ResourceTask {
 
       @Override
       protected Optional<Object> getClosestTo(AltoClef mod, Vec3 pos) {
-         Tuple<Double, Optional<BlockPos>> closestBlock = getClosestBlock(mod, pos, this._blocks);
+         Tuple<Double, Optional<BlockPos>> closestBlock = this.closestBlockInArea(mod, pos);
          Tuple<Double, Optional<ItemEntity>> closestDrop = getClosestItemDrop(mod, pos, this._targets);
          double blockSq = (Double)closestBlock.getA();
          double dropSq = (Double)closestDrop.getA();
@@ -189,6 +190,65 @@ public class MineAndCollectTask extends ResourceTask {
          }
 
          return new Tuple(closestDrop.<Double>map(itemEntity -> itemEntity.distanceToSqr(pos) + 10.0).orElse(Double.POSITIVE_INFINITY), closestDrop);
+      }
+
+      private String resourceName() {
+         if (this._targets != null && this._targets.length > 0) {
+            ItemTarget t = this._targets[0];
+            if (t.getCatalogueName() != null) {
+               return t.getCatalogueName().replace('_', ' ');
+            }
+
+            if (t.getMatches().length > 0) {
+               return adris.altoclef.util.helpers.ItemHelper.stripItemName(t.getMatches()[0]).replace('_', ' ');
+            }
+         }
+
+         return "it";
+      }
+
+      /**
+       * Stay close: the nearest block (to the player) within {@code gatherRadius} of where the task started; only when
+       * none is known there, the nearest anywhere, and it says why it goes further (once per resource and task).
+       */
+      private Tuple<Double, Optional<BlockPos>> closestBlockInArea(AltoClef mod, Vec3 pos) {
+         int radius = mod.getModSettings().getGatherRadius();
+         Optional<Vec3> anchor = WorkArea.anchor();
+         if (radius <= 0 || anchor.isEmpty()) {
+            return getClosestBlock(mod, pos, this._blocks);
+         }
+
+         double r2 = (double)radius * radius;
+         Vec3 from = anchor.get();
+         Optional<BlockPos> inArea = mod.getBlockScanner()
+            .getNearestBlock(
+               pos,
+               check -> !mod.getBlockScanner().isUnreachable(check) && WorldHelper.canBreak(check) && Vec3.atCenterOf(check).distanceToSqr(from) <= r2,
+               this._blocks
+            );
+         if (inArea.isPresent()) {
+            return new Tuple(BlockPosVer.getSquaredDistance(inArea.get(), pos), inArea);
+         }
+
+         Tuple<Double, Optional<BlockPos>> anywhere = getClosestBlock(mod, pos, this._blocks);
+         Optional<BlockPos> far = anywhere.getB();
+         if (far.isPresent() && WorkArea.firstTime("far:" + this.resourceName())) {
+            Debug.logMessage(
+               "No " + this.resourceName() + " known within " + radius + " blocks of where this task started: going to the nearest, "
+                  + (int)Math.sqrt(Vec3.atCenterOf(far.get()).distanceToSqr(from)) + " blocks from there."
+            );
+         }
+
+         return anywhere;
+      }
+
+      @Override
+      protected Task getWanderTask(AltoClef mod) {
+         if (WorkArea.anchor().isPresent() && WorkArea.firstTime("explore:" + this.resourceName())) {
+            Debug.logMessage("No " + this.resourceName() + " known nearby: exploring to find some.");
+         }
+
+         return super.getWanderTask(mod);
       }
 
       public static Tuple<Double, Optional<BlockPos>> getClosestBlock(AltoClef mod, Vec3 pos, Block... blocks) {

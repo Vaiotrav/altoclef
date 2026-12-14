@@ -7,8 +7,7 @@ import adris.altoclef.commandsystem.Command;
 import adris.altoclef.commandsystem.args.ItemTargetArg;
 import adris.altoclef.commandsystem.args.ListArg;
 import adris.altoclef.commandsystem.exception.CommandException;
-import adris.altoclef.depot.Depot;
-import adris.altoclef.depot.DepotGetTask;
+import adris.altoclef.smartget.SmartGetTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.util.ItemTarget;
 import java.util.List;
@@ -18,7 +17,7 @@ public class GetCommand extends Command {
    private boolean noDepot;
 
    public GetCommand() throws CommandException {
-      super("get", "Get an item/resource (takes from the depot first; add nodepot to always gather)", new ListArg<>(new ItemTargetArg("stack"), "items"));
+      super("get", "Get an item/resource (uses what you carry, then the depot, then crafts; gathers only what is missing; add nodepot to never use the depot)", new ListArg<>(new ItemTargetArg("stack"), "items"));
    }
 
    @Override
@@ -41,9 +40,9 @@ public class GetCommand extends Command {
             targetTask = TaskCatalogue.getSquashedItemTask(items.toArray(new ItemTarget[0]));
          }
 
-         if (targetTask != null && !this.noDepot && Depot.get().usable()) {
-            // Depot first, and store junk there when the inventory fills up while gathering.
-            targetTask = new DepotGetTask(items.toArray(new ItemTarget[0]), targetTask);
+         if (targetTask != null) {
+            // Planned: inventory, then the depot, then craft; gather only what is missing (exact amounts), tools first.
+            targetTask = new SmartGetTask(items.toArray(new ItemTarget[0]), targetTask, !this.noDepot);
          }
 
          if (targetTask != null) {

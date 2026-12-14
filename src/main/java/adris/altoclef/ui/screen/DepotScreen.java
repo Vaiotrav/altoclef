@@ -3,6 +3,7 @@ package adris.altoclef.ui.screen;
 import adris.altoclef.AltoClef;
 import adris.altoclef.depot.Depot;
 import adris.altoclef.depot.plan.ItemCategory;
+import adris.altoclef.smartget.plan.FetchAmounts;
 import adris.altoclef.tasks.entity.HuntEntitiesTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.ui.CommandDispatch;
@@ -37,7 +38,10 @@ public class DepotScreen extends Screen {
    private static final int ROW_H = 18;
    // Remembered between openings.
    private static String searchText = "";
-   private static String qtyText = "64";
+   // Empty = the selected item's own default. A new selection starts at its default (1 for a tool, else what the
+   // depot has up to a stack): one remembered "64" for everything asked for 64 pickaxes.
+   private static String qtyText = "";
+   private static String qtyFor;
    private static String selectedId;
    private static boolean byName;
    private EditBox searchBox;
@@ -96,12 +100,14 @@ public class DepotScreen extends Screen {
       this.qtyBox = new EditBox(this.font, MARGIN + 24, by + 1, 40, 18, Component.literal("Quantity"));
       this.qtyBox.setMaxLength(6);
       this.qtyBox.setValue(qtyText);
+      this.qtyBox.setHint(Component.literal("auto"));
       this.qtyBox.setResponder(s -> qtyText = s);
       this.addRenderableWidget(this.qtyBox);
       int bx = MARGIN + 68;
       int bw = (MARGIN + this.leftW - bx - 4) / 3;
       this.fetchButton = this.addRenderableWidget(Button.builder(Component.literal("Fetch"), b -> this.doFetch()).bounds(bx, by, bw, 20)
-         .tooltip(Component.literal("Take this many of the selected item out of the depot (@depot fetch). Double-click an item does the same."))
+         .tooltip(Component.literal("Take this many of the selected item out of the depot (@depot fetch). It takes what the depot has and stops: "
+            + "it never gathers more. Double-click an item does the same."))
          .build());
       this.needDepot.add(this.fetchButton);
       bx += bw + 2;
@@ -130,6 +136,10 @@ public class DepotScreen extends Screen {
          .tooltip(Component.literal("Use every chest and barrel within " + Depot.DEFAULT_RADIUS + " blocks of you as the depot (@depot set)"))
          .build());
       this.refresh();
+      if (selectedId != null && !selectedId.equals(qtyFor)) {
+         this.select(selectedId);
+      }
+
       this.setInitialFocus(this.searchBox);
    }
 
@@ -185,10 +195,35 @@ public class DepotScreen extends Screen {
       }
    }
 
+   /** What a fetch suggests for this item: 1 for tools, armor and weapons, otherwise what the depot has, up to a stack. */
+   private static int defaultQty(String id) {
+      Item item = Depot.item(id);
+      int inDepot = Depot.get().totals().getOrDefault(id, 0);
+      return FetchAmounts.defaultAmount(item.getDefaultMaxStackSize(), inDepot, Depot.get().unknownCount());
+   }
+
+   /** Selects an item; a newly selected item starts at its own default amount. */
+   private void select(String id) {
+      selectedId = id;
+      if (id != null && !id.equals(qtyFor)) {
+         qtyFor = id;
+         qtyText = String.valueOf(defaultQty(id));
+         if (this.qtyBox != null) {
+            this.qtyBox.setValue(qtyText);
+         }
+      }
+
+      this.updateButtons();
+   }
+
    private int qty() {
       String s = qtyText.strip().toLowerCase(Locale.ROOT);
       if (s.equals("all") && selectedId != null) {
          return Math.max(1, Depot.get().totals().getOrDefault(selectedId, 1));
+      }
+
+      if (s.isEmpty() && selectedId != null) {
+         return defaultQty(selectedId);
       }
 
       try {
@@ -236,10 +271,9 @@ public class DepotScreen extends Screen {
          Row row = this.rows.get(index);
          long now = System.currentTimeMillis();
          boolean twice = doubleClick || row.id.equals(this.lastClickId) && now - this.lastClickMs < 350;
-         selectedId = row.id;
+         this.select(row.id);
          this.lastClickId = row.id;
          this.lastClickMs = now;
-         this.updateButtons();
          if (twice || event.isRightMouse()) {
             this.doFetch();
          }
@@ -271,8 +305,7 @@ public class DepotScreen extends Screen {
          }
 
          if (focused == this.searchBox && !this.rows.isEmpty()) {
-            selectedId = this.rows.getFirst().id;
-            this.updateButtons();
+            this.select(this.rows.getFirst().id);
             return true;
          }
       }
@@ -295,7 +328,9 @@ public class DepotScreen extends Screen {
       }
 
       g.text(this.font, this.font.plainSubstrByWidth(header, this.leftW), MARGIN, this.headerY, exists ? 0xFFE0E0E0 : 0xFFFFC080);
-      g.text(this.font, "Qty", MARGIN, this.listY + this.listRows * ROW_H + 12, 0xFFA0A0A0);
+      // Orange when the quantity asks for more than the depot holds (the fetch takes what is there).
+      boolean short_ = exists && selectedId != null && depot.unknownCount() == 0 && this.qty() > depot.totals().getOrDefault(selectedId, 0);
+      g.text(this.font, "Qty", MARGIN, this.listY + this.listRows * ROW_H + 12, short_ ? 0xFFFFC040 : 0xFFA0A0A0);
       // List.
       int listH = this.listRows * ROW_H;
       g.fill(MARGIN - 1, this.listY - 1, MARGIN + this.leftW + 1, this.listY + listH + 1, 0x90000000);
@@ -357,8 +392,10 @@ public class DepotScreen extends Screen {
       if (hovered != null) {
          AltoClef mod = AltoClef.getInstance();
          int inv = mod != null && mod.getPlayer() != null ? mod.getItemStorage().getItemCountInventoryOnly(Depot.item(hovered.id)) : 0;
+         int ask = hovered.id.equals(selectedId) ? this.qty() : defaultQty(hovered.id);
+         String fetch = ask > hovered.count && depot.unknownCount() == 0 ? hovered.count + " (only " + hovered.count + " there)" : String.valueOf(ask);
          g.setTooltipForNextFrame(this.font, Component.literal(hovered.name + ": " + hovered.count + " in " + hovered.boxes + " container"
-            + (hovered.boxes == 1 ? "" : "s") + ", " + inv + " on you. Double-click: fetch " + this.qty()), mx, my);
+            + (hovered.boxes == 1 ? "" : "s") + ", " + inv + " on you. Double-click: fetch " + fetch), mx, my);
       }
    }
 
@@ -431,6 +468,9 @@ public class DepotScreen extends Screen {
          int inDepot = depot.totals().getOrDefault(selectedId, 0);
          int inv = mod != null && mod.getPlayer() != null ? mod.getItemStorage().getItemCountInventoryOnly(Depot.item(selectedId)) : 0;
          y = this.panelText(g, "Selected: " + selectedId + " - " + inDepot + " in the depot, " + inv + " on you", y, 0xFF80C0FF);
+         if (this.qty() > inDepot && depot.unknownCount() == 0) {
+            y = this.panelText(g, "Only " + inDepot + " in the depot: Fetch takes " + inDepot + " and stops (it never gathers more).", y, 0xFFFFC040);
+         }
       }
 
       if (mod != null) {

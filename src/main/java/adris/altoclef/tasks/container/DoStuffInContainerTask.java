@@ -2,6 +2,7 @@ package adris.altoclef.tasks.container;
 
 import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
+import adris.altoclef.smartget.SharedFurnaces;
 import adris.altoclef.tasks.DoToClosestBlockTask;
 import adris.altoclef.tasks.InteractWithBlockTask;
 import adris.altoclef.tasks.construction.PlaceBlockNearbyTask;
@@ -60,6 +61,11 @@ public abstract class DoStuffInContainerTask extends Task {
       }
 
       if (this.isContainerOpen(mod)) {
+         // Shared server: never work in a furnace holding someone else's things.
+         if (!SharedFurnaces.mayUseOpen(mod)) {
+            return null;
+         }
+
          return this.containerSubTask(mod);
       }
 

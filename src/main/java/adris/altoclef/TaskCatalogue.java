@@ -59,6 +59,7 @@ import adris.altoclef.tasks.squashed.CataloguedResourceTask;
 import adris.altoclef.util.CraftingRecipe;
 import adris.altoclef.util.Dimension;
 import adris.altoclef.util.ItemTarget;
+import adris.altoclef.smartget.plan.RecipeBook;
 import adris.altoclef.util.MiningRequirement;
 import adris.altoclef.util.RecipeTarget;
 import adris.altoclef.util.SmeltTarget;
@@ -67,10 +68,12 @@ import adris.altoclef.util.helpers.ItemHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -213,6 +216,7 @@ public class TaskCatalogue {
    }
 
    private static TaskCatalogue.CataloguedResource mine(String name, MiningRequirement requirement, Block[] toMine, Item... targets) {
+      plannerTiers.putIfAbsent(name, requirement.ordinal());
       return put(name, targets, count -> new MineAndCollectTask(new ItemTarget(targets, count), toMine, requirement)).dontMineIfPresent();
    }
 
@@ -238,6 +242,7 @@ public class TaskCatalogue {
 
    private static TaskCatalogue.CataloguedResource shapedRecipe2x2(String name, Item match, int outputCount, String s0, String s1, String s2, String s3) {
       CraftingRecipe recipe = CraftingRecipe.newShapedRecipe(name, new ItemTarget[]{t(s0), t(s1), t(s2), t(s3)}, outputCount);
+      recordRecipe(name, outputCount, RecipeBook.Station.HAND, s0, s1, s2, s3);
       return put(name, new Item[]{match}, count -> new CraftInInventoryTask(new RecipeTarget(match, count, recipe)));
    }
 
@@ -245,6 +250,7 @@ public class TaskCatalogue {
       String name, Item match, int outputCount, String s0, String s1, String s2, String s3, String s4, String s5, String s6, String s7, String s8
    ) {
       CraftingRecipe recipe = CraftingRecipe.newShapedRecipe(name, new ItemTarget[]{t(s0), t(s1), t(s2), t(s3), t(s4), t(s5), t(s6), t(s7), t(s8)}, outputCount);
+      recordRecipe(name, outputCount, RecipeBook.Station.TABLE, s0, s1, s2, s3, s4, s5, s6, s7, s8);
       return put(name, new Item[]{match}, count -> new CraftInTableTask(new RecipeTarget(match, count, recipe)));
    }
 
@@ -270,6 +276,30 @@ public class TaskCatalogue {
 
    private static TaskCatalogue.CataloguedResource shapedRecipeWall(String name, Item match, String material) {
       return shapedRecipe3x3(name, match, 6, material, material, material, material, material, material, null, null, null);
+   }
+
+   /** Recipes as registered (crafting and smelting), for the {@code @get} planner. */
+   private static final List<RecipeBook.Recipe> plannerRecipes = new ArrayList<>();
+   /** Pickaxe tier (MiningRequirement order) each mined resource needs, for the {@code @get} planner. */
+   private static final Map<String, Integer> plannerTiers = new LinkedHashMap<>();
+
+   private static void recordRecipe(String name, int outputCount, RecipeBook.Station station, String... slots) {
+      Map<String, Integer> ingredients = new LinkedHashMap<>();
+      for (String slot : slots) {
+         if (slot != null) {
+            ingredients.merge(slot, 1, Integer::sum);
+         }
+      }
+
+      plannerRecipes.add(new RecipeBook.Recipe(name, Math.max(1, outputCount), ingredients, station));
+   }
+
+   public static List<RecipeBook.Recipe> plannerRecipes() {
+      return Collections.unmodifiableList(plannerRecipes);
+   }
+
+   public static Map<String, Integer> plannerTiers() {
+      return Collections.unmodifiableMap(plannerTiers);
    }
 
    /** Furnace recipes registered through {@link #smelt}, by output name (used by {@code @smelt} and the furnace bank). */
@@ -299,6 +329,7 @@ public class TaskCatalogue {
 
    private static TaskCatalogue.CataloguedResource smelt(String name, Item[] matches, String materials, Item... optionalMaterials) {
       smeltRecipes.put(name, new SmeltRecipe(name, matches, materials, optionalMaterials));
+      recordRecipe(name, 1, RecipeBook.Station.FURNACE, materials);
       return put(
          name, matches, count -> new SmeltInFurnaceTask(new SmeltTarget(new ItemTarget(matches, count), new ItemTarget(materials, count), optionalMaterials))
       );

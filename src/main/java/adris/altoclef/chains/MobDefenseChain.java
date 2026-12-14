@@ -100,6 +100,25 @@ public class MobDefenseChain extends SingleTaskChain {
    private float prevHealth = 20.0F;
    private boolean needsChangeOnAttack = false;
    private Entity lockedOnEntity = null;
+   /** While the player's own task runs, only hostiles this close are fought; further ones are left alone. */
+   private static final double ENGAGE_RANGE_DURING_TASK = 16.0;
+   /**
+    * A fight never chases further than this from where it started (it used to follow a mob anywhere): 24 blocks while the
+    * player's task runs, 40 when idle (covers the 35-block range for archers when there is no shield).
+    */
+   private static final double FIGHT_LEASH_DURING_TASK = 24.0;
+   private static final double FIGHT_LEASH_IDLE = 40.0;
+   private Vec3 fightStart;
+
+   private static boolean userTaskRunning(AltoClef mod) {
+      return mod.getUserTaskChain() != null && mod.getUserTaskChain().isActive() && !mod.getUserTaskChain().isRunningIdleTask();
+   }
+
+   private boolean inLeash(Entity entity) {
+      AltoClef mod = AltoClef.getInstance();
+      Vec3 from = this.fightStart != null ? this.fightStart : mod.getPlayer().position();
+      return entity.position().distanceTo(from) <= (userTaskRunning(mod) ? FIGHT_LEASH_DURING_TASK : FIGHT_LEASH_IDLE);
+   }
    private float cachedLastPriority;
 
    public MobDefenseChain(TaskRunner runner) {
@@ -313,7 +332,13 @@ public class MobDefenseChain extends SingleTaskChain {
                         }
                      }
 
-                     if (hostile.closerThan(mod.getPlayer(), annoyingRange) && LookHelper.seesPlayer(hostile, mod.getPlayer(), annoyingRange)) {
+                     if (userTaskRunning(mod)) {
+                        annoyingRange = (int)Math.min(annoyingRange, ENGAGE_RANGE_DURING_TASK);
+                     }
+
+                     if (hostile.closerThan(mod.getPlayer(), annoyingRange)
+                        && LookHelper.seesPlayer(hostile, mod.getPlayer(), annoyingRange)
+                        && (this.fightStart == null || this.inLeash(hostile))) {
                         boolean isIgnored = false;
 
                         for (Class<? extends Entity> ignored : ignoredMobs) {
@@ -353,8 +378,12 @@ public class MobDefenseChain extends SingleTaskChain {
 
                   this.runAwayTask = null;
                   Entity toKill = (Entity)toDealWithList.get(0);
+                  if (this.fightStart == null) {
+                     this.fightStart = mod.getPlayer().position();
+                  }
+
                   this.lockedOnEntity = toKill;
-                  this.setTask(new KillEntitiesTask(toKill.getClass()));
+                  this.setTask(new KillEntitiesTask(this::inLeash, toKill.getClass()));
                   return 65.0F;
                }
             }
@@ -364,12 +393,13 @@ public class MobDefenseChain extends SingleTaskChain {
                return this.cachedLastPriority;
             } else {
                this.runAwayTask = null;
-               if (this.needsChangeOnAttack && this.lockedOnEntity != null && this.lockedOnEntity.isAlive()) {
-                  this.setTask(new KillEntitiesTask(this.lockedOnEntity.getClass()));
+               if (this.needsChangeOnAttack && this.lockedOnEntity != null && this.lockedOnEntity.isAlive() && this.inLeash(this.lockedOnEntity)) {
+                  this.setTask(new KillEntitiesTask(this::inLeash, this.lockedOnEntity.getClass()));
                   return 65.0F;
                } else {
                   this.needsChangeOnAttack = false;
                   this.lockedOnEntity = null;
+                  this.fightStart = null;
                   return 0.0F;
                }
             }
