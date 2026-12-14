@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -238,7 +237,7 @@ public class ActivityScreen extends Screen {
                g.text(this.font, row.time(), l.timeX(), y + 1, ActivityLayout.TIME_COLOR);
             }
 
-            g.text(this.font, row.text(), textX, y + 1, rowColor(row, row == hoveredRow));
+            g.text(this.font, row.text(), textX, y + 1, ActivityRows.color(row, row == hoveredRow));
          }
 
          if (this.rows.size() > l.visibleRows) {
@@ -257,16 +256,6 @@ public class ActivityScreen extends Screen {
       if (hovered != null) {
          g.setTooltipForNextFrame(this.font, this.tooltip(hovered), mx, my);
       }
-   }
-
-   private static int rowColor(ActivityRows.Row row, boolean hovered) {
-      ActivityEntry e = row.entry();
-      return switch (row.kind()) {
-         case HEAD -> e.level().text;
-         case BODY -> e.title() == null || e.level() == Level.DETAIL ? e.level().text : ActivityLayout.BODY_COLOR;
-         case DETAILS -> ActivityLayout.MUTED;
-         case MORE -> hovered ? 0xFFC8DCFF : ActivityLayout.MORE_COLOR;
-      };
    }
 
    private String emptyMessage() {
@@ -288,36 +277,15 @@ public class ActivityScreen extends Screen {
          return "Copied to the clipboard.";
       }
 
-      int total = Notifier.history().size();
-      String count = this.shownEntries == total ? total + (total == 1 ? " entry" : " entries") : this.shownEntries + " of " + total + " entries";
-      return count + ", newest first. Click to open, right-click to copy.";
+      return ActivityRows.footer(this.shownEntries, Notifier.history().size(), this.layout.listW, this.font::width);
    }
 
    private List<FormattedCharSequence> tooltip(ActivityEntry e) {
-      int maxW = Math.max(150, Math.min(320, this.width / 2));
       List<FormattedCharSequence> out = new ArrayList<>();
-      String when = ActivityRows.clock(e.time()) + (e.count() > 1 ? ", " + e.count() + " times, last at " + ActivityRows.clock(e.lastTime()) : "");
-      out.addAll(this.font.split(Component.literal(e.level().label + " - " + when).withColor(e.level().accent & 0xFFFFFF), maxW));
-      int lines = 0;
-      for (String line : e.lines()) {
-         if (lines++ >= 12) {
-            out.addAll(this.font.split(Component.literal("...").withStyle(ChatFormatting.GRAY), maxW));
-            break;
-         }
-
-         out.addAll(this.font.split(Component.literal(line), maxW));
+      for (ActivityRows.Tip tip : ActivityRows.tooltip(e, this.collapsible.contains(e.id()), this.expanded.contains(e.id()), ActivityRows::clock)) {
+         out.addAll(this.font.split(Component.literal(tip.text()).withColor(tip.color() & 0xFFFFFF), this.layout.tooltipWidth()));
       }
 
-      if (e.details() != null) {
-         String[] stack = e.details().split("\n");
-         for (int i = 0; i < Math.min(6, stack.length); i++) {
-            out.addAll(this.font.split(Component.literal(stack[i]).withStyle(ChatFormatting.GRAY), maxW));
-         }
-      }
-
-      String hint = this.collapsible.contains(e.id()) ? (this.expanded.contains(e.id()) ? "Click to show less. " : "Click to show all. ") : "";
-      hint += "Right-click to copy." + (e.toasted() ? " Was shown as a toast." : "");
-      out.addAll(this.font.split(Component.literal(hint).withStyle(ChatFormatting.DARK_GRAY), maxW));
       return out;
    }
 
@@ -350,10 +318,9 @@ public class ActivityScreen extends Screen {
       }
 
       y += 6;
-      y = this.panelText(g, "Toasts (top right) show replies to your commands, finished tasks, what the bot needs from you, and errors. "
-         + "Everything else waits here.", y, ActivityLayout.MUTED) + 4;
-      y = this.panelText(g, "The game log (logs/latest.log) has all of it too.", y, ActivityLayout.MUTED) + 4;
-      this.panelText(g, "Old chat lines back: chatMessages true in altoclef_settings.json.", y, ActivityLayout.MUTED);
+      for (String note : ActivityLayout.PANEL_NOTES) {
+         y = this.panelText(g, note, y, ActivityLayout.MUTED) + 4;
+      }
    }
 
    /** What the bot is doing (same line as the other tabs). */

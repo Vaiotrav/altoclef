@@ -35,7 +35,15 @@ class ToastTextTest {
 
    @Test
    void wrapKeepsIndentAndBreaksLongWords() {
-      assertEquals(List.of("  at", "  a.b.C.d(E", "  .java:1)"), ToastText.wrap("  at a.b.C.d(E.java:1)", 66, MONO));
+      // The long word starts right after "at" instead of leaving "at" alone on its line.
+      assertEquals(List.of("  at a.b.C.", "  d(E.java:", "  1)"), ToastText.wrap("  at a.b.C.d(E.java:1)", 66, MONO));
+      // Not when little room is left: the word starts on a new line.
+      assertEquals(List.of("  abcdefgh", "  ijklmnopq", "  rstuvwxyz"), ToastText.wrap("  abcdefgh ijklmnopqrstuvwxyz", 66, MONO));
+      // A stack frame stays with its "at" and breaks after a '.' near the end of the line.
+      assertEquals(List.of("   at adris.altoclef.tasksystem.TaskRunner.tick(TaskRunner.", "   java:44)"),
+         ToastText.wrap("   at adris.altoclef.tasksystem.TaskRunner.tick(TaskRunner.java:44)", 360, MONO));
+      // Plain words are never broken just to fill a line.
+      assertEquals(List.of("at", "abcdefghijklmnopqrst"), ToastText.wrap("at abcdefghijklmnopqrst", 120, MONO));
       List<String> words = ToastText.wrap("abcdefghijklmnop", 30, MONO);
       assertEquals(List.of("abcde", "fghij", "klmno", "p"), words);
       assertEquals(List.of(""), ToastText.wrap("", 30, MONO), "never empty");

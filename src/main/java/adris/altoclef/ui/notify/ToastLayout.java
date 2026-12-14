@@ -1,5 +1,7 @@
 package adris.altoclef.ui.notify;
 
+import java.util.function.ToIntFunction;
+
 /**
  * Size, spacing and colours of AltoClef's compact toast, in GUI pixels. The in-game toast ({@link ActivityToast}) and
  * the Java2D mock (docs/quiet-ui) both draw from these numbers. Pure Java.
@@ -39,6 +41,24 @@ public final class ToastLayout {
    public static final float MIN_ALPHA = 0.04F;
 
    private ToastLayout() {
+   }
+
+   /**
+    * A toast's text fitted to the card: the title (ellipsized, leaving room for the hint), the dim hint on the right of
+    * the title row (null when none) and the detail line (empty when none: the title is then centred).
+    */
+   public record Fitted(String title, int titleY, String hint, int hintX, String detail) {
+   }
+
+   /** Fit {@code spec}'s text to the card; {@code width} is the font width of a string. */
+   public static Fitted fit(ToastSpec spec, ToIntFunction<String> width) {
+      int textW = textWidth();
+      String hint = spec.hint() == null || spec.hint().isBlank() ? null : ToastText.ellipsize(spec.hint(), textW / 3, width);
+      int hintW = hint == null ? 0 : width.applyAsInt(hint);
+      int titleW = hint == null ? textW : textW - hintW - HINT_GAP;
+      String title = ToastText.ellipsize(ToastText.firstLine(spec.title()), titleW, width);
+      String detail = ToastText.ellipsize(ToastText.firstLine(spec.detail()), textW, width);
+      return new Fitted(title, detail.isEmpty() ? TITLE_Y_ALONE : TITLE_Y, hint, WIDTH - TEXT_RIGHT - hintW, detail);
    }
 
    /** Width available for the title/detail text. */

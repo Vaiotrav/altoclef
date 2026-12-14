@@ -100,6 +100,70 @@ public final class ActivityRows {
       return rows;
    }
 
+   /** Text colour of a row (HEAD in the level colour, a titled entry's body lighter, stack lines grey, links blue). */
+   public static int color(Row row, boolean hovered) {
+      ActivityEntry e = row.entry();
+      return switch (row.kind()) {
+         case HEAD -> e.level().text;
+         case BODY -> e.title() == null || e.level() == Level.DETAIL ? e.level().text : ActivityLayout.BODY_COLOR;
+         case DETAILS -> ActivityLayout.MUTED;
+         case MORE -> hovered ? ActivityLayout.MORE_HOVER_COLOR : ActivityLayout.MORE_COLOR;
+      };
+   }
+
+   /** A tooltip line before wrapping, with its colour (ARGB). */
+   public record Tip(String text, int color) {
+   }
+
+   public static final int TIP_TEXT = 0xFFFFFFFF;
+   public static final int TIP_STACK = 0xFFAAAAAA;
+   public static final int TIP_HINT = 0xFF8A9099;
+   /** Message lines in a tooltip; the rest is behind a click. */
+   public static final int TIP_MAX_LINES = 12;
+   /** Stack trace lines in a tooltip. */
+   public static final int TIP_MAX_STACK = 6;
+
+   /**
+    * What hovering an entry shows: level and time (and repeats), the text, the top of the stack trace, and what a click
+    * does. {@code collapsible}/{@code expanded}: whether the entry has a MORE row and whether it is open.
+    */
+   public static List<Tip> tooltip(ActivityEntry e, boolean collapsible, boolean expanded, LongFunction<String> timeFormat) {
+      List<Tip> out = new ArrayList<>();
+      String when = timeFormat.apply(e.time());
+      if (e.count() > 1) {
+         when += ", " + e.count() + " times, last at " + timeFormat.apply(e.lastTime());
+      }
+
+      out.add(new Tip(e.level().label + " - " + when, e.level().accent));
+      List<String> lines = e.lines();
+      for (int i = 0; i < lines.size(); i++) {
+         if (i >= TIP_MAX_LINES) {
+            out.add(new Tip("...", TIP_STACK));
+            break;
+         }
+
+         out.add(new Tip(lines.get(i), TIP_TEXT));
+      }
+
+      if (e.details() != null) {
+         String[] stack = e.details().split("\n");
+         for (int i = 0; i < Math.min(TIP_MAX_STACK, stack.length); i++) {
+            out.add(new Tip(stack[i], TIP_STACK));
+         }
+      }
+
+      String hint = collapsible ? (expanded ? "Click to show less. " : "Click to show all. ") : "";
+      out.add(new Tip(hint + "Right-click to copy." + (e.toasted() ? " Was shown as a toast." : ""), TIP_HINT));
+      return out;
+   }
+
+   /** The line under the list: how many entries are shown, and what clicks do when there is room for it. */
+   public static String footer(int shown, int total, int maxWidth, ToIntFunction<String> width) {
+      String count = shown == total ? total + (total == 1 ? " entry" : " entries") : shown + " of " + total + " entries";
+      String full = count + ", newest first. Click to open, right-click to copy.";
+      return width.applyAsInt(full) <= maxWidth ? full : count + ", newest first.";
+   }
+
    private static void addRows(List<Row> rows, ActivityEntry e, List<String> lines, String time) {
       for (int i = 0; i < lines.size(); i++) {
          rows.add(new Row(e, i == 0 ? Kind.HEAD : Kind.BODY, lines.get(i), i == 0 ? time : null));

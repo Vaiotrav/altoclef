@@ -45,8 +45,9 @@ public final class ToastText {
    }
 
    /**
-    * Greedy word wrap of one line to {@code maxWidth}; a word wider than the line is broken. Leading spaces of the line
-    * are kept (indented reply lines stay indented). Never returns an empty list.
+    * Greedy word wrap of one line to {@code maxWidth}; a word wider than a whole line is broken (from the current line on
+    * when there is room). Leading spaces of the line are kept (indented reply lines stay indented). Never returns an
+    * empty list.
     */
    public static List<String> wrap(String line, int maxWidth, ToIntFunction<String> width) {
       List<String> out = new ArrayList<>();
@@ -77,23 +78,32 @@ public final class ToastText {
             continue;
          }
 
-         if (hasWord) {
+         if (hasWord && width.applyAsInt(nextIndent + word) <= maxWidth
+            && (width.applyAsInt(current) >= maxWidth / 4 || !breakable(word))) {
+            // The word goes whole to the next line, unless that leaves a nearly empty line behind ("at" alone before a
+            // stack frame) and the word is code that can be broken after a '.' or '('.
             out.add(current);
-            current = nextIndent;
-            hasWord = false;
-            if (width.applyAsInt(current + word) <= maxWidth) {
-               current = current + word;
-               hasWord = true;
-               continue;
+            current = nextIndent + word;
+            continue;
+         }
+
+         // A word wider than a whole line (a stack frame, a path), or code after a lone short word: break it, from this
+         // line on when a good part of it is still free, after a '.', '(' or '/' when there is one near the end.
+         if (hasWord) {
+            String head = current + " ";
+            if (maxWidth - width.applyAsInt(head) >= maxWidth / 4) {
+               current = head;
+            } else {
+               out.add(current);
+               current = nextIndent;
             }
          }
 
-         // A word wider than a whole line: break it.
          String rest = word;
          while (width.applyAsInt(current + rest) > maxWidth) {
-            int fit = fitChars(current, rest, maxWidth, width);
-            out.add(current + rest.substring(0, fit));
-            rest = rest.substring(fit);
+            int cut = breakPoint(rest, fitChars(current, rest, maxWidth, width));
+            out.add(current + rest.substring(0, cut));
+            rest = rest.substring(cut);
             current = nextIndent;
          }
 
@@ -106,6 +116,30 @@ public final class ToastText {
       }
 
       return out;
+   }
+
+   /** Characters after which a long word (a stack frame, a path) is broken, when there is one near the end of a line. */
+   private static final String BREAK_AFTER = ".(/\\-_:,$";
+
+   private static boolean breakable(String word) {
+      for (int i = 0; i < word.length() - 1; i++) {
+         if (BREAK_AFTER.indexOf(word.charAt(i)) >= 0) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /** Where to cut {@code word} when {@code fit} chars fit: after the last break character in the second half, else at fit. */
+   private static int breakPoint(String word, int fit) {
+      for (int i = fit; i > fit / 2; i--) {
+         if (BREAK_AFTER.indexOf(word.charAt(i - 1)) >= 0) {
+            return i;
+         }
+      }
+
+      return fit;
    }
 
    /** How many chars of {@code word} fit after {@code prefix}: at least 1, so wrapping always makes progress. */

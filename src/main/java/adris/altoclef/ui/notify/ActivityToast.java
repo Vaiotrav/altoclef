@@ -25,10 +25,7 @@ public final class ActivityToast implements Toast {
    /** How much of the toast has slid in (0..1), captured in {@link #xPos} right before each draw: used to fade. */
    private float portion;
    private ToastSpec drawnSpec;
-   private String drawnTitle;
-   private String drawnDetail;
-   private String drawnHint;
-   private int drawnHintX;
+   private ToastLayout.Fitted drawn;
 
    /** {@code serial} makes the token unique, so the notifier can tell whether this very toast is still showing. */
    ActivityToast(ToastSpec spec, long serial) {
@@ -104,36 +101,25 @@ public final class ActivityToast implements Toast {
    public void extractRenderState(GuiGraphicsExtractor g, Font font, long fullyVisibleFor) {
       ToastSpec s = this.spec;
       if (s != this.drawnSpec) {
-         this.layoutText(s, font);
+         // Fit the text to the card once per change, not every frame.
+         this.drawn = ToastLayout.fit(s, font::width);
+         this.drawnSpec = s;
       }
 
+      ToastLayout.Fitted t = this.drawn;
       float a = Math.max(ToastLayout.MIN_ALPHA, Math.min(1F, this.portion));
       int w = ToastLayout.WIDTH;
       int h = ToastLayout.HEIGHT;
       g.fill(0, 0, w, h, ToastLayout.fade(ToastLayout.BACKGROUND, a));
       g.outline(0, 0, w, h, ToastLayout.fade(ToastLayout.BORDER, a));
       g.fill(ToastLayout.ACCENT_X, 1, ToastLayout.ACCENT_X + ToastLayout.ACCENT_W, h - 1, ToastLayout.fade(s.level().accent, a));
-      int titleY = this.drawnDetail.isEmpty() ? ToastLayout.TITLE_Y_ALONE : ToastLayout.TITLE_Y;
-      g.text(font, this.drawnTitle, ToastLayout.TEXT_X, titleY, ToastLayout.fade(s.level().text, a), false);
-      if (this.drawnHint != null) {
-         g.text(font, this.drawnHint, this.drawnHintX, titleY, ToastLayout.fade(ToastLayout.HINT_COLOR, a), false);
+      g.text(font, t.title(), ToastLayout.TEXT_X, t.titleY(), ToastLayout.fade(s.level().text, a), false);
+      if (t.hint() != null) {
+         g.text(font, t.hint(), t.hintX(), t.titleY(), ToastLayout.fade(ToastLayout.HINT_COLOR, a), false);
       }
 
-      if (!this.drawnDetail.isEmpty()) {
-         g.text(font, this.drawnDetail, ToastLayout.TEXT_X, ToastLayout.DETAIL_Y, ToastLayout.fade(ToastLayout.DETAIL_COLOR, a), false);
+      if (!t.detail().isEmpty()) {
+         g.text(font, t.detail(), ToastLayout.TEXT_X, ToastLayout.DETAIL_Y, ToastLayout.fade(ToastLayout.DETAIL_COLOR, a), false);
       }
-   }
-
-   /** Fit the text to the card once per change (not every frame). */
-   private void layoutText(ToastSpec s, Font font) {
-      int textW = ToastLayout.textWidth();
-      String hint = s.hint() == null || s.hint().isBlank() ? null : ToastText.ellipsize(s.hint(), textW / 3, font::width);
-      int hintW = hint == null ? 0 : font.width(hint);
-      int titleW = hint == null ? textW : textW - hintW - ToastLayout.HINT_GAP;
-      this.drawnTitle = ToastText.ellipsize(ToastText.firstLine(s.title()), titleW, font::width);
-      this.drawnDetail = ToastText.ellipsize(ToastText.firstLine(s.detail()), textW, font::width);
-      this.drawnHint = hint;
-      this.drawnHintX = ToastLayout.WIDTH - ToastLayout.TEXT_RIGHT - hintW;
-      this.drawnSpec = s;
    }
 }

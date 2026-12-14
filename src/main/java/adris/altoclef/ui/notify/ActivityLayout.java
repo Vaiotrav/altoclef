@@ -32,9 +32,18 @@ public final class ActivityLayout {
    public static final int TIME_COLOR = 0xFF7C8088;
    public static final int BODY_COLOR = 0xFFD6D6D6;
    public static final int MORE_COLOR = 0xFF8FB8FF;
+   public static final int MORE_HOVER_COLOR = 0xFFC8DCFF;
    public static final int MUTED = 0xFFA0A0A0;
    public static final int STATUS_COLOR = 0xFFFFFF80;
    public static final int EMPTY_COLOR = 0xFFC0C0C0;
+
+   /** The notes under the legend in the right-hand panel, one paragraph each. */
+   public static final String[] PANEL_NOTES = {
+      "Toasts (top right) show replies to your commands, finished tasks, what the bot needs from you, and errors. "
+         + "Everything else waits here.",
+      "The game log (logs/latest.log) has all of it too.",
+      "Old chat lines back: chatMessages true in altoclef_settings.json."
+   };
 
    public final int width;
    public final int height;
@@ -82,6 +91,11 @@ public final class ActivityLayout {
    /** Whether there is room for the right-hand panel (same rule as the other tabs). */
    public boolean hasRightPanel() {
       return this.rightW >= 60;
+   }
+
+   /** Wrap width of an entry's tooltip. */
+   public int tooltipWidth() {
+      return Math.max(150, Math.min(320, this.width / 2));
    }
 
    /** x of the level bar of each entry. */

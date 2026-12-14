@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 /** The Activity tab and the toast stack must fit at GUI scales 2-4 on a 2560x1440 screen (and on small windows). */
 class LayoutTest {
-   private static final int[][] SCREENS = {{1280, 720}, {853, 480}, {640, 360}, {480, 270}, {427, 240}};
+   private static final int[][] SCREENS = {{1280, 720}, {854, 480}, {640, 360}, {512, 288}, {427, 240}};
 
    @Test
    void activityTabFits() {
@@ -55,5 +55,26 @@ class LayoutTest {
       assertEquals(0x80123456, ToastLayout.fade(0xFF123456, 0.5F + 0.001F));
       assertEquals(0x00123456, ToastLayout.fade(0xFF123456, -1F));
       assertEquals(0x73101215, ToastLayout.fade(ToastLayout.BACKGROUND, 0.5F));
+   }
+
+   @Test
+   void toastTextFitting() {
+      java.util.function.ToIntFunction<String> mono = t -> t.length() * 6;
+      int chars = ToastLayout.textWidth() / 6;
+      ToastLayout.Fitted plain = ToastLayout.fit(ToastSpec.of(Level.INFO, "Bot stopped", ""), mono);
+      assertEquals(ToastLayout.TITLE_Y_ALONE, plain.titleY(), "a title alone is centred");
+      assertEquals(null, plain.hint());
+      ToastLayout.Fitted two = ToastLayout.fit(ToastSpec.of(Level.ATTENTION, "Unfinished job: @build house",
+         "Go to the End to resume it\nOr @resume anyway to start it here."), mono);
+      assertEquals(ToastLayout.TITLE_Y, two.titleY());
+      assertEquals("Go to the End to resume it", two.detail(), "only the first detail line");
+      ToastLayout.Fitted hinted = ToastLayout.fit(new ToastSpec(ToastSpec.ERROR, Level.ERROR, "Something went wrong", "See Activity", "x3"), mono);
+      assertEquals("x3", hinted.hint());
+      assertEquals(ToastLayout.WIDTH - ToastLayout.TEXT_RIGHT - 12, hinted.hintX());
+      assertTrue(hinted.hintX() >= ToastLayout.TEXT_X + mono.applyAsInt(hinted.title()) + ToastLayout.HINT_GAP, "title and hint do not touch");
+      String longTitle = "x".repeat(chars + 10);
+      ToastLayout.Fitted cut = ToastLayout.fit(ToastSpec.of(Level.INFO, longTitle, longTitle), mono);
+      assertTrue(cut.title().endsWith(ToastText.ELLIPSIS) && mono.applyAsInt(cut.title()) <= ToastLayout.textWidth());
+      assertTrue(cut.detail().endsWith(ToastText.ELLIPSIS) && mono.applyAsInt(cut.detail()) <= ToastLayout.textWidth());
    }
 }

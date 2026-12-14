@@ -566,8 +566,9 @@ public final class JobJournal {
          other.append(Component.literal(" "));
          other.append(button("[Dismiss]", "/altoclef resume dismiss", "Forget this job (" + prefix() + "resume dismiss)", ChatFormatting.RED));
          // quiet-ui: a toast (and an Activity entry); the clickable chat line only with chatMessages.
-         adris.altoclef.ui.notify.Notifier.needsYou("Unfinished job in the " + dimName(job.dimensionEnum()),
-            job.label() + ": go there to resume (or " + prefix() + "resume anyway)", other);
+         // The toast shows the first detail line; the Activity entry keeps both.
+         adris.altoclef.ui.notify.Notifier.needsYou("Unfinished job: " + job.label(), "Go to the " + dimName(job.dimensionEnum())
+            + " to resume it\nOr " + prefix() + "resume anyway to start it here, " + prefix() + "resume dismiss to forget it.", other);
          return;
       }
 
