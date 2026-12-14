@@ -1,6 +1,6 @@
 {
   "id": "pumpkin-farm",
-  "hash": "8286d948928a5149",
+  "hash": "e4f713b2c5868888",
   "minecraft": "26.4",
   "date": "2026-12-14",
   "kind": "farm",
@@ -8,28 +8,29 @@
   "warmupTicks": 0,
   "passed": true,
   "collected": {
-    "minecraft:pumpkin": 48
+    "minecraft:pumpkin": 52
   },
   "outputPerHour": {
-    "minecraft:pumpkin": 48
+    "minecraft:pumpkin": 52
   },
   "entitiesAtEnd": {},
   "itemsLyingAround": {},
   "failures": [],
+  "mobsAppeared": {},
   "newMobs": [],
   "lostMobs": [],
   "trace": [
-    "t=6000 stored={minecraft:pumpkin=7} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
-    "t=12000 stored={minecraft:pumpkin=13} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=12874",
-    "t=18000 stored={minecraft:pumpkin=19} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=18874",
-    "t=24000 stored={minecraft:pumpkin=23} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=874",
-    "t=30000 stored={minecraft:pumpkin=28} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
-    "t=36000 stored={minecraft:pumpkin=29} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=12874",
-    "t=42000 stored={minecraft:pumpkin=32} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=18874",
-    "t=48000 stored={minecraft:pumpkin=33} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=874",
-    "t=54000 stored={minecraft:pumpkin=36} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=6874",
-    "t=60000 stored={minecraft:pumpkin=38} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=12874",
-    "t=66000 stored={minecraft:pumpkin=42} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=18874"
+    "t=6000 stored={minecraft:pumpkin=2} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=12000 stored={minecraft:pumpkin=6} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7964 at=[ ]",
+    "t=18000 stored={minecraft:pumpkin=9} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]",
+    "t=24000 stored={minecraft:pumpkin=12} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19964 at=[ ]",
+    "t=30000 stored={minecraft:pumpkin=17} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=36000 stored={minecraft:pumpkin=21} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7964 at=[ ]",
+    "t=42000 stored={minecraft:pumpkin=26} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]",
+    "t=48000 stored={minecraft:pumpkin=27} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19964 at=[ ]",
+    "t=54000 stored={minecraft:pumpkin=34} mobs={} sleeping=0 panicking=0 looseItems=2 [pumpkin@4.83,1.94,4.14(age 2897) pumpkin@14.47,1.94,4.05(age 3273)] dayTime=1964 at=[ ]",
+    "t=60000 stored={minecraft:pumpkin=36} mobs={} sleeping=0 panicking=0 looseItems=1 [pumpkin@12.86,1.94,3.91(age 388)] dayTime=7964 at=[ ]",
+    "t=66000 stored={minecraft:pumpkin=45} mobs={} sleeping=0 panicking=0 looseItems=1 [pumpkin@9.92,1.08,3.55(age 34)] dayTime=13964 at=[ ]"
   ],
-  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days); collected {minecraft:pumpkin=48}"
+  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days); collected {minecraft:pumpkin=52}"
 }

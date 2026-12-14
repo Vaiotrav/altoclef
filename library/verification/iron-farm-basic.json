@@ -1,47 +1,81 @@
 {
   "id": "iron-farm-basic",
-  "hash": "dad4d903abbac1f8",
+  "hash": "6aa324fbb3006752",
   "minecraft": "26.4",
   "date": "2026-12-14",
   "kind": "farm",
   "ticks": 72000,
   "warmupTicks": 24000,
-  "passed": false,
-  "collected": {},
-  "outputPerHour": {},
+  "passed": true,
+  "collected": {
+    "minecraft:iron_ingot": 79,
+    "minecraft:poppy": 26
+  },
+  "outputPerHour": {
+    "minecraft:iron_ingot": 79,
+    "minecraft:poppy": 26
+  },
   "entitiesAtEnd": {
-    "minecraft:iron_golem": 1,
     "minecraft:villager": 3,
     "minecraft:zombie": 1
   },
   "itemsLyingAround": {},
-  "failures": [
-    "minecraft:iron_ingot: 0 < 100"
-  ],
+  "failures": [],
+  "mobsAppeared": {
+    "iron_golem": 23,
+    "villager": 3,
+    "zombie": 1
+  },
+  "villagers": {
+    "samplesWithAVillagerAwake": 3603,
+    "samplesWithAVillagerScared": 696
+  },
   "newMobs": [
+    "t=9 zombie at -13,10,-9",
     "t=9 villager at -12,12,-17",
     "t=9 villager at -13,12,-16",
     "t=9 villager at -14,12,-17",
-    "t=9 zombie at -13,10,-9",
-    "t=22999 iron_golem at -16,7,-15"
+    "t=16989 iron_golem at -11,7,-10",
+    "t=18189 iron_golem at -15,7,-14",
+    "t=22589 iron_golem at -14,7,-12",
+    "t=24789 iron_golem at -17,7,-10",
+    "t=26089 iron_golem at -13,7,-12",
+    "t=27989 iron_golem at -17,7,-10",
+    "t=40789 iron_golem at -15,7,-13",
+    "t=42189 iron_golem at -11,7,-10",
+    "t=44189 iron_golem at -17,7,-17",
+    "t=47289 iron_golem at -17,7,-15",
+    "t=48289 iron_golem at -15,7,-10",
+    "t=49389 iron_golem at -15,7,-14",
+    "t=50289 iron_golem at -16,7,-13",
+    "t=52189 iron_golem at -17,7,-10",
+    "t=64789 iron_golem at -17,7,-13",
+    "t=65889 iron_golem at -12,7,-11",
+    "t=67389 iron_golem at -11,7,-13",
+    "t=68589 iron_golem at -11,7,-10",
+    "t=69889 iron_golem at -16,7,-13",
+    "t=76589 iron_golem at -17,7,-11",
+    "t=88789 iron_golem at -17,7,-14",
+    "t=91289 iron_golem at -17,7,-16",
+    "t=93389 iron_golem at -15,7,-12"
   ],
   "lostMobs": [],
   "trace": [
-    "t=6000 stored={} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7088 at=[ villager@5.8,12.56,9.4-H/d2=68,LOS villager@4.3,12.56,9.3-H/d2=69,LOS villager@5.1,12.56,9.7-H/d2=74,LOS zombie@5.5,10.00,1.5 ]",
-    "t=12000 stored={} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=57,blocked zombie@5.5,10.00,1.5 ]",
-    "t=18000 stored={} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=57,blocked zombie@5.5,10.00,1.5 ]",
-    "t=24000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=1088 at=[ villager@5.7,12.56,9.5-H/d2=71,LOS villager@5.0,12.56,9.7-H/d2=74,LOS villager@4.4,12.56,9.4-H/d2=70,LOS zombie@5.5,10.00,1.5 iron_golem@5.7,6.00,6.3 ]",
-    "t=30000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7088 at=[ villager@4.5,12.56,9.6-H/d2=73,LOS villager@5.1,12.56,9.7-H/d2=74,LOS villager@5.6,12.56,9.1-H/d2=64,LOS zombie@5.5,10.00,1.5 iron_golem@6.0,6.00,6.3 ]",
-    "t=36000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13088 at=[ villager@4.6,12.56,8.3-H/d2=54,blocked villager@5.4,12.56,8.5-H/d2=55,blocked villager@6.2,12.56,8.8-H/d2=61,blocked zombie@5.5,10.00,1.5 iron_golem@6.2,6.00,6.1 ]",
-    "t=42000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19088 at=[ villager@4.6,12.56,8.3-H/d2=54,blocked villager@5.4,12.56,8.5-H/d2=55,blocked villager@6.2,12.56,8.8-H/d2=61,blocked zombie@5.5,10.00,1.5 iron_golem@6.0,6.00,6.3 ]",
-    "t=48000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=1088 at=[ villager@6.4,12.56,9.7-H/d2=75,LOS villager@4.3,12.56,9.7-H/d2=75,LOS villager@5.1,12.56,9.5-H/d2=70,LOS zombie@5.5,10.00,1.5 iron_golem@5.9,6.00,5.7 ]",
-    "t=54000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7088 at=[ villager@6.0,12.56,9.7-H/d2=74,LOS villager@6.7,12.56,9.7-H/d2=75,LOS villager@4.8,12.56,9.3-H/d2=67,LOS zombie@5.5,10.00,1.5 iron_golem@5.7,6.00,6.3 ]",
-    "t=60000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=56,blocked zombie@5.5,10.00,1.5 iron_golem@5.8,6.00,5.9 ]",
-    "t=66000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=56,blocked zombie@5.5,10.00,1.5 iron_golem@6.0,6.00,5.7 ]",
-    "t=72000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=1 looseItems=0 dayTime=1088 at=[ villager@6.7,12.56,9.4-H/d2=70,LOS villager@4.6,12.56,9.4-H/d2=70,LOS villager@4.3,12.56,7.9+H/d2=49,LOS zombie@5.5,10.00,1.5 iron_golem@6.0,6.00,6.3 ]",
-    "t=78000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7088 at=[ villager@4.6,12.56,9.4-H/d2=70,LOS villager@5.3,12.56,9.7-H/d2=74,LOS villager@3.9,13.00,9.3-H/d2=73,blocked zombie@5.5,10.00,1.5 iron_golem@5.9,6.00,6.3 ]",
-    "t=84000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=57,blocked zombie@5.5,10.00,1.5 iron_golem@6.1,6.00,6.1 ]",
-    "t=90000 stored={} mobs={iron_golem=1, villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19088 at=[ villager@4.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@6.5,12.56,8.5-H/d2=57,blocked zombie@5.5,10.00,1.5 iron_golem@5.8,6.00,6.3 ]"
+    "t=6000 stored={} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.6-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=12000 stored={} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.6-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=18000 stored={minecraft:iron_ingot=4} mobs={villager=3, zombie=1} sleeping=0 panicking=1 looseItems=0 dayTime=1310 at=[ zombie@5.5,10.00,1.5 villager@5.8,12.56,9.7-H/d2=74,LOS villager@6.7,12.56,9.6-H/d2=73,LOS villager@5.1,12.56,8.9+H/d2=62,LOS ]",
+    "t=24000 stored={minecraft:iron_ingot=14, minecraft:poppy=2} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7310 at=[ zombie@5.5,10.00,1.5 villager@6.1,12.56,9.7-H/d2=74,LOS villager@5.2,12.56,9.2-H/d2=65,LOS villager@6.7,12.56,9.7-H/d2=75,LOS ]",
+    "t=30000 stored={minecraft:iron_ingot=24, minecraft:poppy=5} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=36000 stored={minecraft:iron_ingot=24, minecraft:poppy=5} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=42000 stored={minecraft:iron_ingot=27, minecraft:poppy=7} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=1310 at=[ zombie@5.5,10.00,1.5 villager@5.9,12.56,9.1-H/d2=65,LOS villager@4.4,12.56,9.2-H/d2=67,LOS villager@6.7,12.56,9.7-H/d2=75,LOS ]",
+    "t=48000 stored={minecraft:iron_ingot=38, minecraft:poppy=13} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7310 at=[ zombie@5.5,10.00,1.5 villager@6.7,12.56,9.4-H/d2=70,LOS villager@5.9,12.56,9.4-H/d2=70,LOS villager@5.2,12.56,9.7-H/d2=74,LOS ]",
+    "t=54000 stored={minecraft:iron_ingot=55, minecraft:poppy=16} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.6,12.56,8.3-H/d2=54,blocked ]",
+    "t=60000 stored={minecraft:iron_ingot=55, minecraft:poppy=16} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=57,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.6,12.56,8.3-H/d2=54,blocked ]",
+    "t=66000 stored={minecraft:iron_ingot=59, minecraft:poppy=18} mobs={iron_golem=1, villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=1310 at=[ zombie@5.5,10.00,1.5 iron_golem@5.9,5.37,6.2 villager@4.3,12.65,7.9-H/d2=50,LOS villager@4.9,12.56,9.7-H/d2=74,LOS villager@6.7,12.56,9.7-H/d2=75,LOS ]",
+    "t=72000 stored={minecraft:iron_ingot=78, minecraft:poppy=22} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=7310 at=[ zombie@5.5,10.00,1.5 villager@6.2,12.56,9.5-H/d2=72,LOS villager@5.2,12.56,9.3-H/d2=68,LOS villager@4.5,12.56,9.7-H/d2=75,LOS ]",
+    "t=78000 stored={minecraft:iron_ingot=82, minecraft:poppy=24} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=13310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=56,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=84000 stored={minecraft:iron_ingot=82, minecraft:poppy=24} mobs={villager=3, zombie=1} sleeping=3 panicking=0 looseItems=0 dayTime=19310 at=[ zombie@5.5,10.00,1.5 villager@6.5,12.56,8.5-H/d2=56,blocked villager@5.5,12.56,8.5-H/d2=56,blocked villager@4.5,12.56,8.5-H/d2=57,blocked ]",
+    "t=90000 stored={minecraft:iron_ingot=86, minecraft:poppy=25} mobs={villager=3, zombie=1} sleeping=0 panicking=0 looseItems=0 dayTime=1310 at=[ zombie@5.5,10.00,1.5 villager@6.6,12.56,9.7-H/d2=75,LOS villager@5.0,12.56,9.4-H/d2=69,LOS villager@4.1,13.00,9.6-H/d2=77,LOS ]"
   ],
-  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days) after 24000 warm-up ticks; collected {}"
+  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days) after 24000 warm-up ticks; collected {minecraft:iron_ingot=79, minecraft:poppy=26}"
 }

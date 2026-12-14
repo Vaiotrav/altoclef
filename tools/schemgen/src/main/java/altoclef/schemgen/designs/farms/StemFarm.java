@@ -111,6 +111,7 @@ public final class StemFarm {
 
         k.finish();
         d.grid = g;
+        d.front = "south";                // the chest side
         d.difficulty = "medium";
         String fruit = stem.startsWith("melon") ? "melon" : "pumpkin";
         d.start("Build it; pour a water bucket into each end of the middle channel if your builder skipped liquids.",

@@ -151,6 +151,20 @@ public final class Grid {
         return n;
     }
 
+    /** This grid turned a quarter turn clockwise seen from above (its west side becomes its north side). */
+    public Grid rotatedCW() {
+        Grid g = new Grid(reg, l, h, w);
+        for (int y = 0; y < h; y++)
+            for (int z = 0; z < l; z++)
+                for (int x = 0; x < w; x++) {
+                    int v = data[idx(x, y, z)];
+                    if (v == 0) continue;
+                    int[] p = Rotation.cw(x, y, z, l);
+                    g.set(p[0], p[1], p[2], Rotation.cw(palette.get(v)));
+                }
+        return g;
+    }
+
     /** Copy with every block moved by (dx,dy,dz) into a grid of the given size. */
     public Grid copyInto(int nw, int nh, int nl, int dx, int dy, int dz) {
         Grid g = new Grid(reg, nw, nh, nl);

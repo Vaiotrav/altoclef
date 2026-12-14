@@ -7,6 +7,7 @@ import altoclef.schemgen.core.TestSpec;
 import altoclef.schemgen.designs.Library;
 import altoclef.schemgen.io.GameTestExport;
 import altoclef.schemgen.io.IndexWriter;
+import altoclef.schemgen.io.ReadmeWriter;
 import altoclef.schemgen.io.SchematicWriters;
 import altoclef.schemgen.render.ModelBank;
 import altoclef.schemgen.render.Renderer;
@@ -64,7 +65,7 @@ public final class Main {
                 Files.createDirectories(library.resolve("previews"));
                 int[] lmPreview = null;
                 if (previews) {
-                    BufferedImage[] imgs = renderer.renderAll(d.grid, 900);
+                    BufferedImage[] imgs = renderer.renderAll(d.grid, 900, d.planCutY);
                     String[] names = {"front", "top", "iso"};
                     for (int k = 0; k < 3; k++) {
                         ImageIO.write(imgs[k], "png", library.resolve("previews").resolve(d.id + "-" + names[k] + ".png").toFile());
@@ -85,11 +86,23 @@ public final class Main {
 
         // index.json for every design, with game-test results where they match the current design
         List<Map<String, Object>> entries = new ArrayList<>();
+        List<ReadmeWriter.Item> readme = new ArrayList<>();
         for (Design d : designs) {
-            entries.add(IndexWriter.entry(d, Materials.compute(d.grid), verification(library, d)));
+            Map<String, Object> e = IndexWriter.entry(d, Materials.compute(d.grid), verification(library, d));
+            entries.add(e);
+            readme.add(new ReadmeWriter.Item(d, e, currentResult(library, d)));
         }
         Files.writeString(library.resolve("index.json"), IndexWriter.write(entries));
-        System.out.println("Wrote " + entries.size() + " entries to " + library.resolve("index.json"));
+        Files.writeString(library.resolve("README.md"), ReadmeWriter.write(readme));
+        System.out.println("Wrote " + entries.size() + " entries to " + library.resolve("index.json") + " and README.md");
+    }
+
+    /** The design's game-test result file, if it was made for the design as it is now; else null. */
+    private static Map<String, Object> currentResult(Path library, Design d) throws Exception {
+        Path f = library.resolve("verification").resolve(d.id + ".json");
+        if (!Files.exists(f)) return null;
+        Map<String, Object> r = Json.obj(Json.parse(Files.readString(f)));
+        return GameTestExport.hash(d).equals(r.get("hash")) ? r : null;
     }
 
     private static IndexWriter.Verification verification(Path library, Design d) throws Exception {

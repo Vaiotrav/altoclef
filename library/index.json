@@ -49,11 +49,12 @@
         "Stay within about 100 blocks while it runs"
       ],
       "outputPerHour": {
-        "minecraft:iron_ingot": 150
+        "minecraft:iron_ingot": 79,
+        "minecraft:poppy": 26
       },
-      "outputSource": "estimate",
+      "outputSource": "gametest",
       "difficulty": "medium",
-      "verified": "untested",
+      "verified": "gametest",
       "previews": {
         "front": "previews/iron-farm-basic-front.png",
         "top": "previews/iron-farm-basic-top.png",
@@ -69,15 +70,15 @@
       "name": "Sugar Cane Farm",
       "category": "farm",
       "tags": ["sugar cane", "paper", "observer", "afk"],
-      "description": "Two rows of sugar cane harvested by pistons the moment a plant grows its second block. The cane floats down a water channel into a chest. To start: pour water into the two west corners of the channel and plant cane on the 16 dirt blocks.",
+      "description": "Two rows of sugar cane harvested by pistons the moment a plant grows its second block. The cane drops into a water stream that carries it to a chest. To start: the builder pours the water itself; plant cane on the 16 dirt blocks if it didn't.",
       "files": {
         "litematic": "farms/sugar-cane-farm.litematic",
         "schem": "farms/sugar-cane-farm.schem"
       },
-      "size": [12, 6, 8],
+      "size": [8, 6, 12],
       "materials": {
-        "minecraft:cobblestone": 104,
-        "minecraft:stone_bricks": 85,
+        "minecraft:cobblestone": 106,
+        "minecraft:stone_bricks": 87,
         "minecraft:redstone": 42,
         "minecraft:dirt": 16,
         "minecraft:observer": 16,
@@ -85,9 +86,10 @@
         "minecraft:smooth_stone": 16,
         "minecraft:smooth_stone_slab": 16,
         "minecraft:sugar_cane": 16,
-        "minecraft:cobblestone_slab": 12,
-        "minecraft:glass": 2,
+        "minecraft:cobblestone_slab": 10,
+        "minecraft:glass": 4,
         "minecraft:hopper": 2,
+        "minecraft:mossy_cobblestone": 2,
         "minecraft:repeater": 2,
         "minecraft:water_bucket": 2,
         "minecraft:chest": 1
@@ -95,15 +97,15 @@
       "requirements": [
         "16 observers (needs Nether quartz)",
         "16 pistons",
-        "2 water buckets",
+        "2 water buckets (the water goes in 4 places)",
         "Stay within about 100 blocks while it runs"
       ],
       "outputPerHour": {
-        "minecraft:sugar_cane": 53
+        "minecraft:sugar_cane": 55
       },
-      "outputSource": "estimate",
+      "outputSource": "gametest",
       "difficulty": "medium",
-      "verified": "untested",
+      "verified": "gametest",
       "previews": {
         "front": "previews/sugar-cane-farm-front.png",
         "top": "previews/sugar-cane-farm-top.png",
@@ -156,9 +158,9 @@
       "outputPerHour": {
         "minecraft:pumpkin": 52
       },
-      "outputSource": "estimate",
+      "outputSource": "gametest",
       "difficulty": "medium",
-      "verified": "untested",
+      "verified": "gametest",
       "previews": {
         "front": "previews/pumpkin-farm-front.png",
         "top": "previews/pumpkin-farm-top.png",
@@ -209,15 +211,139 @@
         "Bring a hoe"
       ],
       "outputPerHour": {
-        "minecraft:melon_slice": 260
+        "minecraft:melon_slice": 281
       },
-      "outputSource": "estimate",
+      "outputSource": "gametest",
       "difficulty": "medium",
-      "verified": "untested",
+      "verified": "gametest",
       "previews": {
         "front": "previews/melon-farm-front.png",
         "top": "previews/melon-farm-top.png",
         "iso": "previews/melon-farm-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "kelp-farm",
+      "name": "Kelp Farm",
+      "category": "farm",
+      "tags": ["kelp", "fuel", "food", "observer", "afk"],
+      "description": "Fourteen kelp plants cut by pistons the moment they grow; the kelp drops into a stream that carries it to a chest. Dry it in a furnace for food, or press it into dried kelp blocks for fuel. To start: the builder pours the water itself; plant a kelp at the bottom of each of the 14 water columns (stand in the water on top) if it couldn't.",
+      "files": {
+        "litematic": "farms/kelp-farm.litematic",
+        "schem": "farms/kelp-farm.schem"
+      },
+      "size": [8, 6, 11],
+      "materials": {
+        "minecraft:stone_bricks": 62,
+        "minecraft:cobblestone": 54,
+        "minecraft:glass_pane": 42,
+        "minecraft:mossy_cobblestone": 39,
+        "minecraft:redstone": 38,
+        "minecraft:mossy_stone_bricks": 35,
+        "minecraft:cracked_stone_bricks": 27,
+        "minecraft:stone_brick_slab": 16,
+        "minecraft:kelp": 14,
+        "minecraft:observer": 14,
+        "minecraft:piston": 14,
+        "minecraft:smooth_stone": 14,
+        "minecraft:andesite": 8,
+        "minecraft:glass": 7,
+        "minecraft:stone": 7,
+        "minecraft:polished_andesite": 6,
+        "minecraft:hopper": 2,
+        "minecraft:repeater": 2,
+        "minecraft:water_bucket": 2,
+        "minecraft:chest": 1
+      },
+      "requirements": [
+        "14 kelp (pick it from any ocean)",
+        "14 observers (needs Nether quartz)",
+        "14 pistons",
+        "2 water buckets (the water goes in 16 places; make a 2x2 pool nearby to refill from)",
+        "Stay within about 100 blocks while it runs"
+      ],
+      "outputPerHour": {
+        "minecraft:kelp": 101
+      },
+      "outputSource": "gametest",
+      "difficulty": "medium",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/kelp-farm-front.png",
+        "top": "previews/kelp-farm-top.png",
+        "iso": "previews/kelp-farm-iso.png"
+      },
+      "author": "AltoClef library (original)",
+      "license": "CC0-1.0",
+      "minecraft": "26.4",
+      "sourceUrl": null
+    },
+    {
+      "id": "trading-hall",
+      "name": "Trading Hall",
+      "category": "utility",
+      "tags": ["villagers", "trading", "emeralds", "enchanted books"],
+      "description": "A long hall with twelve villager stalls, six each side of a lit walkway. Each villager stands behind its job block and trades with you over it. To start: bring one villager into each stall; each takes the job block in front of it.",
+      "files": {
+        "litematic": "utility/trading-hall.litematic",
+        "schem": "utility/trading-hall.schem"
+      },
+      "size": [13, 15, 15],
+      "materials": {
+        "minecraft:spruce_stairs": 198,
+        "minecraft:spruce_log": 159,
+        "minecraft:spruce_planks": 110,
+        "minecraft:stone_bricks": 80,
+        "minecraft:birch_planks": 76,
+        "minecraft:cobblestone": 37,
+        "minecraft:stone_brick_stairs": 33,
+        "minecraft:mossy_cobblestone": 32,
+        "minecraft:spruce_slab": 27,
+        "minecraft:polished_andesite": 26,
+        "minecraft:glass_pane": 25,
+        "minecraft:andesite": 15,
+        "minecraft:cracked_stone_bricks": 15,
+        "minecraft:stone": 15,
+        "minecraft:barrel": 10,
+        "minecraft:stripped_spruce_log": 10,
+        "minecraft:mossy_stone_bricks": 8,
+        "minecraft:vine": 6,
+        "minecraft:lantern": 5,
+        "minecraft:oak_leaves": 5,
+        "minecraft:cobblestone_stairs": 3,
+        "minecraft:lectern": 3,
+        "minecraft:mossy_cobblestone_stairs": 3,
+        "minecraft:smooth_stone": 3,
+        "minecraft:composter": 2,
+        "minecraft:mossy_stone_brick_wall": 2,
+        "minecraft:stone_brick_slab": 2,
+        "minecraft:andesite_stairs": 1,
+        "minecraft:blast_furnace": 1,
+        "minecraft:brewing_stand": 1,
+        "minecraft:cartography_table": 1,
+        "minecraft:chiseled_stone_bricks": 1,
+        "minecraft:fletching_table": 1,
+        "minecraft:grindstone": 1,
+        "minecraft:hay_block": 1,
+        "minecraft:smithing_table": 1,
+        "minecraft:spruce_fence_gate": 1,
+        "minecraft:stone_stairs": 1,
+        "minecraft:stonecutter": 1
+      },
+      "requirements": [
+        "12 villagers (bring them in a boat or minecart, or breed them nearby)",
+        "Light it at night until it's full (the lanterns are part of the build)"
+      ],
+      "difficulty": "medium",
+      "verified": "gametest",
+      "previews": {
+        "front": "previews/trading-hall-front.png",
+        "top": "previews/trading-hall-top.png",
+        "iso": "previews/trading-hall-iso.png"
       },
       "author": "AltoClef library (original)",
       "license": "CC0-1.0",

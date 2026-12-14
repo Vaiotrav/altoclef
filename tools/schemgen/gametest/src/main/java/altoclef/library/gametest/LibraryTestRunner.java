@@ -215,6 +215,14 @@ public final class LibraryTestRunner {
     /** Ticks between pouring the liquids and planting (water spreads 1 block per 5 ticks). */
     static final int SETTLE = 100;
 
+    /**
+     * An entity's block position in test coordinates. (GameTestHelper.relativePos gives wrong numbers for entity
+     * positions in this version; relativeVec is right.)
+     */
+    private static BlockPos relOf(GameTestHelper h, Entity e) {
+        return BlockPos.containing(h.relativeVec(e.position()));
+    }
+
     private static BlockPos rel(JsonArray a, int m) {
         return new BlockPos(a.get(0).getAsInt() + m, a.get(1).getAsInt() + m, a.get(2).getAsInt() + m);
     }
@@ -240,7 +248,7 @@ public final class LibraryTestRunner {
             AABB box = h.getBounds();
             List<ItemEntity> dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, box);
             for (ItemEntity ie : dropped) {
-                if (problems.size() < 40) problems.add("dropped item " + ie.getItem() + " at " + h.relativePos(ie.blockPosition()));
+                if (problems.size() < 40) problems.add("dropped item " + ie.getItem() + " at " + relOf(h, ie));
             }
             Map<String, Object> result = baseResult(designId, spec);
             result.put("kind", "placement");
@@ -268,6 +276,7 @@ public final class LibraryTestRunner {
     private static void runFarm(GameTestHelper h, String designId, JsonObject spec, JsonObject t, int m, int base) {
         ServerLevel level = h.getLevel();
         List<Entity> spawned = new ArrayList<>();
+        List<BlockPos> spawnedAt = new ArrayList<>();
         h.runAtTickTime(base, () -> {
             // items the player puts in (shears in dispensers, fuel...)
             for (JsonElement e : t.getAsJsonArray("loads")) {
@@ -301,6 +310,7 @@ public final class LibraryTestRunner {
                         if (o.get("baby").getAsBoolean()) mob.setBaby(true);
                     }
                     spawned.add(ent);
+                    spawnedAt.add(p);
                 }
             }
             // plants the player bonemeals at the start: grown fully, as repeated bone meal would
@@ -356,7 +366,7 @@ public final class LibraryTestRunner {
             // mobs the farm needs that died or vanished, and how
             for (Entity e : spawned) {
                 if (e.isRemoved() && lost.add(e.getUUID())) {
-                    BlockPos r = h.relativePos(e.blockPosition());
+                    BlockPos r = relOf(h, e);
                     String how = String.valueOf(e.getRemovalReason());
                     if (e instanceof LivingEntity le && le.getLastDamageSource() != null) {
                         how += ", last hurt by " + le.getLastDamageSource().getMsgId();
@@ -372,7 +382,7 @@ public final class LibraryTestRunner {
                     String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
                     if (now > 0) appeared.merge(type, 1, Integer::sum);
                     if (newMobs.size() < 40) {
-                        BlockPos r = h.relativePos(e.blockPosition());
+                        BlockPos r = relOf(h, e);
                         newMobs.add("t=" + now + " " + type + " at " + (r.getX() - m) + "," + (r.getY() - m) + "," + (r.getZ() - m));
                     }
                 }
@@ -422,6 +432,33 @@ public final class LibraryTestRunner {
                 int got = alive.getOrDefault(e.getKey(), 0);
                 if (got < e.getValue().getAsInt()) failures.add(e.getKey() + " alive: " + got + " < " + e.getValue().getAsInt());
             }
+            // villagers: which jobs they took, and whether they stayed where they were put (trading stalls)
+            Map<String, Integer> jobs = new TreeMap<>();
+            List<String> moved = new ArrayList<>();
+            boolean villagerChecks = t.has("expectEmployed") || t.has("expectStayPut");
+            if (villagerChecks) {
+                int employed = 0;
+                for (net.minecraft.world.entity.npc.villager.Villager v
+                        : level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, box)) {
+                    String job = String.valueOf(BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()));
+                    job = job.replace("minecraft:", "");
+                    jobs.merge(job, 1, Integer::sum);
+                    if (!job.equals("none") && !job.equals("nitwit")) employed++;
+                }
+                int want = t.has("expectEmployed") ? t.get("expectEmployed").getAsInt() : 0;
+                if (employed < want) failures.add("villagers with a job: " + employed + " < " + want);
+                for (int i = 0; i < spawned.size(); i++) {
+                    Entity e = spawned.get(i);
+                    if (!(e instanceof net.minecraft.world.entity.npc.villager.Villager)) continue;
+                    BlockPos r0 = spawnedAt.get(i);                 // relative, as spawned
+                    BlockPos r1 = relOf(h, e);
+                    if (e.isRemoved() || r0.getX() != r1.getX() || r0.getZ() != r1.getZ()) {
+                        moved.add("villager put at " + (r0.getX() - m) + "," + (r0.getY() - m) + "," + (r0.getZ() - m)
+                                + (e.isRemoved() ? " is gone" : " is now at " + (r1.getX() - m) + "," + (r1.getY() - m) + "," + (r1.getZ() - m)));
+                    }
+                }
+                if (t.has("expectStayPut") && !moved.isEmpty()) failures.add("villagers left their place: " + moved.get(0));
+            }
             Map<String, Integer> loose = new TreeMap<>();
             for (ItemEntity ie : level.getEntitiesOfClass(ItemEntity.class, box)) {
                 loose.merge(BuiltInRegistries.ITEM.getKey(ie.getItem().getItem()).toString(), ie.getItem().getCount(), Integer::sum);
@@ -442,6 +479,10 @@ public final class LibraryTestRunner {
                 vs.put("samplesWithAVillagerAwake", villagerSamples[0]);
                 vs.put("samplesWithAVillagerScared", villagerSamples[1]);
                 result.put("villagers", vs);
+            }
+            if (villagerChecks) {
+                result.put("villagerJobs", jobs);
+                result.put("villagersMoved", moved);
             }
             result.put("newMobs", newMobs);
             result.put("lostMobs", lostMobs);
@@ -466,9 +507,18 @@ public final class LibraryTestRunner {
             if (e.getBrain().isActive(Activity.PANIC)) panic++;
         }
         int loose = 0;
-        for (ItemEntity ie : h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds())) loose += ie.getItem().getCount();
+        StringBuilder where = new StringBuilder();
+        for (ItemEntity ie : h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds())) {
+            loose += ie.getItem().getCount();
+            if (where.length() < 200) {
+                Vec3 r = h.relativeVec(ie.position()).subtract(m, m, m);
+                where.append(String.format(" %s@%.2f,%.2f,%.2f(age %d)", BuiltInRegistries.ITEM.getKey(ie.getItem().getItem()).getPath(),
+                        r.x, r.y, r.z, ie.getAge()));
+            }
+        }
         return "stored=" + count(h, collect) + " mobs=" + mobs + " sleeping=" + sleeping + " panicking=" + panic
-                + " looseItems=" + loose + " dayTime=" + (h.getLevel().getDefaultClockTime() % 24000) + " at=" + positions(h, m);
+                + " looseItems=" + loose + (where.length() > 0 ? " [" + where.toString().trim() + "]" : "")
+                + " dayTime=" + (h.getLevel().getDefaultClockTime() % 24000) + " at=" + positions(h, m);
     }
 
     /** Where the first few mobs are (design coordinates); villagers also show whether they know of a hostile mob and,

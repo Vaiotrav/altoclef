@@ -19,8 +19,10 @@ import static altoclef.schemgen.designs.Kit.*;
  * channel; the others just punch air. A slab over each plant stops it at 2 blocks. Watching the bottom
  * block (not the block the piston moves into) means a piston never sets its own observer off again.
  * <p>
- * The water flows east to two hoppers and a chest. Layout: x = east, z = south, rows at z 0..2 and 5..7, and a
- * 2-wide channel between them so a drop pushed out by one row can never land on the other row's dirt.
+ * The dirt is watered from behind, by a hidden trough under the observers. That lets the stream between the rows run
+ * one block higher, level with the bottom of the cane, and carry the cane east to two hoppers and a chest. (With the
+ * stream beside the dirt, as usual, some cane came to rest on the dirt's very edge, just above the water, and
+ * despawned there.) Layout: x = east, z = south, rows at z 0..2 and 5..7.
  */
 public final class SugarCaneFarm {
     private SugarCaneFarm() {
@@ -36,23 +38,34 @@ public final class SugarCaneFarm {
         for (int x = X0; x <= X1; x++) {
             row(k, x, false);
             row(k, x, true);
-            k.set(x, 0, 3, "stone_bricks");                       // channel floor, 2 wide so a drop can never
-            k.set(x, 0, 4, "stone_bricks");                       // land on the other row's dirt
+            for (int z = 3; z <= 4; z++) {
+                k.set(x, 0, z, "cobblestone");
+                if (x < X1) k.set(x, 1, z, "stone_bricks");        // channel floor, level with the dirt
+            }
         }
-        k.set(X1, 0, 3, st("hopper", "facing", "east"));
-        k.set(X1, 0, 4, st("hopper", "facing", "north"));
-        k.set(X0, 1, 3, st("water", "level", "0"));                // flows east 7 blocks to the hoppers
-        k.set(X0, 1, 4, st("water", "level", "0"));
-        k.set(X1 + 1, 0, 3, st("chest", "facing", "east"));
+        // the stream runs one block up, level with the bottom of the cane: cane that lands on the edge of the dirt is
+        // still in the water and gets carried away. Two sources at the west end, 2 wide so a drop can never land on the
+        // other row's dirt.
+        k.set(X0, 2, 3, st("water", "level", "0"));
+        k.set(X0, 2, 4, st("water", "level", "0"));
+        k.set(X1, 1, 3, st("hopper", "facing", "east"));
+        k.set(X1, 1, 4, st("hopper", "facing", "north"));
+        k.set(X1 + 1, 0, 3, "stone_bricks");
         k.set(X1 + 1, 0, 4, "stone_bricks");
-        k.set(X1 + 1, 1, 3, "glass");                              // stops the water, chest still opens
-        k.set(X1 + 1, 1, 4, "glass");
-        // west end: solid block with the two redstone stairs
+        k.set(X1 + 1, 1, 3, st("chest", "facing", "east"));
+        k.set(X1 + 1, 1, 4, "stone_bricks");
+        for (int y = 2; y <= 3; y++) {                             // holds the water and catches cane thrown east;
+            k.set(X1 + 1, y, 3, "glass");                          // the chest still opens under glass
+            k.set(X1 + 1, y, 4, "glass");
+        }
+        // west end: solid block with the two redstone stairs; a wall at the stream's end catches cane thrown west
         for (int x = 0; x <= 2; x++) {
             for (int z = 2; z <= 5; z++) {
+                boolean wall = x == 2 && (z == 3 || z == 4);
                 k.set(x, 0, z, "cobblestone");
                 k.set(x, 1, z, "cobblestone");
-                k.set(x, 2, z, slab("cobblestone_slab", "bottom"));
+                k.set(x, 2, z, wall ? "cobblestone" : slab("cobblestone_slab", "bottom"));
+                if (wall) k.set(x, 3, z, "mossy_cobblestone");
             }
         }
         bridge(k, false);
@@ -60,21 +73,26 @@ public final class SugarCaneFarm {
 
         k.finish();
         d.grid = g;
+        d.front = "east";                 // the chest end
         d.description = "Two rows of sugar cane harvested by pistons the moment a plant grows its second block. "
-                + "The cane floats down a water channel into a chest.";
+                + "The cane drops into a water stream that carries it to a chest.";
         d.tags("sugar cane", "paper", "observer", "afk");
-        d.startSummary = "pour water into the two west corners of the channel and plant cane on the 16 dirt blocks.";
+        d.startSummary = "the builder pours the water itself; plant cane on the 16 dirt blocks if it didn't.";
         d.difficulty = "medium";
-        d.requires("16 observers (needs Nether quartz)", "16 pistons", "2 water buckets", "Stay within about 100 blocks while it runs");
-        d.start("Build it; pour water into both west corners of the middle channel if your builder skipped liquids.",
-                "Plant sugar cane on the 16 dirt blocks beside the channel (the builder may already have done it).",
-                "Empty the chest at the east end now and then.");
+        d.requires("16 observers (needs Nether quartz)", "16 pistons", "2 water buckets (the water goes in 4 places)",
+                "Stay within about 100 blocks while it runs");
+        d.start("Build it. AltoClef's builder pours the water from buckets as it goes. Building by hand: put water in the "
+                        + "back end of the hidden trough under each row of observers before you place the observers, and "
+                        + "in the two back corners of the middle stream once the cane is planted.",
+                "Plant sugar cane on the 16 dirt blocks beside the stream (the builder may already have done it).",
+                "Empty the chest at the front now and then.");
         d.note("Sugar cane grows slowly whatever you do: each plant gives about 3 cane an hour.");
         d.estimatedOutputPerHour.put("minecraft:sugar_cane", 53);
         d.estimateNote = "16 plants x 3.3 per hour (random tick speed 3)";
 
         TestSpec t = new TestSpec();
-        t.collect(X1 + 1, 0, 3);
+        t.collect(X1 + 1, 1, 3);
+        t.traceEvery = 6000;
         t.warmupTicks = 24000; // freshly planted cane needs ~18 minutes for its first harvest; count the steady rate
         t.ticks = 72000;
         t.expect("sugar_cane", 30);
@@ -92,8 +110,8 @@ public final class SugarCaneFarm {
         k.set(x, 0, zO, "cobblestone");
         k.set(x, 0, zC, "cobblestone");
         k.set(x, 1, zS, "cobblestone");
-        k.set(x, 1, zO, "cobblestone");
-        k.set(x, 1, zC, "dirt");
+        if (x == X0) k.set(x, 1, zO, st("water", "level", "0")); // hidden trough under the observers: waters the
+        k.set(x, 1, zC, "dirt");                                  // dirt from behind; flows east to the last plant
         k.set(x, 2, zS, "stone_bricks");                              // powered by the observer, feeds line 1
         k.set(x, 2, zO, st("observer", "facing", toward));            // watches the cane's bottom block
         k.set(x, 2, zC, "sugar_cane");

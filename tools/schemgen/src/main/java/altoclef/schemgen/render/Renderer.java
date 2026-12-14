@@ -41,11 +41,12 @@ public final class Renderer {
 
     private static Proj proj(View v) {
         return switch (v) {
+            // the front is the north side: seen from the north, looking south (east is on the left)
             case FRONT -> new Proj() {
-                public float sx(float x, float y, float z) { return x; }
+                public float sx(float x, float y, float z) { return -x; }
                 public float sy(float x, float y, float z) { return -y; }
-                public float depth(float x, float y, float z) { return z; }
-                public boolean facing(float nx, float ny, float nz) { return nz > 1e-3f; }
+                public float depth(float x, float y, float z) { return -z; }
+                public boolean facing(float nx, float ny, float nz) { return nz < -1e-3f; }
             };
             case TOP -> new Proj() {
                 public float sx(float x, float y, float z) { return x; }
@@ -53,11 +54,12 @@ public final class Renderer {
                 public float depth(float x, float y, float z) { return y; }
                 public boolean facing(float nx, float ny, float nz) { return ny > 1e-3f; }
             };
+            // from above the north-west corner: the front (north) on the lower left, the west side on the lower right
             case ISO -> new Proj() {
-                public float sx(float x, float y, float z) { return (x - z) * C30; }
-                public float sy(float x, float y, float z) { return (x + z) * S30 - y; }
-                public float depth(float x, float y, float z) { return x + y + z; }
-                public boolean facing(float nx, float ny, float nz) { return nx + ny + nz > 1e-3f; }
+                public float sx(float x, float y, float z) { return (z - x) * C30; }
+                public float sy(float x, float y, float z) { return -(x + z) * S30 - y; }
+                public float depth(float x, float y, float z) { return y - x - z; }
+                public boolean facing(float nx, float ny, float nz) { return ny - nx - nz > 1e-3f; }
             };
         };
     }
@@ -144,11 +146,24 @@ public final class Renderer {
         return render(g, view, scaleFor(g, view, maxPx), worldQuads(g));
     }
 
-    public BufferedImage[] renderAll(Grid g, int maxPx) {
+    /**
+     * Front, top and iso pictures. With planCutY >= 0 the top picture is a floor plan: only the layers up to that height
+     * are drawn, so a building shows its rooms instead of its roof.
+     */
+    public BufferedImage[] renderAll(Grid g, int maxPx, int planCutY) {
         List<WQuad> quads = worldQuads(g);
+        Grid top = g;
+        if (planCutY >= 0 && planCutY < g.h - 1) {
+            top = new Grid(g.registry(), g.w, planCutY + 1, g.l);
+            for (int y = 0; y <= planCutY; y++)
+                for (int z = 0; z < g.l; z++)
+                    for (int x = 0; x < g.w; x++)
+                        if (!g.isAir(x, y, z)) top.set(x, y, z, g.get(x, y, z));
+        }
+        List<WQuad> topQuads = top == g ? quads : worldQuads(top);
         return new BufferedImage[]{
                 render(g, View.FRONT, scaleFor(g, View.FRONT, maxPx), quads),
-                render(g, View.TOP, scaleFor(g, View.TOP, maxPx), quads),
+                render(top, View.TOP, scaleFor(top, View.TOP, maxPx), topQuads),
                 render(g, View.ISO, scaleFor(g, View.ISO, maxPx), quads)};
     }
 

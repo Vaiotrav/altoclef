@@ -1,0 +1,38 @@
+{
+  "id": "kelp-farm",
+  "hash": "b799255584ce9daf",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "farm",
+  "ticks": 72000,
+  "warmupTicks": 0,
+  "passed": true,
+  "collected": {
+    "minecraft:kelp": 101
+  },
+  "outputPerHour": {
+    "minecraft:kelp": 101
+  },
+  "entitiesAtEnd": {},
+  "itemsLyingAround": {
+    "minecraft:kelp": 1
+  },
+  "failures": [],
+  "mobsAppeared": {},
+  "newMobs": [],
+  "lostMobs": [],
+  "trace": [
+    "t=6000 stored={minecraft:kelp=9} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@2.43,2.69,4.53(age 3498)] dayTime=1965 at=[ ]",
+    "t=12000 stored={minecraft:kelp=15} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@5.88,2.57,7.88(age 5079)] dayTime=7965 at=[ ]",
+    "t=18000 stored={minecraft:kelp=24} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13965 at=[ ]",
+    "t=24000 stored={minecraft:kelp=30} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@5.88,2.56,4.65(age 546)] dayTime=19965 at=[ ]",
+    "t=30000 stored={minecraft:kelp=44} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1965 at=[ ]",
+    "t=36000 stored={minecraft:kelp=52} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@2.63,3.70,5.21(age 1)] dayTime=7965 at=[ ]",
+    "t=42000 stored={minecraft:kelp=57} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13965 at=[ ]",
+    "t=48000 stored={minecraft:kelp=62} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19965 at=[ ]",
+    "t=54000 stored={minecraft:kelp=73} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1965 at=[ ]",
+    "t=60000 stored={minecraft:kelp=79} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@3.09,2.70,4.79(age 4887)] dayTime=7965 at=[ ]",
+    "t=66000 stored={minecraft:kelp=91} mobs={} sleeping=0 panicking=0 looseItems=1 [kelp@5.88,2.58,4.74(age 4713)] dayTime=13965 at=[ ]"
+  ],
+  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days); collected {minecraft:kelp=101}"
+}

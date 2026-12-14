@@ -173,14 +173,14 @@ public final class IronFarm {
                 "Flat, open ground: nothing within 9 blocks of the farm may stand higher than 4 blocks, or golems can spawn on it",
                 "Stay within about 100 blocks while it runs");
         d.start("Build it. If your builder skipped liquids: pour water into the 4 inside corners of the platform (y+7) and one lava bucket into the little pit right under the 2x2 hole (the signs hold it).",
-                "Walk up the stone stairs on the west side. The walkway leads south to the bedroom gate and east over the zombie cell roof.",
+                "Walk up the stone stairs on the right-hand side (seen from the front). The walkway leads to the back, to the bedroom gate, and across over the zombie cell roof.",
                 "Villagers: push them up the stairs and along the walkway one at a time (or ride them up in a minecart) and through the gate onto the beds. Close the gate.",
                 "Zombie (do this at night, zombies burn in sunlight): let one follow you up the stairs. Walk over the cell roof to its far side, open the trapdoor in the roof, step back: the zombie walks onto the open hatch and drops into the cell. Close the hatch. The little roof above the cell keeps the sun off it from then on.",
-                "Wait one night: villagers must sleep before they call golems. Collect from the chest at the bottom (enter from the north).");
+                "Wait one night: villagers must sleep before they call golems. Collect from the chest at the bottom (walk in from the front).");
         d.note("Golems only come during the day; at night the villagers sleep.",
                 "Do not stand on the platform: golems are washed into lava, and so would you be.");
-        d.estimatedOutputPerHour.put("minecraft:iron_ingot", 150);
-        d.estimateNote = "about one golem every 50 seconds in daytime";
+        d.estimatedOutputPerHour.put("minecraft:iron_ingot", 70);
+        d.estimateNote = "about one golem every 3 to 4 minutes over a whole day and night";
 
         TestSpec t = new TestSpec();
         t.mob("villager", 3 + OX, 13, 9).mob("villager", 4 + OX, 13, 8).mob("villager", 5 + OX, 13, 9);
@@ -190,7 +190,7 @@ public final class IronFarm {
         t.ticks = 72000;
         t.countItems.add("minecraft:iron_ingot");
         t.countItems.add("minecraft:poppy");
-        t.expect("iron_ingot", 100);
+        t.expect("iron_ingot", 40);
         t.expectEntitiesAtLeast.put("minecraft:villager", 3);
         t.expectEntitiesAtLeast.put("minecraft:zombie", 1);
         t.method = "3 villagers and a zombie spawned in place; one in-game day to let them sleep, then 3 in-game days counted.";

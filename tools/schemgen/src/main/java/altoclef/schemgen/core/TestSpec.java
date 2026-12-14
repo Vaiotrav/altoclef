@@ -41,8 +41,31 @@ public final class TestSpec {
     public final Map<String, Integer> expectEntitiesAtLeast = new LinkedHashMap<>();
     /** Plants the player bonemeals until fully grown at the start (stems, crops), like a player would. */
     public final List<int[]> bonemeal = new ArrayList<>();
+    /** Villagers that must have taken a job (profession other than none/nitwit) by the end (0 = not checked). */
+    public int expectEmployed = 0;
+    /** Every villager spawned for the test must still stand on the block column it was put in. */
+    public boolean expectStayPut = false;
     /** Write a progress line to the results file every this many ticks (0 = never). */
     public int traceEvery = 6000;
+
+    /** Every position turned a quarter turn clockwise, for a design of z-length l (see {@link Rotation}). */
+    public void rotateCW(int l) {
+        List<Mob> m = new ArrayList<>(mobs);
+        mobs.clear();
+        for (Mob o : m) {
+            int[] p = Rotation.cw(o.x(), o.y(), o.z(), l);
+            mobs.add(new Mob(o.type(), p[0], p[1], p[2], o.count(), o.persistent(), o.baby(), o.note()));
+        }
+        List<Load> ld = new ArrayList<>(loads);
+        loads.clear();
+        for (Load o : ld) {
+            int[] p = Rotation.cw(o.x(), o.y(), o.z(), l);
+            loads.add(new Load(p[0], p[1], p[2], o.item(), o.count()));
+        }
+        collect.replaceAll(c -> Rotation.cw(c[0], c[1], c[2], l));
+        bonemeal.replaceAll(c -> Rotation.cw(c[0], c[1], c[2], l));
+        if (playerAt != null) playerAt = Rotation.cw(playerAt[0], playerAt[1], playerAt[2], l);
+    }
 
     public TestSpec mob(String type, int x, int y, int z) {
         mobs.add(new Mob(BlockRegistry.ns(type), x, y, z, 1, true, false, null));

@@ -88,6 +88,9 @@ public final class GameTestExport {
         for (int[] b : t.bonemeal) bm.add(List.of(b[0], b[1], b[2]));
         m.put("bonemeal", bm);
         m.put("traceEvery", t.traceEvery);
+        // only when used, so adding these checks did not change the hash (and staleness) of older tests
+        if (t.expectEmployed > 0) m.put("expectEmployed", t.expectEmployed);
+        if (t.expectStayPut) m.put("expectStayPut", true);
         return m;
     }
 

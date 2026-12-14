@@ -1,0 +1,58 @@
+{
+  "id": "trading-hall",
+  "hash": "b1b6e872e33bc256",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "farm",
+  "ticks": 6000,
+  "warmupTicks": 0,
+  "passed": true,
+  "collected": {},
+  "outputPerHour": {},
+  "entitiesAtEnd": {
+    "minecraft:villager": 12
+  },
+  "itemsLyingAround": {},
+  "failures": [],
+  "mobsAppeared": {
+    "villager": 12
+  },
+  "villagers": {
+    "samplesWithAVillagerAwake": 600,
+    "samplesWithAVillagerScared": 0
+  },
+  "villagerJobs": {
+    "armorer": 1,
+    "cartographer": 1,
+    "cleric": 1,
+    "farmer": 2,
+    "fletcher": 1,
+    "librarian": 3,
+    "mason": 1,
+    "toolsmith": 1,
+    "weaponsmith": 1
+  },
+  "villagersMoved": [],
+  "newMobs": [
+    "t=9 villager at 9,1,2",
+    "t=9 villager at 3,1,2",
+    "t=9 villager at 9,1,4",
+    "t=9 villager at 3,1,4",
+    "t=9 villager at 9,1,6",
+    "t=9 villager at 3,1,6",
+    "t=9 villager at 9,1,8",
+    "t=9 villager at 3,1,8",
+    "t=9 villager at 9,1,10",
+    "t=9 villager at 3,1,10",
+    "t=9 villager at 9,1,12",
+    "t=9 villager at 3,1,12"
+  ],
+  "lostMobs": [],
+  "trace": [
+    "t=1200 stored={} mobs={villager=12} sleeping=0 panicking=0 looseItems=0 dayTime=21170 at=[ villager@9.5,1.00,2.5-H villager@3.5,1.00,2.5-H villager@9.5,1.00,4.5-H villager@3.5,1.00,4.5-H villager@9.5,1.00,6.5-H villager@3.5,1.00,6.5-H villager@9.5,1.00,8.5-H villager@3.5,1.00,8.5-H ... ]",
+    "t=2400 stored={} mobs={villager=12} sleeping=0 panicking=0 looseItems=0 dayTime=22370 at=[ villager@9.5,1.00,2.5-H villager@3.5,1.00,2.5-H villager@9.5,1.00,4.5-H villager@3.5,1.00,4.5-H villager@9.5,1.00,6.5-H villager@3.5,1.00,6.5-H villager@9.5,1.00,8.5-H villager@3.5,1.00,8.5-H ... ]",
+    "t=3600 stored={} mobs={villager=12} sleeping=0 panicking=0 looseItems=0 dayTime=23570 at=[ villager@9.5,1.00,2.5-H villager@3.5,1.00,2.5-H villager@9.5,1.00,4.5-H villager@3.5,1.00,4.5-H villager@9.5,1.00,6.5-H villager@3.5,1.00,6.5-H villager@9.5,1.00,8.5-H villager@3.5,1.00,8.5-H ... ]",
+    "t=4800 stored={} mobs={villager=12} sleeping=0 panicking=0 looseItems=0 dayTime=770 at=[ villager@9.5,1.00,2.5-H villager@3.5,1.00,2.5-H villager@9.5,1.00,4.5-H villager@3.5,1.00,4.5-H villager@9.5,1.00,6.5-H villager@3.5,1.00,6.5-H villager@9.5,1.00,8.5-H villager@3.5,1.00,8.5-H ... ]"
+  ],
+  "summary": "Ran 6000 ticks (5 minutes of play, 0.3 in-game days); collected {}"
+}

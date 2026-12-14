@@ -30,6 +30,8 @@ Newest decisions are added at the end of each section.
 - **`outputPerHour`** is per hour of real play time (72,000 game ticks). When the game test passes, the number is
   the one measured in the test and `outputSource` is `gametest`; otherwise it is a worked-out estimate and
   `outputSource` is `estimate`.
+- **Builds, decorations and utilities have no `outputPerHour` and no `outputSource`**: the format says output is for
+  farms only, and a source makes no sense without a number.
 - **`verified`**: `gametest` only when the farm's game test passed on the exact current design (each test result
   stores a hash of the blocks and the test setup, and a stale result does not count). Builds and decorations get a
   placement test (placed block by block with normal block updates, then 30 seconds later every block must still be
@@ -38,9 +40,10 @@ Newest decisions are added at the end of each section.
 
 ## Building rules for every design
 
-- **Liquids stay in the schematics** as source blocks, because the farms need them. The builder bundled with
-  AltoClef (Baritone) cannot place liquids, so every farm with water or lava lists the buckets under requirements
-  and its first start step says where to pour them.
+- **Liquids stay in the schematics** as source blocks, because the farms need them. The project builder on `26.4`
+  pours water and lava from buckets after each layer and refills its buckets, so it builds these farms whole. Older
+  builders (plain Baritone, Litematica printers) skip liquids, so every farm with water still lists the buckets under
+  requirements, and its start steps say where the water goes for anyone building by hand.
 - **No flying needed.** Everything above 3 blocks has stairs, a ladder or a walkway in the design. Farms that are
   reached from the ground say so.
 - **Only plain 26.4 mechanics.** No zero-tick or tick-perfect redstone, no TNT duping, no update glitches. Every
@@ -91,8 +94,76 @@ Newest decisions are added at the end of each section.
   beds were just over 8 blocks away and never panicked.
 - **Iron farm: 4 water sources from 2 buckets.** The platform needs a source in each of its 4 inside corners; the
   start guide says to make a 2x2 pool somewhere to refill the buckets.
-- **Sugar cane: the collection channel is 2 blocks wide**, one water lane under each row of cane. With one shared lane,
-  cane broken by one row often landed on the dirt of the other row and despawned there.
+- **Sugar cane: the dirt is watered from behind** by a hidden trough under the observers, and the cane falls into a
+  2-lane stream at the same height as the cane's bottom, on a stone floor, with walls at the ends. In earlier versions
+  the stream ran one block lower, beside the dirt: a quarter of the broken cane landed on the dirt's edge or on the
+  end walls and despawned there. Water cannot flow over other water, so a stream on top of the watering channel was
+  not possible.
 - **Sugar cane: the test starts with one in-game day of growth** before counting, like the iron farm. Freshly planted
   cane needs about 18 minutes before its first harvest, so counting from the moment of planting would report less
   than the farm makes once it runs.
+- **Kelp: each plant has its own little water column**, fed from a row of water sources on top. Kelp only grows
+  into water, and when all 7 pistons of a row fire at once there would be no water left beside a cut plant to flow
+  back in; the source above fills it again at once. 16 water sources sounds like a lot, but 2 buckets and a 2x2 pool
+  next to the farm do it (the builder on `26.4` refills its buckets by itself).
+- **Kelp: the drops fall through glass panes** into a stream one block lower than the plants. Kelp counts as a water
+  source, so water touching it from the side would be still water and a stream beside the plants would stop flowing;
+  flowing water cannot get into a pane, so the panes keep the two apart while the kelp falls through the gap.
+- **Kelp: the observer watches the plant's bottom block**, which changes when the plant grows its second block. The
+  plant always keeps its bottom block, so it never needs replanting.
+- **Kelp: no roof over the plants.** With a roof, the kelp could not be planted by hand from above when a builder
+  skips it (kelp can only be placed once its water is there).
+
+## Which farms are in the library
+
+The task listed many kinds of farm and asked for the best set. Chosen: **iron, sugar cane, pumpkin, melon, kelp**, and
+a **trading hall** (as a utility). Left out, and why:
+
+- **Creeper farm:** AltoClef already has one (`@farm`), as the task said.
+- **Wool (sheep + dispensers with shears):** wool pops in every direction; collecting it without loss needs hopper
+  minecarts under the grass, which builders cannot place, or a hopper under every sheep.
+- **Honey/honeycomb:** needs a bee nest or hive full of bees moved with Silk Touch, and bees flying back and forth;
+  not something a builder can set up or a test can check without luck.
+- **Chicken cooker:** it needs a clock that throws eggs, babies and adults sorted by height, and the cooked chicken
+  has to be kept away from the lava. Many fiddly parts that a builder must get exactly right, for food the pumpkin and
+  melon farms already give.
+- **Cactus:** cactus breaks when it grows next to a block and the drop flies off in a random direction; drops that
+  touch other cactus are destroyed. Catching them all needs a big floor of water or hoppers around every plant.
+- **Bamboo:** works like sugar cane but its drops scatter further; the sugar cane farm covers the same need (paper)
+  better.
+- **Dark-room or spawner mob farms:** a dark room only works far from the player's base and above deep water, and
+  a spawner farm depends on where a dungeon happens to be; neither is a fixed schematic a builder can drop anywhere.
+  The game-test world has no player for mobs to spawn around either.
+- **Villager breeder and farmer-villager crop farm:** they need beds, food and villager AI timing to line up;
+  slow and fragile in tests. The trading hall covers the villager side; the stem and cane farms cover crops.
+
+## Trading hall
+
+- **One block per stall, job block as the counter.** The villager stands in a one-block gap with its job block in
+  front, so it can reach the block and take that job, and a log beam over the window stops it from climbing out.
+- **Fence gate as the door:** zombies cannot open or break it, and villagers do not open gates.
+- **How it is tested:** the test places one adult villager in each of the 12 stalls and runs for 5 minutes. It
+  passes when all 12 have taken a job and none has left its stall. Getting villagers into the stalls in a real
+  world (boats, minecarts) is up to the player and not tested.
+- **The job blocks are part of the build**, so the hall works as soon as the villagers are in. The mix (3 lecterns,
+  2 composters, smithing table, grindstone, brewing stand, cartography table, blast furnace, stonecutter, fletching
+  table) gives the most useful trades: books, emeralds for crops, tools and armour.
+
+## Which way designs face
+
+- **Every design's front is its north side** (the side at z = 0 in the files). AltoClef's placement (`@schem place`
+  and the Catalog's Get it) turns a design's north side toward the player, so the door, gate or collection chest
+  ends up facing you. Designs drawn the other way round in the generator are turned before they are written, together
+  with their test setup, and tested again after turning.
+- **Directions in the texts are front, back, left and right**, never north or east: the world directions depend on
+  which way the player was facing when placing the design.
+
+## Pictures
+
+- **The front picture shows the front (north) side**, as you see it walking up to the design. The corner picture is
+  seen from above the front-right corner.
+
+- **Top pictures of buildings are floor plans**, cut just above the ground floor, because a picture of the roof says
+  nothing about what is inside. Farms and decorations show the whole thing from above.
+- **Colours are the average colour of each block's texture** from the 26.4 client jar, shaded like the game's flat
+  lighting. Nothing is drawn from other sites.

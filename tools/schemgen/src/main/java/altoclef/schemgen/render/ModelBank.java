@@ -195,7 +195,10 @@ public final class ModelBank {
             Object t = m.get("textures");
             if (t != null) {
                 for (Map.Entry<String, Object> e : Json.obj(t).entrySet()) {
-                    tex.putIfAbsent(e.getKey(), String.valueOf(e.getValue()));
+                    // 26.4 also writes a texture as {"sprite": "minecraft:block/glass", "force_translucent": true}
+                    Object v = e.getValue();
+                    if (v instanceof Map<?, ?> sprite && sprite.get("sprite") != null) v = sprite.get("sprite");
+                    tex.putIfAbsent(e.getKey(), String.valueOf(v));
                 }
             }
             if (elements == null && m.get("elements") != null) elements = Json.arr(m.get("elements"));

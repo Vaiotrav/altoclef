@@ -1,6 +1,6 @@
 {
   "id": "sugar-cane-farm",
-  "hash": "abd79ea3dca58606",
+  "hash": "ef5a7e141fdf3d50",
   "minecraft": "26.4",
   "date": "2026-12-14",
   "kind": "farm",
@@ -8,32 +8,33 @@
   "warmupTicks": 24000,
   "passed": true,
   "collected": {
-    "minecraft:sugar_cane": 47
+    "minecraft:sugar_cane": 55
   },
   "outputPerHour": {
-    "minecraft:sugar_cane": 47
+    "minecraft:sugar_cane": 55
   },
   "entitiesAtEnd": {},
   "itemsLyingAround": {},
   "failures": [],
+  "mobsAppeared": {},
   "newMobs": [],
   "lostMobs": [],
   "trace": [
-    "t=6000 stored={} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7090 at=[ ]",
-    "t=12000 stored={minecraft:sugar_cane=1} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13090 at=[ ]",
-    "t=18000 stored={minecraft:sugar_cane=3} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=19090 at=[ ]",
-    "t=24000 stored={minecraft:sugar_cane=7} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=1090 at=[ ]",
-    "t=30000 stored={minecraft:sugar_cane=13} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7090 at=[ ]",
-    "t=36000 stored={minecraft:sugar_cane=15} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=13090 at=[ ]",
-    "t=42000 stored={minecraft:sugar_cane=19} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19090 at=[ ]",
-    "t=48000 stored={minecraft:sugar_cane=23} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1090 at=[ ]",
-    "t=54000 stored={minecraft:sugar_cane=29} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7090 at=[ ]",
-    "t=60000 stored={minecraft:sugar_cane=31} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=13090 at=[ ]",
-    "t=66000 stored={minecraft:sugar_cane=34} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=19090 at=[ ]",
-    "t=72000 stored={minecraft:sugar_cane=37} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1090 at=[ ]",
-    "t=78000 stored={minecraft:sugar_cane=41} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=7090 at=[ ]",
-    "t=84000 stored={minecraft:sugar_cane=47} mobs={} sleeping=0 panicking=0 looseItems=1 dayTime=13090 at=[ ]",
-    "t=90000 stored={minecraft:sugar_cane=49} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19090 at=[ ]"
+    "t=6000 stored={} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=12000 stored={} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7964 at=[ ]",
+    "t=18000 stored={minecraft:sugar_cane=4} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]",
+    "t=24000 stored={minecraft:sugar_cane=10} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19964 at=[ ]",
+    "t=30000 stored={minecraft:sugar_cane=16} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=36000 stored={minecraft:sugar_cane=17} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7964 at=[ ]",
+    "t=42000 stored={minecraft:sugar_cane=21} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]",
+    "t=48000 stored={minecraft:sugar_cane=29} mobs={} sleeping=0 panicking=0 looseItems=1 [sugar_cane@3.90,2.08,2.32(age 30)] dayTime=19964 at=[ ]",
+    "t=54000 stored={minecraft:sugar_cane=33} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=60000 stored={minecraft:sugar_cane=35} mobs={} sleeping=0 panicking=0 looseItems=1 [sugar_cane@5.13,-4.00,-3.88(age 977)] dayTime=7964 at=[ ]",
+    "t=66000 stored={minecraft:sugar_cane=41} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]",
+    "t=72000 stored={minecraft:sugar_cane=46} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=19964 at=[ ]",
+    "t=78000 stored={minecraft:sugar_cane=49} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=1964 at=[ ]",
+    "t=84000 stored={minecraft:sugar_cane=56} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=7964 at=[ ]",
+    "t=90000 stored={minecraft:sugar_cane=61} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=13964 at=[ ]"
   ],
-  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days) after 24000 warm-up ticks; collected {minecraft:sugar_cane=47}"
+  "summary": "Ran 72000 ticks (60 minutes of play, 3.0 in-game days) after 24000 warm-up ticks; collected {minecraft:sugar_cane=55}"
 }
