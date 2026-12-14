@@ -1,0 +1,11 @@
+{
+  "id": "well-large",
+  "hash": "85d6bf7738fe4ff9",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "placement",
+  "ticks": 600,
+  "passed": true,
+  "problems": [],
+  "summary": "Placed block by block with normal updates; after 600 ticks every block is still as designed."
+}

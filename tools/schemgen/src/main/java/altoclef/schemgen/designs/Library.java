@@ -2,6 +2,12 @@ package altoclef.schemgen.designs;
 
 import altoclef.schemgen.core.BlockRegistry;
 import altoclef.schemgen.core.Design;
+import altoclef.schemgen.designs.builds.Blacksmith;
+import altoclef.schemgen.designs.builds.Chapel;
+import altoclef.schemgen.designs.builds.Lighthouse;
+import altoclef.schemgen.designs.builds.MarketStall;
+import altoclef.schemgen.designs.builds.Watchtower;
+import altoclef.schemgen.designs.builds.Well;
 import altoclef.schemgen.designs.deco.LampPost;
 import altoclef.schemgen.designs.farms.IronFarm;
 import altoclef.schemgen.designs.farms.KelpFarm;
@@ -25,6 +31,14 @@ public final class Library {
         out.add(StemFarm.melon(reg));
         out.add(KelpFarm.build(reg));
         out.add(TradingHall.build(reg));
+        out.add(Well.small(reg));
+        out.add(Well.large(reg));
+        out.add(MarketStall.single(reg));
+        out.add(MarketStall.market(reg));
+        out.add(Watchtower.build(reg));
+        out.add(Lighthouse.build(reg));
+        out.add(Chapel.build(reg));
+        out.add(Blacksmith.build(reg));
         out.add(LampPost.small(reg));
         for (Design d : out) d.faceFrontNorth();
         return out;

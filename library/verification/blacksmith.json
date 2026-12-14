@@ -1,0 +1,30 @@
+{
+  "id": "blacksmith",
+  "hash": "e5290fc2773663a2",
+  "minecraft": "26.4",
+  "date": "2026-12-14",
+  "kind": "farm",
+  "ticks": 6000,
+  "warmupTicks": 0,
+  "passed": true,
+  "collected": {
+    "minecraft:iron_ingot": 32
+  },
+  "outputPerHour": {
+    "minecraft:iron_ingot": 384
+  },
+  "entitiesAtEnd": {},
+  "itemsLyingAround": {},
+  "failures": [],
+  "placementProblems": [],
+  "mobsAppeared": {},
+  "newMobs": [],
+  "lostMobs": [],
+  "trace": [
+    "t=1200 stored={minecraft:iron_ingot=10} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=21269 at=[ ]",
+    "t=2400 stored={minecraft:iron_ingot=22} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=22469 at=[ ]",
+    "t=3600 stored={minecraft:iron_ingot=32} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=23669 at=[ ]",
+    "t=4800 stored={minecraft:iron_ingot=32} mobs={} sleeping=0 panicking=0 looseItems=0 dayTime=869 at=[ ]"
+  ],
+  "summary": "Ran 6000 ticks (5 minutes of play, 0.3 in-game days); collected {minecraft:iron_ingot=32}"
+}

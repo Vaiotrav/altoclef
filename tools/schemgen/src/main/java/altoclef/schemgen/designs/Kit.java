@@ -241,9 +241,13 @@ public final class Kit {
         return pickSalt(x, y, z, 6, "cobblestone", 4, "mossy_cobblestone", 3, "andesite", 1, "stone", 1);
     }
 
-    /** Stone path / floor: mixed gravel-free cobbles. */
+    /**
+     * Stone path / floor: mixed cobbles with a few patches of coarse dirt. (No gravel: it falls when the ground under a
+     * path is missing, and the builder would have to chase it.)
+     */
     public String pathStone(int x, int y, int z) {
-        return pickSalt(x, y, z, 7, "cobblestone", 3, "stone_bricks", 2, "andesite", 2, "polished_andesite", 1, "mossy_cobblestone", 1, "gravel", 1);
+        String s = pickSalt(x, y, z, 7, "cobblestone", 3, "stone_bricks", 2, "andesite", 2, "polished_andesite", 1, "mossy_cobblestone", 1, "gravel", 1);
+        return s.endsWith("gravel") ? "coarse_dirt" : s;   // same picks as before for everything else
     }
 
     /** Matching stairs block for a full stone block (mossy cobble -> mossy cobble stairs ...). */

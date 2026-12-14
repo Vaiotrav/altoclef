@@ -26,6 +26,14 @@ The **front** of every design is the side you walk up to: the door, the gate or 
 | [Melon Farm](#melon-farm) | farm | 17 × 5 × 6 | yes | 281 melon slices |
 | [Kelp Farm](#kelp-farm) | farm | 8 × 6 × 11 | yes | 101 kelp |
 | [Trading Hall](#trading-hall) | useful building | 13 × 15 × 15 | yes |  |
+| [Village Well (small)](#village-well-small) | building | 5 × 6 × 5 | yes |  |
+| [Village Well (large)](#village-well-large) | building | 9 × 10 × 9 | yes |  |
+| [Market Stall](#market-stall) | building | 5 × 6 × 5 | yes |  |
+| [Market Square (four stalls)](#market-square-four-stalls) | building | 13 × 6 × 13 | yes |  |
+| [Watchtower](#watchtower) | building | 7 × 17 × 7 | yes |  |
+| [Lighthouse](#lighthouse) | building | 9 × 27 × 9 | yes |  |
+| [Small Chapel](#small-chapel) | building | 9 × 14 × 13 | yes |  |
+| [Blacksmith's Forge](#blacksmiths-forge) | building | 13 × 14 × 12 | yes |  |
 | [Lamp Post (small)](#lamp-post-small) | decoration | 2 × 5 × 1 | yes |  |
 
 ## Farms
@@ -360,6 +368,419 @@ A long hall with twelve villager stalls, six each side of a lit walkway. Each vi
 - 1 × spruce fence gate
 - 1 × stone stairs
 - 1 × stonecutter
+
+</details>
+
+## Buildings
+
+Original medieval buildings: rough, mossy stone low down, cleaner stone higher up, timber framing and steep wooden roofs.
+
+### Village Well (small)
+
+<img src="previews/well-small-iso.png" width="340" alt="Village Well (small) seen from above its front corner"> <img src="previews/well-small-front.png" width="220" alt="Village Well (small) from the front"> <img src="previews/well-small-top.png" width="220" alt="Village Well (small) from above">
+
+A small stone well with a windlass and a little spruce roof. One water block inside, so it is also a handy place to fill buckets.
+
+| | |
+|---|---|
+| **Size** | 5 × 6 × 5 |
+| **You also need** | 1 water bucket |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [well-small.litematic](builds/well-small.litematic) · [well-small.schem](builds/well-small.schem) |
+
+**How to start**
+
+1. Build it. AltoClef's builder pours the water from a bucket at the end; by hand, pour one water bucket into the ring.
+
+**Good to know**
+
+- The water is a real source block: fill your buckets here.
+
+<details><summary>Materials: 65 items of 21 kinds</summary>
+
+- 10 × spruce stairs
+- 7 × cobblestone
+- 7 × mossy cobblestone
+- 5 × spruce slab
+- 4 × coarse dirt
+- 4 × spruce fence
+- 4 × stone brick slab
+- 4 × stone bricks
+- 3 × andesite
+- 2 × dirt
+- 2 × mossy stone brick slab
+- 2 × mossy stone bricks
+- 2 × spruce log
+- 2 × spruce planks
+- 1 × cornflower
+- 1 × iron chain
+- 1 × polished andesite
+- 1 × poppy
+- 1 × stone
+- 1 × stripped spruce log
+- 1 × water bucket
+
+</details>
+
+### Village Well (large)
+
+<img src="previews/well-large-iso.png" width="340" alt="Village Well (large) seen from above its front corner"> <img src="previews/well-large-front.png" width="220" alt="Village Well (large) from the front"> <img src="previews/well-large-top.png" width="220" alt="Village Well (large) from above">
+
+A town well: a wide stone basin with nine water blocks, a timber frame with lanterns and a pyramid roof. The rim is made of stairs, so you can sit on it.
+
+| | |
+|---|---|
+| **Size** | 9 × 10 × 9 |
+| **You also need** | 2 water buckets (the basin holds 9 water blocks; with 2 buckets the builder refills as it goes) |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [well-large.litematic](builds/well-large.litematic) · [well-large.schem](builds/well-large.schem) |
+
+**How to start**
+
+1. Build it. AltoClef's builder pours the water at the end; by hand, pour water into the four corners of the basin and the rest fills itself (two buckets do it: refill them from the basin).
+
+**Good to know**
+
+- Lit at night by the four lanterns under the frame.
+
+<details><summary>Materials: 193 items of 25 kinds</summary>
+
+- 48 × spruce stairs
+- 24 × spruce log
+- 21 × cobblestone
+- 15 × mossy cobblestone
+- 10 × stone bricks
+- 9 × andesite
+- 9 × spruce planks
+- 8 × stone brick stairs
+- 6 × coarse dirt
+- 4 × dirt
+- 4 × lantern
+- 4 × mossy cobblestone wall
+- 4 × mossy stone brick stairs
+- 4 × mossy stone bricks
+- 4 × polished andesite
+- 4 × vine
+- 3 × cracked stone bricks
+- 3 × stripped spruce log
+- 2 × iron chain
+- 2 × water bucket
+- 1 × cornflower
+- 1 × dandelion
+- 1 × oxeye daisy
+- 1 × poppy
+- 1 × spruce slab
+
+</details>
+
+### Market Stall
+
+<img src="previews/market-stall-iso.png" width="340" alt="Market Stall seen from above its front corner"> <img src="previews/market-stall-front.png" width="220" alt="Market Stall from the front"> <img src="previews/market-stall-top.png" width="220" alt="Market Stall from above">
+
+A greengrocer's stall: a timber frame with a counter of pumpkins and melons, crates at the back and a striped canvas awning.
+
+| | |
+|---|---|
+| **Size** | 5 × 6 × 5 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [market-stall.litematic](builds/market-stall.litematic) · [market-stall.schem](builds/market-stall.schem) |
+
+**Good to know**
+
+- The awning is white and brown wool, colours sheep have naturally, so no dye is needed.
+
+<details><summary>Materials: 77 items of 15 kinds</summary>
+
+- 15 × brown wool
+- 14 × spruce log
+- 10 × white wool
+- 7 × andesite
+- 6 × cobblestone
+- 6 × stone bricks
+- 5 × barrel
+- 4 × spruce fence
+- 2 × melon
+- 2 × polished andesite
+- 2 × pumpkin
+- 1 × coarse dirt
+- 1 × hay block
+- 1 × mossy cobblestone
+- 1 × stripped spruce log
+
+</details>
+
+### Market Square (four stalls)
+
+<img src="previews/market-square-iso.png" width="340" alt="Market Square (four stalls) seen from above its front corner"> <img src="previews/market-square-front.png" width="220" alt="Market Square (four stalls) from the front"> <img src="previews/market-square-top.png" width="220" alt="Market Square (four stalls) from above">
+
+A small market: four stalls (greengrocer, miller, cloth merchant and smith) on both sides of a paved lane, with a lamp post in the middle.
+
+| | |
+|---|---|
+| **Size** | 13 × 6 × 13 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [market-square.litematic](builds/market-square.litematic) · [market-square.schem](builds/market-square.schem) |
+
+**Good to know**
+
+- The awnings are wool in colours sheep have naturally (white, brown, grey and light grey), so no dye is needed.
+
+<details><summary>Materials: 393 items of 28 kinds</summary>
+
+- 57 × spruce log
+- 50 × cobblestone
+- 41 × white wool
+- 35 × andesite
+- 31 × brown wool
+- 22 × barrel
+- 21 × spruce fence
+- 19 × stone bricks
+- 18 × mossy cobblestone
+- 18 × polished andesite
+- 16 × coarse dirt
+- 16 × light gray wool
+- 15 × gray wool
+- 7 × hay block
+- 4 × dirt
+- 4 × oak leaves
+- 4 × stripped spruce log
+- 3 × lantern
+- 2 × melon
+- 2 × pumpkin
+- 1 × anvil
+- 1 × black wool
+- 1 × blast furnace
+- 1 × bookshelf
+- 1 × composter
+- 1 × grindstone
+- 1 × mossy stone brick wall
+- 1 × smithing table
+
+</details>
+
+### Watchtower
+
+<img src="previews/watchtower-iso.png" width="340" alt="Watchtower seen from above its front corner"> <img src="previews/watchtower-front.png" width="220" alt="Watchtower from the front"> <img src="previews/watchtower-top.png" width="220" alt="Watchtower floor plan">
+
+A stone watchtower with a timber lookout on top. A ladder inside climbs to a hatch in the lookout floor; from up there you see far over the land.
+
+| | |
+|---|---|
+| **Size** | 7 × 17 × 7 |
+| **Difficulty** | easy |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [watchtower.litematic](builds/watchtower.litematic) · [watchtower.schem](builds/watchtower.schem) |
+
+**Good to know**
+
+- Climb the ladder inside and open the hatch above you to get onto the lookout.
+
+<details><summary>Materials: 377 items of 28 kinds</summary>
+
+- 59 × stone bricks
+- 58 × spruce planks
+- 48 × spruce stairs
+- 40 × stone brick stairs
+- 32 × spruce log
+- 22 × spruce fence
+- 14 × cracked stone bricks
+- 13 × mossy cobblestone stairs
+- 13 × mossy stone bricks
+- 9 × polished andesite
+- 8 × cobblestone
+- 7 × cobblestone stairs
+- 7 × ladder
+- 7 × mossy cobblestone
+- 6 × glass pane
+- 6 × vine
+- 5 × smooth stone
+- 4 × mossy stone brick stairs
+- 4 × polished andesite stairs
+- 3 × stone
+- 2 × andesite
+- 2 × andesite stairs
+- 2 × lantern
+- 2 × oak leaves
+- 1 × chiseled stone bricks
+- 1 × spruce door
+- 1 × spruce trapdoor
+- 1 × stone stairs
+
+</details>
+
+### Lighthouse
+
+<img src="previews/lighthouse-iso.png" width="340" alt="Lighthouse seen from above its front corner"> <img src="previews/lighthouse-front.png" width="220" alt="Lighthouse from the front"> <img src="previews/lighthouse-top.png" width="220" alt="Lighthouse floor plan">
+
+A tall stone lighthouse with a glass lantern room and a gallery to walk around. A ladder inside climbs past two floors to a hatch in the gallery floor.
+
+| | |
+|---|---|
+| **Size** | 9 × 27 × 9 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [lighthouse.litematic](builds/lighthouse.litematic) · [lighthouse.schem](builds/lighthouse.schem) |
+
+**Good to know**
+
+- Build it on a headland or at the end of the dock; the lanterns show from far away at night.
+- Climb the ladder inside and open the hatch above you to get onto the gallery.
+
+<details><summary>Materials: 701 items of 29 kinds</summary>
+
+- 164 × stone bricks
+- 112 × spruce planks
+- 50 × cracked stone bricks
+- 40 × glass pane
+- 36 × spruce stairs
+- 35 × polished andesite
+- 33 × mossy stone bricks
+- 32 × stone brick wall
+- 31 × smooth stone
+- 29 × cobblestone
+- 23 × mossy cobblestone
+- 18 × ladder
+- 17 × stone brick stairs
+- 15 × cobblestone stairs
+- 11 × polished andesite stairs
+- 10 × stone stairs
+- 8 × andesite
+- 8 × mossy cobblestone stairs
+- 7 × lantern
+- 7 × vine
+- 3 × dirt
+- 3 × oak leaves
+- 2 × andesite stairs
+- 2 × stone
+- 1 × chiseled stone bricks
+- 1 × spruce door
+- 1 × spruce fence
+- 1 × spruce trapdoor
+- 1 × stripped spruce log
+
+</details>
+
+### Small Chapel
+
+<img src="previews/chapel-iso.png" width="340" alt="Small Chapel seen from above its front corner"> <img src="previews/chapel-front.png" width="220" alt="Small Chapel from the front"> <img src="previews/chapel-top.png" width="220" alt="Small Chapel floor plan">
+
+A small stone chapel with buttresses, tall windows, a steep roof and a bell cote. Inside are pews on both sides of an aisle and an altar lit by lanterns.
+
+| | |
+|---|---|
+| **Size** | 9 × 14 × 13 |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 30 seconds later every block was still in place and nothing had fallen off. |
+| **Files** | [chapel.litematic](builds/chapel.litematic) · [chapel.schem](builds/chapel.schem) |
+
+**Good to know**
+
+- The bell cote holds a lantern. If you find a bell in a village, hang it there instead.
+
+<details><summary>Materials: 523 items of 28 kinds</summary>
+
+- 132 × spruce stairs
+- 121 × stone bricks
+- 39 × polished andesite
+- 32 × spruce log
+- 28 × cobblestone
+- 28 × cracked stone bricks
+- 26 × mossy cobblestone
+- 22 × mossy stone bricks
+- 20 × glass pane
+- 12 × spruce slab
+- 11 × andesite
+- 9 × stone brick stairs
+- 8 × vine
+- 6 × stone
+- 4 × dirt
+- 4 × lantern
+- 4 × smooth stone
+- 3 × mossy stone brick stairs
+- 3 × oak leaves
+- 2 × chiseled stone bricks
+- 2 × spruce planks
+- 1 × cornflower
+- 1 × dandelion
+- 1 × lectern
+- 1 × oxeye daisy
+- 1 × poppy
+- 1 × spruce door
+- 1 × stone brick wall
+
+</details>
+
+### Blacksmith's Forge
+
+<img src="previews/blacksmith-iso.png" width="340" alt="Blacksmith's Forge seen from above its front corner"> <img src="previews/blacksmith-front.png" width="220" alt="Blacksmith's Forge from the front"> <img src="previews/blacksmith-top.png" width="220" alt="Blacksmith's Forge floor plan">
+
+A two-storey smithy with a timber-framed upper floor and a big stone chimney. Its open forge shed holds a working smelter: two furnaces fed by hoppers turn the ore you drop in into ingots on their own.
+
+| | |
+|---|---|
+| **Size** | 13 × 14 × 12 |
+| **You also need** | Coal or charcoal to run the smelter |
+| **Difficulty** | medium |
+| **Tested** | **Yes.** Built block by block in a test world; 32 raw iron went into the ore chest and 4 coal into each coal chest. Five minutes later all 32 iron ingots had to be in the output chest, and every block of the building had to be still as designed. It passed. |
+| **Files** | [blacksmith.litematic](builds/blacksmith.litematic) · [blacksmith.schem](builds/blacksmith.schem) |
+
+**How to start**
+
+1. Put ore, raw metal, sand or anything else you want smelted in the big chest at the top of the smelter, in the forge shed.
+2. Put coal (or charcoal) in the two smaller chests at its sides, one for each furnace.
+3. Take the results from the chest at the bottom on the left. Both furnaces work at once, about 12 items a minute.
+
+**Good to know**
+
+- Only put things that can be smelted in the top chest: anything else gets stuck in a furnace and stops it.
+- The two campfires on the chimney make the smoke. They burn forever and do not spread fire.
+- Upstairs is a bedroom; the ladder is in the back corner of the shop.
+
+<details><summary>Materials: 760 items of 39 kinds</summary>
+
+- 149 × spruce stairs
+- 120 × spruce log
+- 93 × stone bricks
+- 65 × birch planks
+- 58 × cobblestone
+- 36 × spruce planks
+- 27 × andesite
+- 25 × mossy cobblestone
+- 23 × spruce slab
+- 22 × polished andesite
+- 21 × cracked stone bricks
+- 13 × coarse dirt
+- 13 × mossy stone bricks
+- 11 × glass pane
+- 8 × chest
+- 8 × smooth stone
+- 7 × stone
+- 7 × vine
+- 6 × hopper
+- 6 × ladder
+- 6 × lantern
+- 5 × dirt
+- 5 × iron bars
+- 4 × stone brick slab
+- 3 × barrel
+- 3 × oak leaves
+- 2 × campfire
+- 2 × furnace
+- 2 × spruce fence
+- 1 × anvil
+- 1 × blast furnace
+- 1 × cauldron
+- 1 × cornflower
+- 1 × grindstone
+- 1 × oxeye daisy
+- 1 × poppy
+- 1 × smithing table
+- 1 × spruce door
+- 1 × white bed
 
 </details>
 

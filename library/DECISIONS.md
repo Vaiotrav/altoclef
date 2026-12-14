@@ -167,3 +167,28 @@ a **trading hall** (as a utility). Left out, and why:
   nothing about what is inside. Farms and decorations show the whole thing from above.
 - **Colours are the average colour of each block's texture** from the 26.4 client jar, shaded like the game's flat
   lighting. Nothing is drawn from other sites.
+
+## Builds
+
+- **Only blocks AltoClef can get in survival.** Its item catalogue cannot make moss blocks or moss carpet,
+  scaffolding, terracotta, rooted dirt or mud, so no build uses them; mossy cobblestone, mossy stone bricks, vines and
+  leaves give the overgrown look instead. Bells can only be had by mining one in a village, so none is built in: the
+  chapel's bell cote holds a lantern, and a note says where to hang a bell if you find one.
+- **Wool only in colours sheep grow** (white, light gray, gray, brown, black): AltoClef collects wool by finding a
+  sheep of that colour and never dyes it. The market awnings use these.
+- **No gravel or sand anywhere.** They fall when the ground under them is missing, and the builder would have to
+  chase them; paths use cobblestone, stone bricks, andesite and patches of coarse dirt.
+- **Two sizes where the size changes what it is for**: wells (a small one and a large one with a 3x3 basin), a single
+  market stall and a market square of four, and later the gatehouse, bridge, dock, stable and storage hall. The
+  chapel, watchtower, lighthouse and blacksmith come in one size: a smaller one would lose what makes it useful (the
+  smelter, the lookout, the light room).
+- **Tall builds need no flying.** The project builder on `26.4` climbs on throwaway blocks (cobblestone or dirt) for
+  anything above reach, as it does for any tall build. Towers also have a ladder inside so the player can get up.
+- **How builds are tested**: each one is placed block by block in a test world in a player's order (solids bottom-up,
+  then what hangs on them, then liquids, then plants) and left for 30 seconds. It passes when every block is still
+  exactly as designed and nothing has dropped as an item (popped torches, lanterns or flowers, vines without support).
+- **The blacksmith's smelter is tested working**: 32 raw iron go in the ore chest and 4 coal in each coal chest, and
+  after five minutes all 32 ingots must be in the output chest, with the rest of the building still as designed. Two
+  plain furnaces and not a blast furnace, because a blast furnace jams on anything that is not ore.
+- **Previews of plants**: flowers, grass and other cross-shaped plants are drawn as small stalks the size of the
+  coloured part of their texture, so a flower bed does not read as a row of solid blocks.

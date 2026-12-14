@@ -23,7 +23,7 @@ public final class Well {
         Design d = new Design("well-small", "Village Well (small)", "build");
         d.family = "well";
         d.sizeLabel = "small";
-        Grid g = new Grid(reg, 5, 7, 5);
+        Grid g = new Grid(reg, 5, 6, 5);
         Kit k = new Kit(g, d.id);
 
         // paving with ragged corners
@@ -50,7 +50,6 @@ public final class Well {
             k.set(x, 2, 2, "spruce_fence");
             k.set(x, 3, 2, "spruce_fence");
             k.set(x, 4, 2, axis("spruce_log", "x"));
-            k.set(x, 5, 2, "spruce_planks");
         }
         k.set(2, 4, 2, axis("stripped_spruce_log", "x"));
         k.set(2, 3, 2, st("iron_chain", "axis", "y"));
@@ -58,21 +57,14 @@ public final class Well {
         k.set(2, 2, 1, slab("stone_brick_slab", "bottom"));
         k.set(2, 2, 3, slab("mossy_stone_brick_slab", "bottom"));
 
-        // gabled roof running east-west
+        // a little gabled roof over the windlass, overhanging the posts at both ends
         for (int x = 0; x <= 4; x++) {
-            k.set(x, 4, 0, stairs("spruce_stairs", "south"));
-            k.set(x, 5, 1, stairs("spruce_stairs", "south"));
-            k.set(x, 6, 2, slab("spruce_slab", "bottom"));
-            k.set(x, 5, 3, stairs("spruce_stairs", "north"));
-            k.set(x, 4, 4, stairs("spruce_stairs", "north"));
+            k.set(x, 4, 1, stairs("spruce_stairs", "south"));
+            k.set(x, 5, 2, slab("spruce_slab", "bottom"));
+            k.set(x, 4, 3, stairs("spruce_stairs", "north"));
         }
-        // thick verges: upside-down stairs under the gable ends
-        for (int x : new int[]{0, 4}) {
-            k.set(x, 4, 1, stairs("spruce_stairs", "north", "top"));
-            k.set(x, 4, 3, stairs("spruce_stairs", "south", "top"));
-            k.set(x, 5, 2, "spruce_planks");
-        }
-        k.set(2, 5, 2, axis("spruce_log", "x"));
+        k.set(0, 4, 2, "spruce_planks");
+        k.set(4, 4, 2, "spruce_planks");
 
         // overgrown touches: a vine on a post, a flower by the paving
         k.vineStrand(1, 3, 1, 1);
@@ -115,7 +107,7 @@ public final class Well {
                 boolean inner = x >= 3 && x <= 5 && z >= 3 && z <= 5;
                 boolean corner = (x == 2 || x == 6) && (z == 2 || z == 6);
                 if (inner) {
-                    k.set(x, 0, z, k.pickSalt(x, 0, z, 8, "mossy_cobblestone", 2, "gravel", 1, "cobblestone", 1));
+                    k.set(x, 0, z, k.pickSalt(x, 0, z, 8, "mossy_cobblestone", 2, "coarse_dirt", 1, "cobblestone", 1));
                     k.set(x, 1, z, st("water", "level", "0"));
                     continue;
                 }

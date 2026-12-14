@@ -45,6 +45,8 @@ public final class TestSpec {
     public int expectEmployed = 0;
     /** Every villager spawned for the test must still stand on the block column it was put in. */
     public boolean expectStayPut = false;
+    /** Also check, at the end, that every block is still as designed and nothing was dropped (builds with a test). */
+    public boolean checkPlacement = false;
     /** Write a progress line to the results file every this many ticks (0 = never). */
     public int traceEvery = 6000;
 

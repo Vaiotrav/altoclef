@@ -223,10 +223,23 @@ public final class ModelBank {
         return new float[]{((Number) l.get(0)).floatValue(), ((Number) l.get(1)).floatValue(), ((Number) l.get(2)).floatValue()};
     }
 
+    private static void shrinkPlant(float[] p, float coverage) {
+        float f = Math.max(0.35f, Math.min(1f, (float) Math.sqrt(coverage) * 1.1f));
+        float g = Math.max(0.45f, Math.min(1f, (float) Math.sqrt(coverage) * 1.4f));
+        float minY = Float.MAX_VALUE;
+        for (int k = 0; k < 4; k++) minY = Math.min(minY, p[k * 3 + 1]);
+        for (int k = 0; k < 4; k++) {
+            p[k * 3] = 8 + (p[k * 3] - 8) * f;
+            p[k * 3 + 2] = 8 + (p[k * 3 + 2] - 8) * f;
+            p[k * 3 + 1] = minY + (p[k * 3 + 1] - minY) * g;
+        }
+    }
+
     private void emitElement(Map<String, Object> el, Map<String, String> tex, int rx, int ry, BlockStateString s, List<Quad> quads) {
         float[] from = vec(el.get("from"));
         float[] to = vec(el.get("to"));
-        boolean shade = !Boolean.FALSE.equals(el.get("shade"));
+        // 26.4 plants say "shade_direction_override": "up" (lit like a top face) where older models said "shade": false
+        boolean shade = !Boolean.FALSE.equals(el.get("shade")) && !"up".equals(el.get("shade_direction_override"));
         Map<String, Object> faces = Json.obj(el.get("faces"));
         Map<String, Object> rot = el.get("rotation") == null ? null : Json.obj(el.get("rotation"));
         boolean fullBox = from[0] == 0 && from[1] == 0 && from[2] == 0 && to[0] == 16 && to[1] == 16 && to[2] == 16;
@@ -247,6 +260,9 @@ public final class ModelBank {
                 alpha = Math.max(0.35f, avg.meanAlpha());
             }
             float[] p = faceCorners(dir, from, to);
+            // plants (crossed planes, unshaded): draw them the size of the drawn part of their texture, so a flower
+            // is a small stalk instead of a coloured sheet
+            if (rot != null && !shade && avg.coverage() < 0.8f) shrinkPlant(p, avg.coverage());
             if (rot != null) rotateElement(p, rot);
             rotateModel(p, rx, ry);
             for (int k = 0; k < 12; k++) p[k] /= 16f;

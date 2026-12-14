@@ -91,6 +91,7 @@ public final class GameTestExport {
         // only when used, so adding these checks did not change the hash (and staleness) of older tests
         if (t.expectEmployed > 0) m.put("expectEmployed", t.expectEmployed);
         if (t.expectStayPut) m.put("expectStayPut", true);
+        if (t.checkPlacement) m.put("checkPlacement", true);
         return m;
     }
 

@@ -208,7 +208,7 @@ public final class LibraryTestRunner {
         if (testEl == null || testEl.isJsonNull()) {
             runBuildCheck(h, designId, spec, palette, blocks, m, SETTLE);
         } else {
-            runFarm(h, designId, spec, testEl.getAsJsonObject(), m, SETTLE + 1);
+            runFarm(h, designId, spec, testEl.getAsJsonObject(), palette, blocks, m, SETTLE + 1);
         }
     }
 
@@ -227,29 +227,34 @@ public final class LibraryTestRunner {
         return new BlockPos(a.get(0).getAsInt() + m, a.get(1).getAsInt() + m, a.get(2).getAsInt() + m);
     }
 
+    /** Blocks that are no longer as designed, and items lying around (popped torches, broken plants). */
+    private static List<String> placementProblems(GameTestHelper h, List<String> palette, List<int[]> blocks, int m) {
+        List<String> problems = new ArrayList<>();
+        for (int[] b : blocks) {
+            BlockPos p = new BlockPos(b[0] + m, b[1] + m, b[2] + m);
+            BlockState want = parseState(palette.get(b[3]));
+            BlockState got = h.getBlockState(p);
+            if (!stripLive(want).equals(stripLive(got))) {
+                if (problems.size() < 30) {
+                    problems.add("(" + b[0] + "," + b[1] + "," + b[2] + ") want " + palette.get(b[3]) + " got " + got);
+                } else if (problems.size() == 30) {
+                    problems.add("...");
+                }
+            }
+        }
+        AABB box = h.getBounds();
+        List<ItemEntity> dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, box);
+        for (ItemEntity ie : dropped) {
+            if (problems.size() < 40) problems.add("dropped item " + ie.getItem() + " at " + relOf(h, ie));
+        }
+        return problems;
+    }
+
     private static void runBuildCheck(GameTestHelper h, String designId, JsonObject spec, List<String> palette, List<int[]> blocks, int m,
                                       int base) {
         int ticks = spec.get("checkTicks").getAsInt();
         h.runAtTickTime(base + ticks, () -> {
-            List<String> problems = new ArrayList<>();
-            for (int[] b : blocks) {
-                BlockPos p = new BlockPos(b[0] + m, b[1] + m, b[2] + m);
-                BlockState want = parseState(palette.get(b[3]));
-                BlockState got = h.getBlockState(p);
-                if (!stripLive(want).equals(stripLive(got))) {
-                    if (problems.size() < 30) {
-                        problems.add("(" + b[0] + "," + b[1] + "," + b[2] + ") want " + palette.get(b[3]) + " got " + got);
-                    } else if (problems.size() == 30) {
-                        problems.add("...");
-                    }
-                }
-            }
-            // anything that dropped as an item (popped torches, broken plants) is also a problem
-            AABB box = h.getBounds();
-            List<ItemEntity> dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, box);
-            for (ItemEntity ie : dropped) {
-                if (problems.size() < 40) problems.add("dropped item " + ie.getItem() + " at " + relOf(h, ie));
-            }
+            List<String> problems = placementProblems(h, palette, blocks, m);
             Map<String, Object> result = baseResult(designId, spec);
             result.put("kind", "placement");
             result.put("ticks", ticks);
@@ -273,7 +278,8 @@ public final class LibraryTestRunner {
         return r;
     }
 
-    private static void runFarm(GameTestHelper h, String designId, JsonObject spec, JsonObject t, int m, int base) {
+    private static void runFarm(GameTestHelper h, String designId, JsonObject spec, JsonObject t, List<String> palette,
+                                List<int[]> blocks, int m, int base) {
         ServerLevel level = h.getLevel();
         List<Entity> spawned = new ArrayList<>();
         List<BlockPos> spawnedAt = new ArrayList<>();
@@ -459,6 +465,10 @@ public final class LibraryTestRunner {
                 }
                 if (t.has("expectStayPut") && !moved.isEmpty()) failures.add("villagers left their place: " + moved.get(0));
             }
+            // builds with a working part (the blacksmith's smelter): the building itself must also still be as designed
+            List<String> placement = t.has("checkPlacement") ? placementProblems(h, palette, blocks, m) : List.of();
+            if (!placement.isEmpty()) failures.add("changed after placement: " + placement.get(0)
+                    + (placement.size() > 1 ? " (and " + (placement.size() - 1) + " more)" : ""));
             Map<String, Integer> loose = new TreeMap<>();
             for (ItemEntity ie : level.getEntitiesOfClass(ItemEntity.class, box)) {
                 loose.merge(BuiltInRegistries.ITEM.getKey(ie.getItem().getItem()).toString(), ie.getItem().getCount(), Integer::sum);
@@ -473,6 +483,7 @@ public final class LibraryTestRunner {
             result.put("entitiesAtEnd", alive);
             result.put("itemsLyingAround", loose);
             result.put("failures", failures);
+            if (t.has("checkPlacement")) result.put("placementProblems", placement);
             result.put("mobsAppeared", appeared);
             if (villagerSamples[0] > 0) {
                 Map<String, Object> vs = new LinkedHashMap<>();

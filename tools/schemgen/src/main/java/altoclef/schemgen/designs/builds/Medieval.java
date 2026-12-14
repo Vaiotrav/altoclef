@@ -131,6 +131,101 @@ public final class Medieval {
         }
     }
 
+    /**
+     * Same as {@link #dormerX} for a roof made by {@link #roofAlongZ}: a small gabled dormer centred on zc.
+     *
+     * @param xEave the eave row of that slope (the roof's xW or xE)
+     * @param dir   +1 for the east slope (eave at xE), -1 for the west slope (eave at xW)
+     */
+    public static void dormerZ(Kit k, int zc, int xEave, int yEave, int dir, String wood) {
+        int xFace = xEave - dir, y = yEave + 1;
+        k.set(xFace, y, zc - 1, axis(wood + "_log", "y"));
+        k.set(xFace, y, zc + 1, axis(wood + "_log", "y"));
+        k.set(xFace, y, zc, "glass_pane");
+        k.set(xFace, y + 1, zc, "birch_planks");
+        k.set(xFace - dir, y + 1, zc, "air");
+        for (int x = xEave; x != xFace - 2 * dir; x -= dir) {
+            k.set(x, y + 1, zc - 1, stairs(wood + "_stairs", "south"));
+            k.set(x, y + 1, zc + 1, stairs(wood + "_stairs", "north"));
+            k.set(x, y + 2, zc, slab(wood + "_slab", "bottom"));
+        }
+    }
+
+    /** Same as {@link #gableTimberX} for a roof made by {@link #roofAlongZ}: a timber-framed gable triangle at z. */
+    public static void gableTimberZ(Kit k, int z, int xW, int xE, int yBase, int yEave) {
+        int mid2 = xW + xE;
+        for (int y = yBase; ; y++) {
+            int step = y - yEave + 1;
+            int a = Math.max(xW + 1, xW + step), b = Math.min(xE - 1, xE - step);
+            if (y < yEave) {
+                a = xW + 1;
+                b = xE - 1;
+            }
+            if (a > b) break;
+            for (int x = a; x <= b; x++) {
+                if (!k.air(x, y, z)) continue;
+                boolean edge = x == a || x == b || 2 * x == mid2 || y == yBase;
+                k.set(x, y, z, edge ? axis("spruce_log", y == yBase ? "x" : "y") : "birch_planks");
+            }
+        }
+    }
+
+    /**
+     * A timber-framed wall panel in the plane z (x0..x1, y0..y1): spruce posts at the given x, birch planks between.
+     * Blocks already set (windows, doors) are left alone.
+     */
+    public static void timberX(Kit k, int z, int x0, int x1, int y0, int y1, int... posts) {
+        for (int x = x0; x <= x1; x++) {
+            boolean post = false;
+            for (int p : posts) post |= p == x;
+            for (int y = y0; y <= y1; y++) if (k.air(x, y, z)) k.set(x, y, z, post ? axis("spruce_log", "y") : "birch_planks");
+        }
+    }
+
+    /** Same as {@link #timberX} in the plane x (z0..z1). */
+    public static void timberZ(Kit k, int x, int z0, int z1, int y0, int y1, int... posts) {
+        for (int z = z0; z <= z1; z++) {
+            boolean post = false;
+            for (int p : posts) post |= p == z;
+            for (int y = y0; y <= y1; y++) if (k.air(x, y, z)) k.set(x, y, z, post ? axis("spruce_log", "y") : "birch_planks");
+        }
+    }
+
+    /**
+     * Fills the gable triangle at z (under a roof made by {@link #roofAlongZ} with the same xW, xE, yEave) with layered
+     * stone from yBase up, leaving blocks already set (windows) alone. yWall0/yWall1 set the stone layering.
+     */
+    public static void gableStoneZ(Kit k, int z, int xW, int xE, int yBase, int yEave, int yWall0, int yWall1) {
+        for (int y = yBase; ; y++) {
+            int step = y - yEave + 1;
+            int a = y < yEave ? xW + 1 : Math.max(xW + 1, xW + step), b = y < yEave ? xE - 1 : Math.min(xE - 1, xE - step);
+            if (a > b) break;
+            for (int x = a; x <= b; x++) if (k.air(x, y, z)) k.set(x, y, z, stone(k, x, y, z, yWall0, yWall1));
+        }
+    }
+
+    /** Same as {@link #vergeX} for a roof made by {@link #roofAlongZ}: thickens its gable edge at z. */
+    public static void vergeZ(Kit k, int z, int xW, int xE, int yEave, String wood) {
+        int a = xW + 1, b = xE - 1, y = yEave + 1;
+        while (a < b) {
+            k.set(a, y - 1, z, stairs(wood + "_stairs", "west", "top"));
+            k.set(b, y - 1, z, stairs(wood + "_stairs", "east", "top"));
+            a++;
+            b--;
+            y++;
+        }
+        if (a == b) k.set(a, y - 1, z, wood + "_planks");
+    }
+
+    /**
+     * A stepped buttress against a wall: solid stone from y0 to yTop, then a stair sloping down away from the wall.
+     * (x, z) is the buttress column, toWall the direction of the wall it leans on.
+     */
+    public static void buttress(Kit k, int x, int z, int y0, int yTop, String toWall) {
+        for (int y = y0; y <= yTop; y++) k.set(x, y, z, y == y0 ? k.footStone(x, y, z) : stone(k, x, y, z, y0, yTop + 3));
+        k.set(x, yTop + 1, z, stairs(stairsOf(stone(k, x, yTop + 1, z, y0, yTop + 3)), toWall));
+    }
+
     /** A strand of vines hanging from (x, y, z) down, on the face of the block behind it. */
     public static void vines(Kit k, int x, int y, int z, int len) {
         k.vineStrand(x, y, z, len);
