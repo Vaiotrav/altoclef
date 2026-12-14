@@ -317,6 +317,10 @@ public class Settings implements IFailableConfigFile {
    }
 
    public boolean isPositionExplicitlyProtected(BlockPos pos) {
+      if (adris.altoclef.bank.FurnaceBank.get().isProtected(pos)) {
+         return true;
+      }
+
       if (!this.areasToProtect.isEmpty()) {
          for (BlockRange protection : this.areasToProtect) {
             if (protection.contains(pos)) {

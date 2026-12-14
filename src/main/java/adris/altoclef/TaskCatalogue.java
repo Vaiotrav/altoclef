@@ -69,7 +69,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.world.entity.animal.chicken.Chicken;
@@ -270,7 +272,33 @@ public class TaskCatalogue {
       return shapedRecipe3x3(name, match, 6, material, material, material, material, material, material, null, null, null);
    }
 
+   /** Furnace recipes registered through {@link #smelt}, by output name (used by {@code @smelt} and the furnace bank). */
+   private static final LinkedHashMap<String, SmeltRecipe> smeltRecipes = new LinkedHashMap<>();
+
+   public record SmeltRecipe(String name, Item[] outputs, String materials, Item[] optionalMaterials) {
+   }
+
+   public static Optional<SmeltRecipe> getSmeltRecipe(String name) {
+      return Optional.ofNullable(smeltRecipes.get(name));
+   }
+
+   /** Smelt recipe whose output matches this item, if any. */
+   public static Optional<SmeltRecipe> getSmeltRecipe(Item output) {
+      for (SmeltRecipe recipe : smeltRecipes.values()) {
+         if (Arrays.asList(recipe.outputs()).contains(output)) {
+            return Optional.of(recipe);
+         }
+      }
+
+      return Optional.empty();
+   }
+
+   public static Collection<String> smeltRecipeNames() {
+      return smeltRecipes.keySet();
+   }
+
    private static TaskCatalogue.CataloguedResource smelt(String name, Item[] matches, String materials, Item... optionalMaterials) {
+      smeltRecipes.put(name, new SmeltRecipe(name, matches, materials, optionalMaterials));
       return put(
          name, matches, count -> new SmeltInFurnaceTask(new SmeltTarget(new ItemTarget(matches, count), new ItemTarget(materials, count), optionalMaterials))
       );

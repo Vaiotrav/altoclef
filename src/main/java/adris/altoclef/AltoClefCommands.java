@@ -28,6 +28,9 @@ import adris.altoclef.commands.UnPauseCommand;
 import adris.altoclef.commands.ArmorCommand;
 import adris.altoclef.commands.HuntCommand;
 import adris.altoclef.commands.QueueCommand;
+import adris.altoclef.commands.FarmCommand;
+import adris.altoclef.commands.FurnacesCommand;
+import adris.altoclef.commands.SmeltCommand;
 import adris.altoclef.commands.random.DummyTaskCommand;
 import adris.altoclef.commands.random.ScanCommand;
 import adris.altoclef.commandsystem.exception.CommandException;
@@ -65,7 +68,10 @@ public class AltoClefCommands {
             new GiveCommand(),
             new HuntCommand(),
             new QueueCommand(),
-            new ArmorCommand()
+            new ArmorCommand(),
+            new FurnacesCommand(),
+            new SmeltCommand(),
+            new FarmCommand()
          );
    }
 }

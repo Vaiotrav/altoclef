@@ -1,0 +1,93 @@
+package adris.altoclef.commands;
+
+import adris.altoclef.AltoClef;
+import adris.altoclef.TaskCatalogue;
+import adris.altoclef.bank.BankSmeltTask;
+import adris.altoclef.bank.FurnaceBank;
+import adris.altoclef.commandsystem.RawLineCommand;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.world.item.Item;
+
+/**
+ * {@code @smelt <item> <count>}: smelt at the furnace bank (split over all furnaces), {@code @smelt resume},
+ * {@code @smelt status}. Without a bank in this dimension it falls back to AltoClef's single-furnace smelting.
+ */
+public class SmeltCommand extends RawLineCommand {
+   public SmeltCommand() {
+      super("smelt", "Smelt at the furnace bank: @smelt <item> <count> (e.g. @smelt iron_ingot 192) | @smelt resume | @smelt status", "item count | resume | status");
+   }
+
+   /** Resolve "iron" -> iron_ingot, "glass" -> glass, etc. */
+   public static Optional<TaskCatalogue.SmeltRecipe> resolve(String name) {
+      Optional<TaskCatalogue.SmeltRecipe> r = TaskCatalogue.getSmeltRecipe(name);
+      if (r.isEmpty()) {
+         r = TaskCatalogue.getSmeltRecipe(name + "_ingot");
+      }
+
+      if (r.isEmpty()) {
+         r = TaskCatalogue.getSmeltRecipe("cooked_" + name);
+      }
+
+      return r;
+   }
+
+   public static Item[] materialItems(TaskCatalogue.SmeltRecipe recipe) {
+      List<Item> items = new ArrayList<>(Arrays.asList(TaskCatalogue.getItemMatches(recipe.materials())));
+      items.addAll(Arrays.asList(recipe.optionalMaterials()));
+      return items.toArray(Item[]::new);
+   }
+
+   @Override
+   protected void callWords(AltoClef mod, List<String> words) {
+      String prefix = mod.getModSettings().getCommandPrefix();
+      if (words.isEmpty() || words.get(0).equals("status")) {
+         FurnaceBank.SmeltJob job = FurnaceBank.get().job();
+         mod.log(job == null ? "No smelt job. Usage: " + prefix + "smelt <item> <count>" : "Smelt job: " + job.name + " " + job.collected + "/" + job.target);
+         this.done();
+         return;
+      }
+
+      if (words.get(0).equals("resume")) {
+         FurnaceBank.SmeltJob job = FurnaceBank.get().job();
+         if (job == null || job.done()) {
+            mod.log("No smelt job to resume.");
+            this.done();
+            return;
+         }
+
+         if (!FurnaceBank.get().exists() || !FurnaceBank.get().inBankDimension()) {
+            mod.log("The furnace bank is not in this dimension; can't resume.");
+            this.done();
+            return;
+         }
+
+         mod.runUserTask(new BankSmeltTask(job, true), this::done);
+         return;
+      }
+
+      String name = words.get(0);
+      int count = parseInt(words, 1, 1);
+      Optional<TaskCatalogue.SmeltRecipe> recipe = resolve(name);
+      if (recipe.isEmpty() || count < 1) {
+         mod.log("Can't smelt '" + name + "'. Examples: iron_ingot, gold_ingot, copper_ingot, glass, charcoal, stone, smooth_stone, cooked_beef.");
+         this.done();
+         return;
+      }
+
+      TaskCatalogue.SmeltRecipe r = recipe.get();
+      if (!FurnaceBank.get().exists() || !FurnaceBank.get().inBankDimension()) {
+         int have = mod.getItemStorage().getItemCount(r.outputs());
+         mod.log("No furnace bank in this dimension: smelting " + count + " " + r.name() + " with a single furnace (" + prefix + "furnaces build to make one).");
+         mod.runUserTask(TaskCatalogue.getItemTask(r.name(), have + count), this::done);
+         return;
+      }
+
+      FurnaceBank.SmeltJob job = new FurnaceBank.SmeltJob(r.name(), r.outputs(), r.materials(), materialItems(r), count);
+      FurnaceBank.get().setJob(job);
+      mod.log("Smelting " + count + " " + r.name() + " at the furnace bank (" + FurnaceBank.get().furnaces().size() + " furnaces).");
+      mod.runUserTask(new BankSmeltTask(job, true), this::done);
+   }
+}

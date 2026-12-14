@@ -7,6 +7,7 @@ import adris.altoclef.commandsystem.CommandQueue;
 import adris.altoclef.tasks.entity.HuntEntitiesTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.ui.AltoClefClientInit;
+import adris.altoclef.commands.SmeltCommand;
 import adris.altoclef.ui.CommandDispatch;
 import adris.altoclef.ui.PointCommand;
 import adris.altoclef.util.helpers.HuntTargets;
@@ -68,6 +69,7 @@ public class CommandScreen extends Screen {
    private EditBox gotoBox;
    private EditBox rawBox;
    private Button getButton;
+   private Button smeltButton;
    private Button equipButton;
    private Button huntButton;
    private Button pauseButton;
@@ -177,9 +179,12 @@ public class CommandScreen extends Screen {
          .build());
       // Action buttons.
       int by = below + 44;
-      int bw = (leftW - 5 * 2) / 6;
+      int bw = (leftW - 6 * 2) / 7;
       int bx = MARGIN;
       this.getButton = this.addRenderableWidget(Button.builder(Component.literal("Get"), b -> this.doGet()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      this.smeltButton = this.addRenderableWidget(Button.builder(Component.literal("Smelt"), b -> this.doSmelt()).bounds(bx, by, bw, 20)
+         .tooltip(Component.literal("Smelt this many at the furnace bank (@smelt)")).build());
       bx += bw + 2;
       this.equipButton = this.addRenderableWidget(Button.builder(Component.literal("Equip"), b -> this.doEquip()).bounds(bx, by, bw, 20).build());
       bx += bw + 2;
@@ -303,6 +308,7 @@ public class CommandScreen extends Screen {
 
       boolean item = selected != null && !selected.isMob();
       this.getButton.active = item;
+      this.smeltButton.active = item && SmeltCommand.resolve(selected.name).isPresent();
       this.huntButton.active = selected != null && selected.isMob() || PointCommand.lastAnyHostile;
       this.huntButton.setMessage(Component.literal(PointCommand.lastAnyHostile ? "Hunt hostile" : "Hunt"));
       this.stopButton.setMessage(stopLabel());
@@ -331,6 +337,12 @@ public class CommandScreen extends Screen {
    private void doGet() {
       if (selected != null && !selected.isMob()) {
          CommandDispatch.runOrQueue("get " + selected.name + " " + this.qty(), queueMode);
+      }
+   }
+
+   private void doSmelt() {
+      if (selected != null && !selected.isMob() && SmeltCommand.resolve(selected.name).isPresent()) {
+         CommandDispatch.runOrQueue("smelt " + selected.name + " " + this.qty(), queueMode);
       }
    }
 

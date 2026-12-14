@@ -4,6 +4,8 @@ import adris.altoclef.AltoClef;
 import adris.altoclef.BotBehaviour;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
+import adris.altoclef.bank.BankSmeltTask;
+import adris.altoclef.bank.FurnaceBank;
 import adris.altoclef.tasks.ResourceTask;
 import adris.altoclef.tasks.resources.CollectFuelTask;
 import adris.altoclef.tasks.slot.MoveInaccessibleItemToInventoryTask;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.block.Blocks;
 public class SmeltInFurnaceTask extends ResourceTask {
    private final SmeltTarget[] _targets;
    private final SmeltInFurnaceTask.DoSmeltInFurnaceTask _doTask;
+   private BankSmeltTask _bankTask;
 
    public SmeltInFurnaceTask(SmeltTarget[] targets) {
       super(extractItemTargets(targets));
@@ -72,6 +75,19 @@ public class SmeltInFurnaceTask extends ResourceTask {
 
    @Override
    protected Task onResourceTick(AltoClef mod) {
+      // A furnace bank in this dimension within ~300 blocks replaces the single-furnace path.
+      if (FurnaceBank.get().usableFromHere(mod)) {
+         if (this._bankTask == null) {
+            SmeltTarget t = this._targets[0];
+            Item[] materials = Stream.concat(Arrays.stream(t.getMaterial().getMatches()), Arrays.stream(t.getOptionalMaterials())).toArray(Item[]::new);
+            String materialName = t.getMaterial().isCatalogueItem() ? t.getMaterial().getCatalogueName() : "";
+            this._bankTask = new BankSmeltTask(t.getItem().getMatches(), materialName, materials, t.getItem().getTargetCount());
+         }
+
+         this.setDebugState("Using the furnace bank");
+         return this._bankTask;
+      }
+
       Optional<BlockPos> furnacePos = mod.getBlockScanner().getNearestBlock(Blocks.FURNACE);
       furnacePos.ifPresent(blockPos -> mod.getBehaviour().avoidBlockBreaking(blockPos));
       return this._doTask;
