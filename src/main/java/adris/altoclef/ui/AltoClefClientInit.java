@@ -25,6 +25,7 @@ import com.mojang.blaze3d.platform.InputConstants;
  *   <li>Open command screen: H</li>
  *   <li>Point-to-command: J (Shift+J = go to the spot instead of get/hunt)</li>
  *   <li>Stop bot: ` (backtick / grave accent); same as {@code @stop}, also clears the queue</li>
+ *   <li>Build nether portal: K; same as {@code @portal} (does nothing while a portal job runs; Stop stops it)</li>
  *   <li>Show key hints (Shoulder Surfing): unbound; see {@link KeyHintsHud}</li>
  * </ul>
  */
@@ -43,12 +44,14 @@ public class AltoClefClientInit implements ClientModInitializer {
    private static KeyMapping openScreenKey;
    private static KeyMapping pointKey;
    private static KeyMapping stopKey;
+   private static KeyMapping portalKey;
 
    @Override
    public void onInitializeClient() {
       openScreenKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.command_screen", InputConstants.KEY_H, CATEGORY));
       pointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.point_command", InputConstants.KEY_J, CATEGORY));
       stopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.stop", InputConstants.KEY_GRAVE, CATEGORY));
+      portalKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.altoclef.build_portal", InputConstants.KEY_K, CATEGORY));
       PlayerHitTracker.init();
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
@@ -84,6 +87,13 @@ public class AltoClefClientInit implements ClientModInitializer {
 
       while (stopKey.consumeClick()) {
          CommandDispatch.stopBot();
+      }
+
+      while (portalKey.consumeClick()) {
+         // portal-key: the same as typing @portal; pressing it again while the portal job runs does nothing.
+         if (mc.gui.screen() == null && !adris.altoclef.commands.PortalCommand.isRunning(AltoClef.getInstance())) {
+            CommandDispatch.run("portal");
+         }
       }
 
       while (openScreenKey.consumeClick()) {

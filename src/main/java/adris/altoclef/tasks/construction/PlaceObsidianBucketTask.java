@@ -20,6 +20,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 
 public class PlaceObsidianBucketTask extends Task {
    public static final Vec3i[] CAST_FRAME = new Vec3i[]{
@@ -98,12 +99,7 @@ public class PlaceObsidianBucketTask extends Task {
 
       if (this._currentCastTarget != null) {
          if (!WorldHelper.isSolidBlock(this._currentCastTarget)) {
-            return new PlaceBlockTask(
-               this._currentCastTarget,
-               Arrays.stream(ItemHelper.itemsToBlocks(mod.getModSettings().getThrowawayItems(mod)))
-                  .filter(b -> !Arrays.stream(ItemHelper.itemsToBlocks(ItemHelper.LEAVES)).toList().contains(b))
-                  .toArray(Block[]::new)
-            );
+            return new PlaceBlockTask(this._currentCastTarget, moldBlocks(mod));
          }
 
          this._currentCastTarget = null;
@@ -210,6 +206,19 @@ public class PlaceObsidianBucketTask extends Task {
    @Override
    protected String toDebugString() {
       return "Placing obsidian at " + this._pos + " with a cast";
+   }
+
+   /**
+    * portal-key: blocks the cast cup may be made of. Throwaway blocks, but never ones that fall (sand, gravel: the cup
+    * would collapse under the lava), burn (leaves: the lava sets them alight) or hurt (magma).
+    */
+   public static Block[] moldBlocks(AltoClef mod) {
+      return Arrays.stream(ItemHelper.itemsToBlocks(mod.getModSettings().getThrowawayItems(mod))).filter(PlaceObsidianBucketTask::isMoldBlock).toArray(Block[]::new);
+   }
+
+   public static boolean isMoldBlock(Block b) {
+      return b != null && b != Blocks.AIR && !(b instanceof FallingBlock) && !b.defaultBlockState().ignitedByLava() && b != Blocks.MAGMA_BLOCK
+         && !Arrays.asList(ItemHelper.itemsToBlocks(ItemHelper.LEAVES)).contains(b);
    }
 
    public BlockPos getPos() {

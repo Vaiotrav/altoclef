@@ -24,6 +24,7 @@ import adris.altoclef.commands.LocateStructureCommand;
 import adris.altoclef.commands.MarvionCommand;
 import adris.altoclef.commands.MeatCommand;
 import adris.altoclef.commands.PauseCommand;
+import adris.altoclef.commands.PortalCommand;
 import adris.altoclef.commands.ReloadSettingsCommand;
 import adris.altoclef.commands.SetGammaCommand;
 import adris.altoclef.commands.StashCommand;
@@ -85,7 +86,8 @@ public class AltoClefCommands {
             new GenCommand(),
             new ProjectsCommand(),
             new ProjectCommand(),
-            new WorldCommand()
+            new WorldCommand(),
+            new PortalCommand()
          );
    }
 }

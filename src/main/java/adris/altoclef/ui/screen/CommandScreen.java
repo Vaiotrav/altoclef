@@ -201,7 +201,7 @@ public class CommandScreen extends Screen {
          .build());
       // Action buttons.
       int by = below + 44;
-      int bw = (leftW - 6 * 2) / 7;
+      int bw = (leftW - 7 * 2) / 8;
       int bx = MARGIN;
       this.getButton = this.addRenderableWidget(Button.builder(Component.literal("Get"), b -> this.doGet()).bounds(bx, by, bw, 20).build());
       bx += bw + 2;
@@ -213,6 +213,11 @@ public class CommandScreen extends Screen {
       this.huntButton = this.addRenderableWidget(Button.builder(Component.literal("Hunt"), b -> this.doHunt()).bounds(bx, by, bw, 20).build());
       bx += bw + 2;
       this.addRenderableWidget(Button.builder(Component.literal("Goto"), b -> this.doGoto()).bounds(bx, by, bw, 20).build());
+      bx += bw + 2;
+      // portal-key: build and light a nether portal here (@portal; also the K key).
+      String portalLabel = this.font.width("Nether portal") + 8 <= bw ? "Nether portal" : "Portal";
+      this.addRenderableWidget(Button.builder(Component.literal(portalLabel), b -> CommandDispatch.runOrQueue("portal", queueMode)).bounds(bx, by, bw, 20)
+         .tooltip(Component.literal("Nether portal: build one right here with a water and a lava bucket, and light it (@portal, key K)")).build());
       bx += bw + 2;
       this.stopButton = this.addRenderableWidget(Button.builder(stopLabel(), b -> CommandDispatch.stopBot()).bounds(bx, by, bw, 20)
          .tooltip(Component.literal("Stop everything and clear the queue (like @stop)")).build());

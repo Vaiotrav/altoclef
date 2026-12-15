@@ -74,7 +74,15 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 @queue <cmd> ; <cmd> ...          @queue get oak_log 16 ; get crafting_table ; hunt cow 3
 @queue list | clear | skip
 @armor <leather|iron|gold|diamond|netherite>     @armor diamond
+@portal [bucket|obsidian] [enter] @portal   @portal enter   @portal obsidian
 ```
+
+- `@portal` (or the `K` key) builds a nether portal where you stand, or on the nearest flat, open spot within 6 blocks,
+  and lights it. The default is the speedrun way: it casts each obsidian block with a water bucket and a lava bucket in a
+  small mold, and refills the lava at the nearest pool (within 48 blocks) for each block. It needs flint and steel or a
+  fire charge, and gets what is missing the smart-get way. `obsidian` places 10 obsidian instead. `enter` walks in when
+  the portal is lit. It stays away from water and flammable builds, and tidies up the mold and any water or lava it left.
+  See docs/portal/DECISIONS.md.
 
 - `@hunt` kills mobs around the spot where the hunt starts, closest reachable first.
   - **count** is exact: it stops at N kills. A kill counts when a mob of that type dies after the player
@@ -465,6 +473,7 @@ See `docs/world-key/DECISIONS.md`.
 | `H` | Open the command screen |
 | `J` | Point-to-command (camera ray, works in third person / Shoulder Surfing) |
 | `Shift` + `J` | Go to the block you point at instead of getting/hunting it |
+| `K` | Build nether portal: same as `@portal` (ignored while one is being built) |
 | `` ` `` (backtick) | Stop bot: same as `@stop` (stops every task and clears the queue), shows "Bot stopped" |
 | unbound | Show key hints (Shoulder Surfing) again for 6 s |
 
