@@ -1,7 +1,6 @@
 package adris.altoclef.farm;
 
 import adris.altoclef.Debug;
-import adris.altoclef.bank.FurnaceBank;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -78,11 +77,11 @@ public final class FarmSite {
 
    /** The site entry for this world (created on demand; check {@link Site#hasSite}). */
    public static synchronized Site get() {
-      return root().worlds.computeIfAbsent(FurnaceBank.worldKey(), k -> new Site());
+      return root().worlds.computeIfAbsent(adris.altoclef.world.WorldKey.current(), k -> new Site());
    }
 
    public static synchronized Optional<Site> site() {
-      Site s = root().worlds.get(FurnaceBank.worldKey());
+      Site s = root().worlds.get(adris.altoclef.world.WorldKey.current());
       return s != null && s.hasSite ? Optional.of(s) : Optional.empty();
    }
 
@@ -94,5 +93,68 @@ public final class FarmSite {
       } catch (Exception e) {
          Debug.logWarning("Could not write altoclef/" + FILE + ": " + e.getMessage());
       }
+   }
+
+   /** The farm file as a per-world store, for linking and forgetting worlds. */
+   public static adris.altoclef.world.WorldStore worldStore() {
+      return new adris.altoclef.world.WorldStore() {
+         @Override
+         public String name() {
+            return "creeper farm";
+         }
+
+         @Override
+         public java.util.List<File> files() {
+            return java.util.List.of(file());
+         }
+
+         @Override
+         public java.util.Set<String> keys() {
+            synchronized (FarmSite.class) {
+               java.util.Set<String> out = new java.util.LinkedHashSet<>();
+               root().worlds.forEach((k, v) -> {
+                  if (v != null && v.hasSite) {
+                     out.add(k);
+                  }
+               });
+               return out;
+            }
+         }
+
+         @Override
+         public String summary(String key) {
+            synchronized (FarmSite.class) {
+               Site s = root().worlds.get(key);
+               return s != null && s.hasSite ? "creeper farm at " + s.x + " " + s.z : null;
+            }
+         }
+
+         @Override
+         public long lastChange(String key) {
+            return 0;
+         }
+
+         @Override
+         public int merge(String from, String to) {
+            synchronized (FarmSite.class) {
+               var o = adris.altoclef.world.WorldMerge.mergeSingle(root().worlds, from, to, s -> !s.hasSite, s -> 0L);
+               if (o == adris.altoclef.world.WorldMerge.Outcome.MOVED) {
+                  save();
+                  return 1;
+               }
+
+               return 0;
+            }
+         }
+
+         @Override
+         public void forget(String key) {
+            synchronized (FarmSite.class) {
+               if (root().worlds.remove(key) != null) {
+                  save();
+               }
+            }
+         }
+      };
    }
 }

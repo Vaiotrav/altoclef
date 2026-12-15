@@ -65,7 +65,10 @@ public class ProjectsScreen extends Screen {
    private Button pauseButton;
    private Button removeButton;
    private Button placeButton;
+   private Button dupesButton;
    private long removeArmedUntil;
+   private long dupesArmedUntil;
+   private int dupeCount;
    private int ticks;
    // Materials checklist, worked out on the loader thread.
    private volatile String needsKey = "";
@@ -96,6 +99,7 @@ public class ProjectsScreen extends Screen {
       this.pauseButton = null;
       this.removeButton = null;
       this.placeButton = null;
+      this.dupesButton = null;
       this.leftW = Math.max(170, Math.min((int)(this.width * 0.46), this.width - 210));
       this.rightX = MARGIN * 2 + this.leftW;
       this.rightW = this.width - this.rightX - MARGIN;
@@ -115,7 +119,7 @@ public class ProjectsScreen extends Screen {
       this.headerY = y;
       y += 12;
       this.listY = y;
-      this.listRows = Math.max(3, (this.height - this.listY - 56) / ROW_H);
+      this.listRows = Math.max(3, (this.height - this.listY - (showFiles ? 56 : 80)) / ROW_H);
       int by = this.listY + this.listRows * ROW_H + 6;
       int bw = (this.leftW - 4) / 3;
       if (!showFiles) {
@@ -131,6 +135,9 @@ public class ProjectsScreen extends Screen {
          Button mats = this.button("Materials", MARGIN + 2 * (bw + 2), by, this.leftW - 2 * (bw + 2), "List what it still needs (toast and Activity tab)", () -> this.runOnSelected(
             "materials"));
          this.projectButtons.addAll(List.of(this.gatherButton, this.buildButton, this.pauseButton, preview, this.removeButton, mats));
+         by += 24;
+         this.dupesButton = this.button("Remove copies", MARGIN, by, this.leftW, "Remove projects that are copies of another (same design, same place, "
+            + "same turn), keeping the one built furthest (@project remove all-duplicates). Click twice.", this::removeDupes);
       } else {
          this.placeButton = this.button("Place where I look", MARGIN, by, this.leftW - bw - 2, "Put the selected file where you looked when you opened this "
             + "screen, front toward you; then adjust and confirm on the right (@schem place <name>)", this::place);
@@ -264,6 +271,17 @@ public class ProjectsScreen extends Screen {
       }
    }
 
+   private void removeDupes() {
+      long now = System.currentTimeMillis();
+      if (now < this.dupesArmedUntil) {
+         this.dupesArmedUntil = 0;
+         CommandDispatch.run("project remove all-duplicates");
+         selectedId = -1;
+      } else {
+         this.dupesArmedUntil = now + 3000;
+      }
+   }
+
    private void place() {
       if (selectedFile != null) {
          CommandDispatch.run("schem place " + selectedFile);
@@ -273,6 +291,7 @@ public class ProjectsScreen extends Screen {
    private void refresh() {
       this.projects = Projects.get().list();
       this.seenProjects = Projects.get().version();
+      this.dupeCount = Projects.get().duplicates().size();
       this.files = SchematicFiles.list();
       this.seenFiles = SchematicFiles.version();
       if (selectedId < 0 && !this.projects.isEmpty()) {
@@ -343,6 +362,13 @@ public class ProjectsScreen extends Screen {
       if (this.removeButton != null) {
          boolean armed = System.currentTimeMillis() < this.removeArmedUntil;
          this.removeButton.setMessage(armed ? Component.literal("Sure? Click").withStyle(ChatFormatting.RED) : Component.literal("Remove"));
+      }
+
+      if (this.dupesButton != null) {
+         boolean armed = System.currentTimeMillis() < this.dupesArmedUntil;
+         this.dupesButton.active = this.dupeCount > 0;
+         this.dupesButton.setMessage(armed ? Component.literal("Sure? Click to remove " + this.dupeCount + (this.dupeCount == 1 ? " copy" : " copies"))
+            .withStyle(ChatFormatting.RED) : Component.literal(this.dupeCount > 0 ? "Remove copies (" + this.dupeCount + ")" : "Remove copies (none)"));
       }
 
       if (this.placeButton != null) {

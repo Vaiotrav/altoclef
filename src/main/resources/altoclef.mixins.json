@@ -28,6 +28,7 @@
     "EntryMixin",
     "LoadChunkMixin",
     "PlayerCollidesWithEntityMixin",
+    "RealmsConnectMixin",
     "SimpleOptionMixin"
   ],
   "injectors": {

@@ -76,7 +76,7 @@ public final class Depot {
 
    @JsonIgnoreProperties(ignoreUnknown = true)
    public static class Root {
-      /** world key ("sp:<level name>" / "mp:<server>") -> dimension name -> depot */
+      /** world key ({@link adris.altoclef.world.WorldKey}) -> dimension name -> depot */
       public Map<String, Map<String, DepotData>> worlds = new LinkedHashMap<>();
    }
 
@@ -238,7 +238,7 @@ public final class Depot {
 
    /** The depot of the current world and dimension. */
    public synchronized Optional<DepotData> data() {
-      Map<String, DepotData> dims = this.root().worlds.get(FurnaceBank.worldKey());
+      Map<String, DepotData> dims = this.root().worlds.get(adris.altoclef.world.WorldKey.current());
       return dims == null ? Optional.empty() : Optional.ofNullable(dims.get(WorldHelper.getCurrentDimension().name()));
    }
 
@@ -249,7 +249,7 @@ public final class Depot {
    /** Dimensions of this world that have a depot (for "your depot is in the Nether" messages). */
    public synchronized List<Dimension> dimensions() {
       List<Dimension> out = new ArrayList<>();
-      Map<String, DepotData> dims = this.root().worlds.get(FurnaceBank.worldKey());
+      Map<String, DepotData> dims = this.root().worlds.get(adris.altoclef.world.WorldKey.current());
       if (dims != null) {
          for (String d : dims.keySet()) {
             try {
@@ -449,7 +449,7 @@ public final class Depot {
    /** Set (or re-set) the depot here. Contents and labels of containers that were already in it are kept. */
    public synchronized DepotData set(AltoClef mod, BlockPos center, int radius) {
       List<Box> found = detect(mod, center, radius);
-      Map<String, DepotData> dims = this.root().worlds.computeIfAbsent(FurnaceBank.worldKey(), k -> new LinkedHashMap<>());
+      Map<String, DepotData> dims = this.root().worlds.computeIfAbsent(adris.altoclef.world.WorldKey.current(), k -> new LinkedHashMap<>());
       DepotData old = dims.get(WorldHelper.getCurrentDimension().name());
       if (old != null) {
          for (Box b : found) {
@@ -571,7 +571,7 @@ public final class Depot {
    }
 
    public synchronized void forget() {
-      Map<String, DepotData> dims = this.root().worlds.get(FurnaceBank.worldKey());
+      Map<String, DepotData> dims = this.root().worlds.get(adris.altoclef.world.WorldKey.current());
       if (dims != null && dims.remove(WorldHelper.getCurrentDimension().name()) != null) {
          this.changed();
          this.save();
@@ -584,6 +584,109 @@ public final class Depot {
          box.category = c;
          this.changed();
       }
+   }
+
+   // ---------------------------------------------------------------- world keys
+
+   /** The depot file as a per-world store, for linking and forgetting worlds. */
+   public adris.altoclef.world.WorldStore worldStore() {
+      return new adris.altoclef.world.WorldStore() {
+         @Override
+         public String name() {
+            return "depot";
+         }
+
+         @Override
+         public List<File> files() {
+            return List.of(file());
+         }
+
+         @Override
+         public Set<String> keys() {
+            synchronized (Depot.this) {
+               Set<String> out = new java.util.LinkedHashSet<>();
+               Depot.this.root().worlds.forEach((k, v) -> {
+                  if (v != null && !v.isEmpty()) {
+                     out.add(k);
+                  }
+               });
+               return out;
+            }
+         }
+
+         @Override
+         public String summary(String key) {
+            synchronized (Depot.this) {
+               Map<String, DepotData> dims = Depot.this.root().worlds.get(key);
+               if (dims == null || dims.isEmpty()) {
+                  return null;
+               }
+
+               List<String> parts = new ArrayList<>();
+               dims.forEach((dim, d) -> parts.add(dim.toLowerCase(java.util.Locale.ROOT) + " " + d.center[0] + " " + d.center[1] + " " + d.center[2] + ", "
+                  + d.containers.size() + " containers"));
+               return "depot (" + String.join("; ", parts) + ")";
+            }
+         }
+
+         @Override
+         public long lastChange(String key) {
+            synchronized (Depot.this) {
+               Map<String, DepotData> dims = Depot.this.root().worlds.get(key);
+               long t = 0;
+               if (dims != null) {
+                  for (DepotData d : dims.values()) {
+                     t = Math.max(t, d.setAt);
+                     for (Box b : d.containers) {
+                        t = Math.max(t, b.seen);
+                     }
+                  }
+               }
+
+               return t;
+            }
+         }
+
+         @Override
+         public int merge(String from, String to) {
+            synchronized (Depot.this) {
+               // Newest depot per dimension wins; an older one at another place stays under the old key.
+               var r = adris.altoclef.world.WorldMerge.mergePerDimension(Depot.this.root().worlds, from, to, d -> d.setAt);
+               if (r.changed() > 0) {
+                  Depot.this.changed();
+                  Depot.this.save();
+               }
+
+               return r.changed();
+            }
+         }
+
+         @Override
+         public void forget(String key) {
+            synchronized (Depot.this) {
+               if (Depot.this.root().worlds.remove(key) != null) {
+                  Depot.this.changed();
+                  Depot.this.save();
+               }
+            }
+         }
+      };
+   }
+
+   /** The saved containers of a world's depot in a dimension (for recognising a world by its depot), or empty. */
+   public synchronized List<adris.altoclef.world.DepotMatch.Expected> savedBoxes(String key, String dimension) {
+      List<adris.altoclef.world.DepotMatch.Expected> out = new ArrayList<>();
+      Map<String, DepotData> dims = this.root().worlds.get(key);
+      DepotData d = dims == null ? null : dims.get(dimension);
+      if (d != null) {
+         for (Box b : d.containers) {
+            if (b.pos != null && b.pos.length >= 3) {
+               out.add(new adris.altoclef.world.DepotMatch.Expected(b.pos[0], b.pos[1], b.pos[2], b.kind));
+            }
+         }
+      }
+
+      return out;
    }
 
    // ---------------------------------------------------------------- live cache updates

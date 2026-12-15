@@ -1,7 +1,6 @@
 package adris.altoclef.project;
 
 import adris.altoclef.Debug;
-import adris.altoclef.bank.FurnaceBank;
 import adris.altoclef.design.BlockGrid;
 import adris.altoclef.design.Bom;
 import adris.altoclef.design.Footprint;
@@ -181,7 +180,11 @@ public final class Projects {
    }
 
    private static File worldDir() {
-      String key = FurnaceBank.worldKey();
+      return worldDir(adris.altoclef.world.WorldKey.current());
+   }
+
+   /** A world's design folder: altoclef/projects/<slug>-<hash of the key>. */
+   public static File worldDir(String key) {
       String slug = key.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
       if (slug.length() > 40) {
          slug = slug.substring(0, 40);
@@ -227,7 +230,7 @@ public final class Projects {
    }
 
    public synchronized WorldData world() {
-      return this.root().worlds.computeIfAbsent(FurnaceBank.worldKey(), k -> new WorldData());
+      return this.root().worlds.computeIfAbsent(adris.altoclef.world.WorldKey.current(), k -> new WorldData());
    }
 
    // ---------------------------------------------------------------- projects
@@ -416,6 +419,15 @@ public final class Projects {
          return null;
       }
 
+      // The same design at the same place confirmed again (repeated clicks): it is already a project.
+      Project same = this.existingFor(p);
+      if (same != null) {
+         this.clearPending();
+         w.current = same.id;
+         this.save();
+         return same;
+      }
+
       BlockGrid src = this.sourceGrid(p);
       if (src == null) {
          return null;
@@ -458,10 +470,229 @@ public final class Projects {
       return project;
    }
 
+   // ---------------------------------------------------------------- duplicates
+
+   /** Same design, same place, same turn: the same project. Null for the farm (it is never a copy). */
+   public static String signature(Placement p) {
+      return p.isFarm() ? null : adris.altoclef.world.ProjectDedup.signature(p.kind, p.source, p.name, p.dim, p.x, p.y, p.z, p.rotation, p.mirror);
+   }
+
+   /** Of copies, keep the one built furthest, then the oldest. */
+   private static final java.util.Comparator<Project> KEEP_FIRST = java.util.Comparator.comparingInt((Project p) -> -p.placed)
+      .thenComparingInt(p -> -p.layer)
+      .thenComparingLong(p -> p.createdAt)
+      .thenComparingInt(p -> p.id);
+
+   /** A project that is this placement already (see {@link #signature}), or null. */
+   public synchronized Project existingFor(Placement p) {
+      String sig = signature(p);
+      if (sig == null) {
+         return null;
+      }
+
+      for (Project q : this.world().projects) {
+         if (sig.equals(signature(q))) {
+            return q;
+         }
+      }
+
+      return null;
+   }
+
+   /** Copies in this world (every copy but the one kept). */
+   public synchronized List<Project> duplicates() {
+      return adris.altoclef.world.ProjectDedup.duplicates(this.world().projects, Projects::signature, KEEP_FIRST);
+   }
+
+   /** Remove every copy (keeps the one built furthest, else the oldest); returns what was removed. */
+   public synchronized List<Project> removeDuplicates() {
+      List<Project> dups = this.duplicates();
+      for (Project p : dups) {
+         this.remove(p);
+      }
+
+      return dups;
+   }
+
+   // ---------------------------------------------------------------- world keys
+
+   /** The projects file and design folders as a per-world store, for linking and forgetting worlds. */
+   public adris.altoclef.world.WorldStore worldStore() {
+      return new adris.altoclef.world.WorldStore() {
+         @Override
+         public String name() {
+            return "projects";
+         }
+
+         @Override
+         public List<File> files() {
+            return List.of(file());
+         }
+
+         @Override
+         public java.util.Set<String> keys() {
+            synchronized (Projects.this) {
+               java.util.Set<String> out = new java.util.LinkedHashSet<>();
+               Projects.this.root().worlds.forEach((k, w) -> {
+                  if (w != null && (!w.projects.isEmpty() || w.pending != null)) {
+                     out.add(k);
+                  }
+               });
+               return out;
+            }
+         }
+
+         @Override
+         public String summary(String key) {
+            synchronized (Projects.this) {
+               WorldData w = Projects.this.root().worlds.get(key);
+               if (w == null || w.projects.isEmpty() && w.pending == null) {
+                  return null;
+               }
+
+               int n = w.projects.size();
+               String text = n + (n == 1 ? " project" : " projects");
+               return w.pending != null ? text + " + a design being placed" : text;
+            }
+         }
+
+         @Override
+         public long lastChange(String key) {
+            synchronized (Projects.this) {
+               WorldData w = Projects.this.root().worlds.get(key);
+               long t = 0;
+               if (w != null) {
+                  for (Project p : w.projects) {
+                     t = Math.max(t, Math.max(p.updatedAt, p.createdAt));
+                  }
+               }
+
+               return t;
+            }
+         }
+
+         @Override
+         public int merge(String from, String to) {
+            return Projects.this.mergeWorlds(from, to);
+         }
+
+         @Override
+         public void forget(String key) {
+            synchronized (Projects.this) {
+               // The design files stay on disk (in their world folder).
+               if (Projects.this.root().worlds.remove(key) != null) {
+                  Projects.this.sourceGrids.clear();
+                  Projects.this.transformedGrids.clear();
+                  Projects.this.save();
+               }
+            }
+         }
+      };
+   }
+
+   /**
+    * Move every project of world {@code from} into {@code to}: ids that are taken are renumbered, each design file is
+    * copied into the target's folder under its new name and the original is renamed to {@code <name>.bak-world-key}.
+    */
+   private synchronized int mergeWorlds(String from, String to) {
+      WorldData a = this.root().worlds.get(from);
+      if (a == null || from.equals(to) || a.projects.isEmpty() && a.pending == null) {
+         return 0;
+      }
+
+      WorldData b = this.root().worlds.computeIfAbsent(to, k -> new WorldData());
+      File fromDir = worldDir(from);
+      File toDir = worldDir(to);
+      java.util.Set<String> files = new java.util.HashSet<>();
+      String[] names = toDir.list();
+      if (names != null) {
+         files.addAll(List.of(names));
+      }
+
+      List<adris.altoclef.world.ProjectMerge.Entry> target = new ArrayList<>();
+      for (Project p : b.projects) {
+         target.add(new adris.altoclef.world.ProjectMerge.Entry(p.id, p.gridFile, p.isFarm()));
+      }
+
+      List<adris.altoclef.world.ProjectMerge.Entry> incoming = new ArrayList<>();
+      for (Project p : a.projects) {
+         incoming.add(new adris.altoclef.world.ProjectMerge.Entry(p.id, p.gridFile, p.isFarm()));
+      }
+
+      var plan = adris.altoclef.world.ProjectMerge.plan(target, b.nextId, incoming, files);
+      List<Project> moved = new ArrayList<>();
+      Map<Integer, Integer> newIds = new HashMap<>();
+      for (int i = 0; i < a.projects.size(); i++) {
+         Project p = a.projects.get(i);
+         var m = plan.moves().get(i);
+         if (m.dropped()) {
+            continue;
+         }
+
+         if (!m.oldFile().isEmpty()) {
+            try {
+               moveDesign(new File(fromDir, m.oldFile()), new File(toDir, m.newFile()));
+            } catch (Exception e) {
+               Debug.logWarning("Could not move the design of " + p.label() + " (" + e.getMessage() + "); it stays in the old world's list.");
+               continue;
+            }
+         }
+
+         newIds.put(p.id, m.newId());
+         p.id = m.newId();
+         p.gridFile = m.newFile();
+         b.projects.add(p);
+         moved.add(p);
+      }
+
+      a.projects.removeAll(moved);
+      b.nextId = Math.max(b.nextId, plan.nextId());
+      if (b.current < 0 && newIds.containsKey(a.current)) {
+         b.current = newIds.get(a.current);
+      }
+
+      if (a.pending != null && b.pending == null) {
+         try {
+            if (a.pending.gridFile != null && !a.pending.gridFile.isEmpty()) {
+               moveDesign(new File(fromDir, a.pending.gridFile), new File(toDir, "pending.schem"));
+               a.pending.gridFile = "pending.schem";
+            }
+
+            b.pending = a.pending;
+            a.pending = null;
+         } catch (Exception e) {
+            Debug.logWarning("Could not move the design being placed: " + e.getMessage());
+         }
+      }
+
+      if (a.projects.isEmpty() && a.pending == null) {
+         this.root().worlds.remove(from);
+      }
+
+      this.sourceGrids.clear();
+      this.transformedGrids.clear();
+      this.save();
+      return moved.size();
+   }
+
+   /** Copy a design to its new place, then rename the original to {@code <name>.bak-world-key}. A missing file is skipped. */
+   private static void moveDesign(File from, File to) throws java.io.IOException {
+      if (!from.isFile()) {
+         return;
+      }
+
+      to.getParentFile().mkdirs();
+      Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
+      File bak = new File(from.getParentFile(), from.getName() + adris.altoclef.world.WorldRegistry.BACKUP_SUFFIX);
+      if (!bak.exists()) {
+         Files.move(from.toPath(), bak.toPath());
+      }
+   }
+
    // ---------------------------------------------------------------- designs
 
    private String gridKey(String gridFile) {
-      return FurnaceBank.worldKey() + "|" + gridFile;
+      return adris.altoclef.world.WorldKey.current() + "|" + gridFile;
    }
 
    private void forgetGrids(String gridFile) {

@@ -538,6 +538,15 @@ public class SchemCommand extends RawLineCommand {
          return;
       }
 
+      // A second confirm of the same design (repeated clicks) must not add a copy.
+      Projects.Project same = Projects.get().existingFor(Projects.get().pending());
+      if (same != null) {
+         Projects.get().clearPending();
+         Projects.get().select(same.id);
+         mod.log("Already saved as project " + same.label() + "; no copy added.");
+         return;
+      }
+
       Projects.Project project;
       try {
          project = Projects.get().confirm();

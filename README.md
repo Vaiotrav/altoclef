@@ -206,7 +206,11 @@ The command prefix is `@`, not `/`. Commands are case-sensitive.
 @schem preview [#id]                         show or hide a project's outline for 2 minutes
 @projects                                    projects in this world with progress
 @project <id> build | gather | materials | preview | pause | remove | select | options ...
+@project remove all-duplicates               remove copies (same design, place and turn); keeps the one built furthest
 ```
+
+Confirming the same design twice (repeated clicks on **Confirm**) no longer adds a copy. The Projects tab has a
+**Remove copies** button (click twice).
 
 Example, with a file `keep.litematic` in `.minecraft/schematics`:
 
@@ -426,6 +430,33 @@ the farm's pillar, places the first pillar block if there is none, and switches 
 - `@resume` still unpauses the bot after `@pause` (`@unpause` does too).
 - `/altoclef <command>` runs any AltoClef command as a slash command (the reply comes as a toast, like for every
   command). With `"chatMessages": true` the old clickable chat buttons come back and use it.
+
+### Worlds: which saved data belongs here
+
+The depot, projects, job journal, furnace bank and creeper farm are saved per world. The world's key is:
+
+- **Realm**: the Realm's id and world slot (`realm:<id>/<slot>`). A Realm's address changes on every join, so older
+  versions saw a new world each time (`mp:40.75.138.141`, `mp:172.202.75.184`, ...).
+- **Server**: the address you typed, lower case, without the default port (`mp:play.example.com`).
+- **Singleplayer**: the world's name (`sp:New World`), as before.
+
+The first start of this version merges keys saved by older versions: several `mp:<IP address>` keys are one Realm and
+become one world (the newest depot wins; an older depot somewhere else stays under its old key; all projects are kept,
+renumbered when needed). Joining a Realm then links that data to the Realm, with a toast "Recognised your world /
+depot and N projects restored". Every file is backed up first as `<name>.bak-world-key`.
+
+A world with no saved data is also recognised by its depot: when the chests and barrels of another saved world's depot
+are where they were (same blocks at the same spots, once those chunks load), that world's data is linked here.
+
+```text
+@world                     this world's key and what is saved for it
+@world list                every saved world, numbered
+@world link <number|key>   that saved world is this one: its depot, projects and the rest move here
+@world forget <number|key> delete a saved world's data (backed up first), or undo a link
+```
+
+**H screen, Depot tab, World...:** this world and the other saved worlds, with **Link to this world** and **Forget**.
+See `docs/world-key/DECISIONS.md`.
 
 ### Keybinds (Options > Controls > Key Binds > "AltoClef", rebindable)
 

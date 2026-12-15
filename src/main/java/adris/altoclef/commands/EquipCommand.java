@@ -13,9 +13,12 @@ import adris.altoclef.commandsystem.exception.RuntimeCommandException;
 import adris.altoclef.tasks.misc.EquipArmorTask;
 import adris.altoclef.util.ItemTarget;
 import adris.altoclef.util.helpers.ItemHelper;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 public class EquipCommand extends Command {
@@ -24,17 +27,31 @@ public class EquipCommand extends Command {
          "equip",
          "Equips items",
          new ListArg<>(new EquipCommand.EquipmentItemArg("equipment"), "[equippable_items]")
-            .addAlias("leather", Arrays.stream(ItemHelper.LEATHER_ARMORS).<String>map(Item::toString).toList())
-            .addAlias("iron", Arrays.stream(ItemHelper.GOLDEN_ARMORS).<String>map(Item::toString).toList())
-            .addAlias("gold", Arrays.stream(ItemHelper.IRON_ARMORS).<String>map(Item::toString).toList())
-            .addAlias("diamond", Arrays.stream(ItemHelper.DIAMOND_ARMORS).<String>map(Item::toString).toList())
-            .addAlias("netherite", Arrays.stream(ItemHelper.NETHERITE_ARMORS).<String>map(Item::toString).toList())
+            .addAlias("leather", names(ItemHelper.LEATHER_ARMORS))
+            .addAlias("iron", names(ItemHelper.IRON_ARMORS))
+            .addAlias("gold", names(ItemHelper.GOLDEN_ARMORS))
+            .addAlias("diamond", names(ItemHelper.DIAMOND_ARMORS))
+            .addAlias("netherite", names(ItemHelper.NETHERITE_ARMORS))
       );
    }
 
    @Override
    protected void call(AltoClef mod, ArgParser parser) throws CommandException {
-      List<ItemTarget> items = parser.get(List.class);
+      // The list holds catalogue names (Strings), not ItemTargets: casting them threw ClassCastException.
+      List<?> raw = parser.get(List.class);
+      List<ItemTarget> items = new ArrayList<>();
+      for (Object o : raw) {
+         ItemTarget t = toTarget(o);
+         if (t == null) {
+            throw new RuntimeCommandException("Unknown item '" + o + "'");
+         }
+
+         items.add(t);
+      }
+
+      if (items.isEmpty()) {
+         throw new RuntimeCommandException("Name something to equip, e.g. @equip diamond");
+      }
 
       for (ItemTarget target : items) {
          for (Item item : target.getMatches()) {
@@ -47,6 +64,38 @@ public class EquipCommand extends Command {
       EquipArmorTask var10001 = new EquipArmorTask(items.toArray(new ItemTarget[0]));
       EquipCommand var10 = this;
       mod.runUserTask(var10001, () -> var10.finish());
+   }
+
+   private static List<String> names(Item[] items) {
+      return Arrays.stream(items).map(i -> BuiltInRegistries.ITEM.getKey(i).getPath()).toList();
+   }
+
+   /** A list entry as an ItemTarget: an ItemTarget as is, a catalogue name, or an item id. */
+   static ItemTarget toTarget(Object o) {
+      if (o instanceof ItemTarget t) {
+         return t;
+      }
+
+      if (o instanceof Item item) {
+         return new ItemTarget(item, 1);
+      }
+
+      if (o == null) {
+         return null;
+      }
+
+      String s = o.toString().trim();
+      ItemTarget t = new ItemTarget(s, 1);
+      if (!t.isEmpty()) {
+         return t;
+      }
+
+      Identifier id = Identifier.tryParse(s.contains(":") ? s : "minecraft:" + s);
+      if (id != null && BuiltInRegistries.ITEM.containsKey(id)) {
+         return new ItemTarget(BuiltInRegistries.ITEM.getValue(id), 1);
+      }
+
+      return null;
    }
 
    private static class EquipmentItemArg extends CataloguedItemArg {

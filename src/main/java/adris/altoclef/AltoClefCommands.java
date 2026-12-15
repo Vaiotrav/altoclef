@@ -3,6 +3,7 @@ package adris.altoclef;
 import adris.altoclef.commands.CoordsCommand;
 import adris.altoclef.commands.DepositCommand;
 import adris.altoclef.commands.DepotCommand;
+import adris.altoclef.commands.WorldCommand;
 import adris.altoclef.commands.ProjectCommand;
 import adris.altoclef.commands.ProjectsCommand;
 import adris.altoclef.commands.GenCommand;
@@ -83,7 +84,8 @@ public class AltoClefCommands {
             new SchemCommand(),
             new GenCommand(),
             new ProjectsCommand(),
-            new ProjectCommand()
+            new ProjectCommand(),
+            new WorldCommand()
          );
    }
 }

@@ -135,6 +135,14 @@ public class DepotScreen extends Screen {
          .bounds(bx, by, MARGIN + this.leftW - bx, 20)
          .tooltip(Component.literal("Use every chest and barrel within " + Depot.DEFAULT_RADIUS + " blocks of you as the depot (@depot set)"))
          .build());
+      if (this.rightW >= 60) {
+         // world-key: which saved world this is (link or forget saved worlds).
+         this.addRenderableWidget(Button.builder(Component.literal("World..."), b -> this.minecraft.gui.setScreen(new WorldScreen()))
+            .bounds(this.rightX, this.height - MARGIN - 20, this.rightW, 20)
+            .tooltip(Component.literal("Which saved world this is. If your depot or projects are missing, link the saved world here (@world)"))
+            .build());
+      }
+
       this.refresh();
       if (selectedId != null && !selectedId.equals(qtyFor)) {
          this.select(selectedId);
@@ -401,7 +409,7 @@ public class DepotScreen extends Screen {
 
    private int panelText(GuiGraphicsExtractor g, String text, int y, int color) {
       for (FormattedCharSequence line : this.font.split(Component.literal(text), this.rightW)) {
-         if (y > this.height - MARGIN - 9) {
+         if (y > this.height - MARGIN - 31) {
             return y;
          }
 
@@ -432,6 +440,7 @@ public class DepotScreen extends Screen {
       if (!depot.exists()) {
          y = this.panelText(g, "A depot is a group of chests and barrels the bot stores into and takes from. @get takes from it first, "
             + "builders refill from it and sorting keeps it tidy.", y, 0xFFC0C0C0);
+         this.panelText(g, "Had a depot here before? World... links the saved world to this one.", y + 4, 0xFFFFE080);
          return;
       }
 

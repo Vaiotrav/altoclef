@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -100,23 +99,74 @@ public final class FurnaceBank {
       }
    }
 
-   /** Key for the current world: singleplayer level name, or the server address. */
+   /**
+    * Key for the current world (kept for callers): see {@link adris.altoclef.world.WorldKey}. Realms are keyed by Realm id,
+    * servers by the typed address, singleplayer worlds by level name; old keys of the same world are followed.
+    */
    public static String worldKey() {
-      Minecraft mc = Minecraft.getInstance();
-      try {
-         if (mc.getSingleplayerServer() != null) {
-            return "sp:" + mc.getSingleplayerServer().getWorldData().getLevelName();
+      return adris.altoclef.world.WorldKey.current();
+   }
+
+   /** The furnace bank file as a per-world store, for linking and forgetting worlds. */
+   public adris.altoclef.world.WorldStore worldStore() {
+      return new adris.altoclef.world.WorldStore() {
+         @Override
+         public String name() {
+            return "furnace bank";
          }
 
-         ServerData server = mc.getCurrentServer();
-         if (server != null) {
-            return "mp:" + server.ip;
+         @Override
+         public List<File> files() {
+            return List.of(file());
          }
-      } catch (Exception e) {
-         Debug.logInternal("worldKey: " + e.getMessage());
-      }
 
-      return "unknown";
+         @Override
+         public java.util.Set<String> keys() {
+            synchronized (FurnaceBank.this) {
+               return new java.util.LinkedHashSet<>(FurnaceBank.this.root().worlds.keySet());
+            }
+         }
+
+         @Override
+         public String summary(String key) {
+            synchronized (FurnaceBank.this) {
+               BankData d = FurnaceBank.this.root().worlds.get(key);
+               return d == null ? null : "furnace bank (" + d.furnaces.size() + " furnaces)";
+            }
+         }
+
+         @Override
+         public long lastChange(String key) {
+            return 0;
+         }
+
+         @Override
+         public int merge(String from, String to) {
+            synchronized (FurnaceBank.this) {
+               // No time stamp: the target's bank stays; the old one stays under the old key.
+               var o = adris.altoclef.world.WorldMerge.mergeSingle(FurnaceBank.this.root().worlds, from, to, d -> d.furnaces.isEmpty(), d -> 0L);
+               if (o == adris.altoclef.world.WorldMerge.Outcome.MOVED) {
+                  FurnaceBank.this.furnaceStates.clear();
+                  FurnaceBank.this.save();
+                  FurnaceBank.this.refreshProtected();
+                  return 1;
+               }
+
+               return 0;
+            }
+         }
+
+         @Override
+         public void forget(String key) {
+            synchronized (FurnaceBank.this) {
+               if (FurnaceBank.this.root().worlds.remove(key) != null) {
+                  FurnaceBank.this.furnaceStates.clear();
+                  FurnaceBank.this.save();
+                  FurnaceBank.this.refreshProtected();
+               }
+            }
+         }
+      };
    }
 
    public synchronized Optional<BankData> data() {

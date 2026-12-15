@@ -22,7 +22,8 @@ import java.util.Map;
  */
 public class ProjectCommand extends RawLineCommand {
    public ProjectCommand() {
-      super("project", "A build project: @project <id> build | gather | materials | preview | pause | remove | select | options flight on|off | options terrain keep|clear",
+      super("project", "A build project: @project <id> build | gather | materials | preview | pause | remove | select | options flight on|off | options terrain keep|clear; "
+         + "@project remove all-duplicates",
          "<id> build | gather | materials | preview | pause | remove | select | options ...");
    }
 
@@ -43,6 +44,12 @@ public class ProjectCommand extends RawLineCommand {
    @Override
    protected void callWords(AltoClef mod, List<String> words) {
       String p = prefix(mod);
+      if (isRemoveDuplicates(words)) {
+         removeDuplicates(mod);
+         this.done();
+         return;
+      }
+
       int index = 0;
       Projects.Project project;
       if (!words.isEmpty() && parseId(words.get(0)) >= 0) {
@@ -250,6 +257,42 @@ public class ProjectCommand extends RawLineCommand {
       }
 
       mod.log(project.label() + " paused. Build (" + prefix(mod) + "project " + project.id + " build) carries on from layer " + (project.layer + 1) + ".");
+   }
+
+   /** "remove all-duplicates" (also "remove duplicates", "remove copies"). */
+   static boolean isRemoveDuplicates(List<String> words) {
+      if (words.size() < 2) {
+         return false;
+      }
+
+      String a = words.get(0).toLowerCase(Locale.ROOT);
+      String b = words.get(1).toLowerCase(Locale.ROOT);
+      return (a.equals("remove") || a.equals("delete")) && (b.equals("all-duplicates") || b.equals("duplicates") || b.equals("all-copies")
+         || b.equals("copies") || b.equals("dupes"));
+   }
+
+   /** Remove every copy of a project (same design, place and turn), keeping the one built furthest, else the oldest. */
+   public static void removeDuplicates(AltoClef mod) {
+      List<Projects.Project> dups = Projects.get().duplicates();
+      if (dups.isEmpty()) {
+         mod.log("No duplicate projects in this world.");
+         return;
+      }
+
+      for (Projects.Project d : dups) {
+         if (isRunning(mod, d)) {
+            mod.stopTasks();
+            JobJournal.get().clear("project removed");
+         }
+      }
+
+      List<Projects.Project> removed = Projects.get().removeDuplicates();
+      StringBuilder ids = new StringBuilder();
+      for (Projects.Project d : removed) {
+         ids.append(ids.length() == 0 ? "" : ", ").append("#").append(d.id);
+      }
+
+      mod.log("Removed " + removed.size() + (removed.size() == 1 ? " copy" : " copies") + " (" + ids + "); kept the one built furthest of each.");
    }
 
    public static void remove(AltoClef mod, Projects.Project project) {

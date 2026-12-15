@@ -52,8 +52,11 @@ public class AltoClefClientInit implements ClientModInitializer {
       PlayerHitTracker.init();
       KeyHintsHud.init();
       CommandQueue.getInstance().init();
+      // world-key: tidy keys saved by older versions once, then recognise worlds by their depot.
+      adris.altoclef.world.WorldRegistry.get().migrate();
       JobJournal.get().init();
       adris.altoclef.depot.Depot.get().init();
+      adris.altoclef.world.WorldRecognizer.get().init();
       // "/altoclef <command>" runs an AltoClef command (the old clickable chat buttons used it; quiet-ui: its reply is a
       // toast). Plain "/altoclef" answers with a toast too, rather than Brigadier's "incomplete command" in chat.
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(

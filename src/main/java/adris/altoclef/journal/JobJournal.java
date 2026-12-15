@@ -2,7 +2,6 @@ package adris.altoclef.journal;
 
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
-import adris.altoclef.bank.FurnaceBank;
 import adris.altoclef.commandsystem.Command;
 import adris.altoclef.commandsystem.CommandQueue;
 import adris.altoclef.eventbus.EventBus;
@@ -158,6 +157,76 @@ public final class JobJournal {
       return this.root;
    }
 
+   /** After two saved worlds were linked: look at this world's job again (as on joining). */
+   public synchronized void worldLinked() {
+      this.lastWorldKey = null;
+   }
+
+   /** The journal file as a per-world store, for linking and forgetting worlds. */
+   public adris.altoclef.world.WorldStore worldStore() {
+      return new adris.altoclef.world.WorldStore() {
+         @Override
+         public String name() {
+            return "job";
+         }
+
+         @Override
+         public List<File> files() {
+            return List.of(file());
+         }
+
+         @Override
+         public java.util.Set<String> keys() {
+            synchronized (JobJournal.this) {
+               return new java.util.LinkedHashSet<>(JobJournal.this.root().worlds.keySet());
+            }
+         }
+
+         @Override
+         public String summary(String key) {
+            synchronized (JobJournal.this) {
+               Job j = JobJournal.this.root().worlds.get(key);
+               return j == null ? null : "unfinished job";
+            }
+         }
+
+         @Override
+         public boolean counts() {
+            return false;
+         }
+
+         @Override
+         public long lastChange(String key) {
+            synchronized (JobJournal.this) {
+               Job j = JobJournal.this.root().worlds.get(key);
+               return j == null ? 0 : Math.max(j.updatedAt, j.startedAt);
+            }
+         }
+
+         @Override
+         public int merge(String from, String to) {
+            synchronized (JobJournal.this) {
+               var o = adris.altoclef.world.WorldMerge.mergeSingle(JobJournal.this.root().worlds, from, to, j -> false, j -> Math.max(j.updatedAt, j.startedAt));
+               if (o == adris.altoclef.world.WorldMerge.Outcome.MOVED || o == adris.altoclef.world.WorldMerge.Outcome.SWAPPED) {
+                  JobJournal.this.save();
+                  return 1;
+               }
+
+               return 0;
+            }
+         }
+
+         @Override
+         public void forget(String key) {
+            synchronized (JobJournal.this) {
+               if (JobJournal.this.root().worlds.remove(key) != null) {
+                  JobJournal.this.save();
+               }
+            }
+         }
+      };
+   }
+
    /** Write the journal (atomically: temp file + move, so a crash mid-write never leaves half a file). */
    public synchronized void save() {
       try {
@@ -180,24 +249,24 @@ public final class JobJournal {
 
    /** The unfinished job saved for this world, if any. */
    public synchronized Job job() {
-      return this.root().worlds.get(FurnaceBank.worldKey());
+      return this.root().worlds.get(adris.altoclef.world.WorldKey.current());
    }
 
    private synchronized Job jobOrNew() {
-      Job job = this.root().worlds.get(FurnaceBank.worldKey());
+      Job job = this.root().worlds.get(adris.altoclef.world.WorldKey.current());
       if (job == null) {
          job = new Job();
          job.startedAt = System.currentTimeMillis();
-         this.root().worlds.put(FurnaceBank.worldKey(), job);
+         this.root().worlds.put(adris.altoclef.world.WorldKey.current(), job);
       }
 
       return job;
    }
 
    private void removeIfEmpty() {
-      Job job = this.root().worlds.get(FurnaceBank.worldKey());
+      Job job = this.root().worlds.get(adris.altoclef.world.WorldKey.current());
       if (job != null && job.command == null && job.lines.isEmpty()) {
-         this.root().worlds.remove(FurnaceBank.worldKey());
+         this.root().worlds.remove(adris.altoclef.world.WorldKey.current());
       }
    }
 
@@ -312,7 +381,7 @@ public final class JobJournal {
 
    /** Stop key, {@code @stop}, Stop button, Dismiss: forget the job for this world. */
    public synchronized void clear(String why) {
-      if (this.root().worlds.remove(FurnaceBank.worldKey()) != null) {
+      if (this.root().worlds.remove(adris.altoclef.world.WorldKey.current()) != null) {
          Debug.logInternal("Job journal cleared (" + why + ")");
          this.save();
       }
@@ -474,7 +543,7 @@ public final class JobJournal {
          return;
       }
 
-      String key = FurnaceBank.worldKey();
+      String key = adris.altoclef.world.WorldKey.current();
       Dimension dim = WorldHelper.getCurrentDimension();
       if (!key.equals(this.lastWorldKey) || dim != this.lastDimension) {
          boolean newWorld = !key.equals(this.lastWorldKey);
